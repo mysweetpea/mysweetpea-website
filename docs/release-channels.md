@@ -3,13 +3,15 @@
 ## Branches and Cloudflare
 
 - `experimental` — the integration/preview lane. Push changes here first.
-- `stable` — the production lane. Cloudflare Workers Builds must use this as
-  the **production branch** for the `site` Worker.
-- `main` — historical default; it is not a deployment lane.
+- `main` — the production lane and Cloudflare Workers Builds production branch
+  for the `site` Worker.
 
-Production deploy (`mysweetpea.cc` and `www.mysweetpea.cc`) is allowed only
-from `stable`. Experimental deployments must use a preview/version URL and
-must not be promoted to the production route until the gates below pass.
+The previous `stable` branch was retired on 2026-12-08. There is no separate
+production branch: a verified change promoted to `main` deploys live.
+
+Production deploys (`mysweetpea.cc` and `www.mysweetpea.cc`) are allowed only
+from `main`. Experimental deployments must use a preview/version URL and must
+not be promoted to the production routes until the gates below pass.
 
 The experimental alias is `https://experimental-site.mysweetpea.workers.dev`.
 It is created with `wrangler versions upload --preview-alias experimental`;
@@ -27,8 +29,8 @@ are enabled. The alias does not change `mysweetpea.cc` traffic.
    production CSP).
 4. Soak the exact experimental revision for **72 hours**. Keep a forward-fix
    ready for any regression; do not roll back schema/data migrations blindly.
-5. Merge `experimental` into `stable` through a promotion PR with the check
-   results and soak window. Confirm the Worker deployment then re-verify the
+5. Merge `experimental` into `main` through a promotion PR with the check
+   results and soak window. Confirm the Worker deployment, then re-verify the
    live URLs (including cache-busted responses).
 
 ## Production Worker config
@@ -37,6 +39,11 @@ are enabled. The alias does not change `mysweetpea.cc` traffic.
 `workers/site-astro/` tree is a reverted experiment and must not be deployed
 to the production routes.
 
-If the Cloudflare Git integration still lists `main` as production, change it
-to `stable` **before** pushing production code to `stable`; otherwise the
-first push to `stable` will not deploy and `main` remains an unsafe bypass.
+Keep `preview_urls: true` in the production config so a production
+`wrangler deploy` does not disable Version URLs for the experimental lane.
+The Worker's public `workers.dev` production route stays disabled; experimental
+access uses its preview alias/version URL.
+
+Cloudflare Builds must target `main` for production. Its non-production
+trigger excludes `main`; with `stable` removed, `experimental` is the only
+remaining preview branch.
