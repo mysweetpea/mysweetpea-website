@@ -40,5 +40,5 @@ The Worker's public `workers.dev` production route stays disabled; experimental
 access uses its preview alias/version URL.
 
 Cloudflare Builds must target `main` for production. Its non-production
-trigger should build `experimental` only, so a production push cannot also
-match the preview trigger.
+trigger excludes `main`; with `stable` removed, `experimental` is the only
+remaining preview branch.
