@@ -72,8 +72,10 @@ sed -i "s/mysweetpea-v[0-9]*/mysweetpea-v3/" sw.js
 
 ## Deploy
 
-The site auto-deploys via Cloudflare Workers Git integration on every push to
-`main`. No manual step needed.
+The site auto-deploys via Cloudflare Workers Git integration. `stable` is the
+production branch; `experimental` is the preview/integration lane. See
+`docs/release-channels.md` for the promotion gates. Never deploy
+`workers/site-astro/` to the production routes.
 
 ## Backend integration
 
