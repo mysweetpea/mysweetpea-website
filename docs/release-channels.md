@@ -11,6 +11,11 @@ Production deploy (`mysweetpea.cc` and `www.mysweetpea.cc`) is allowed only
 from `stable`. Experimental deployments must use a preview/version URL and
 must not be promoted to the production route until the gates below pass.
 
+The experimental alias is `https://experimental-site.mysweetpea.workers.dev`.
+It is created with `wrangler versions upload --preview-alias experimental`;
+the Worker's `workers.dev` production route is disabled, while Version URLs
+are enabled. The alias does not change `mysweetpea.cc` traffic.
+
 ## Gates
 
 1. From `workers/site/`, run `python deploy.py --check`, `python deploy.py`,
