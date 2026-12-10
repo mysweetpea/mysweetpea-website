@@ -2620,74 +2620,94 @@ const PLAT = {
   web: { name: 'Web browser', icon: 'globe' },
   cast: { name: 'AnyCast / Cast', icon: 'cast' },
   desktop: { name: 'Desktop (Windows / macOS / Linux)', icon: 'windows' },
-  extension: { name: 'Browser extension', icon: 'globe' }
+  extension: { name: 'Browser extension', icon: 'globe' },
+  chrome: { name: 'Chrome', icon: 'globe' },
+  firefox: { name: 'Firefox', icon: 'globe' }
 };
-/* Moonfin publishes VERSIONED filenames (Moonfin_Windows_v3.1.1.exe), so a
-   hardcoded asset URL is a link that 404s on the next release — which is why
-   every chip used to dump the member on the vendor's clients page and hope. The
-   release carries build-manifest.json under a STABLE name on the `latest` tag,
-   so one fetch yields the current version and the direct file paths are
-   composed from it (hydrateDlLinks below). Where a store is the smoother
-   install — phones, Apple TV, Android TV — the chip goes straight to the store
-   listing instead of a file the member has to sideload. */
-const MOONFIN_REL = 'https://github.com/Moonfin-Client/Moonfin-Core/releases';
-const MOONFIN_LATEST = MOONFIN_REL + '/latest';
-const MOONFIN_STORE_IOS = 'https://apps.apple.com/app/moonfin/id6761283970';
-const MOONFIN_STORE_TV = 'https://play.google.com/store/apps/details?id=org.moonfin.androidtv';
-const MOONFIN_ASSET = {
-  windows: 'Moonfin_Windows_v{v}.exe',
-  macos: 'Moonfin_macOS_v{v}.dmg',
-  linux: 'Moonfin_Linux_v{v}.AppImage',
-  android: 'Moonfin_Android_v{v}.apk',
-  firetv: 'Moonfin_Android_v{v}.apk',
-};
+/* Direct downloads for EVERY service, not just Moonfin.
+   Most clients embed the version in their asset filenames (Moonfin_Windows_v3.1.1.exe,
+   jellyfin-android-v2.7.3-proprietary-release.apk), so a hardcoded URL dies every
+   release and the vendor's download page is a scavenger hunt. An entry either names a
+   `repo` + `match` regex — resolved against that repo's latest release by
+   hydrateDlLinks — or a verified store/installer endpoint. GitHub serves release
+   assets with NO CORS headers, so resolution goes through /api/dl/latest on our own
+   worker (see src/index.ts).
+   ⚠️ Every static URL below was HTTP-checked on 2026-12-10. Never add one from memory;
+   a 404 here is the member's "download does nothing" bug report. */
+const GH_LATEST = (repo) => 'https://github.com/' + repo + '/releases/latest';
 const DL_PLATFORMS = {
   moonfin: [
-    { p: 'ios', url: MOONFIN_STORE_IOS },
-    { p: 'android', asset: MOONFIN_ASSET.android, url: MOONFIN_LATEST },
-    { p: 'windows', asset: MOONFIN_ASSET.windows, url: MOONFIN_LATEST },
-    { p: 'macos', asset: MOONFIN_ASSET.macos, url: MOONFIN_LATEST },
-    { p: 'linux', asset: MOONFIN_ASSET.linux, url: MOONFIN_LATEST },
-    { p: 'androidtv', url: MOONFIN_STORE_TV },
-    { p: 'appletv', url: MOONFIN_STORE_IOS },
-    { p: 'firetv', asset: MOONFIN_ASSET.firetv, url: MOONFIN_LATEST },
+    { p: 'ios', url: 'https://apps.apple.com/app/moonfin/id6761283970' },
+    { p: 'android', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_Android_v.*\\.apk$' },
+    { p: 'windows', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_Windows_v.*\\.exe$' },
+    { p: 'macos', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_macOS_.*\\.dmg$' },
+    { p: 'linux', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_Linux_v.*\\.AppImage$' },
+    { p: 'androidtv', url: 'https://play.google.com/store/apps/details?id=org.moonfin.androidtv' },
+    { p: 'appletv', url: 'https://apps.apple.com/app/moonfin/id6761283970' },
+    { p: 'firetv', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_Android_v.*\\.apk$' },
     { p: 'roku', url: 'https://channelstore.roku.com/details/92a83c9f4112b76a7bcee3dc076254ca:3251a91bf7af7339652d5409ccfdcb39/moonfin' },
     { p: 'smarttv', url: 'https://github.com/Moonfin-Client/Smart-TV/releases/latest' },
     { p: 'web', url: 'https://aiostreams.mysweetpea.cc/jellyfin/' },
   ],
   jellyfin: [
-    { p: 'ios', url: 'https://jellyfin.org/downloads' },
-    { p: 'android', url: 'https://jellyfin.org/downloads' },
-    { p: 'windows', url: 'https://jellyfin.org/downloads' },
-    { p: 'macos', url: 'https://jellyfin.org/downloads' },
-    { p: 'linux', url: 'https://jellyfin.org/downloads' },
-    { p: 'androidtv', url: 'https://jellyfin.org/downloads' },
-    { p: 'firetv', url: 'https://jellyfin.org/downloads' },
-    { p: 'roku', url: 'https://jellyfin.org/downloads' },
-    { p: 'kodi', url: 'https://jellyfin.org/downloads' },
+    { p: 'ios', url: 'https://apps.apple.com/app/jellyfin-mobile/id1480192618' },
+    { p: 'android', repo: 'jellyfin/jellyfin-android', match: 'proprietary-release\\.apk$' },
+    { p: 'windows', repo: 'jellyfin/jellyfin-desktop', match: 'windows-x64\\.exe$' },
+    /* Apple Silicon first — every Mac sold since 2020 is ARM. Intel builds stay on
+       the release page, one tap from the same card. */
+    { p: 'macos', repo: 'jellyfin/jellyfin-desktop', match: 'AppleSilicon\\.dmg$' },
+    /* Jellyfin Media Player ships .debs only (no AppImage); noble = Ubuntu 24.04. */
+    { p: 'linux', repo: 'jellyfin/jellyfin-desktop', match: 'noble\\.deb$' },
+    { p: 'androidtv', repo: 'jellyfin/jellyfin-androidtv', match: 'release\\.apk$' },
+    { p: 'firetv', repo: 'jellyfin/jellyfin-androidtv', match: 'release\\.apk$' },
+    { p: 'roku', url: 'https://jellyfin.org/downloads/' },
+    { p: 'kodi', url: 'https://jellyfin.org/downloads/' },
     { p: 'web', url: 'https://media.mysweetpea.cc' },
   ],
   nextcloud: [
-    { p: 'ios', url: 'https://nextcloud.com/install/' },
-    { p: 'android', url: 'https://nextcloud.com/install/' },
-    { p: 'desktop', url: 'https://nextcloud.com/install/' },
+    { p: 'ios', url: 'https://apps.apple.com/app/nextcloud/id1125420102' },
+    { p: 'android', url: 'https://play.google.com/store/apps/details?id=com.nextcloud.client' },
+    /* nextcloud/desktop publishes no release assets (0 on the latest tag) — the
+       official install page auto-detects the OS, which is as direct as it gets. */
+    { p: 'desktop', url: 'https://nextcloud.com/install/#install-clients' },
   ],
   photos: [
-    { p: 'ios', url: 'https://immich.app/docs/features/mobile-app' },
-    { p: 'android', url: 'https://immich.app/docs/features/mobile-app' },
+    { p: 'ios', url: 'https://apps.apple.com/app/immich/id1613945652' },
+    { p: 'android', url: 'https://play.google.com/store/apps/details?id=app.alextran.immich' },
     { p: 'web', url: 'https://photos.mysweetpea.cc' },
   ],
   matrix: [
-    { p: 'ios', url: 'https://element.io/download' },
-    { p: 'android', url: 'https://element.io/download' },
+    { p: 'ios', url: 'https://apps.apple.com/app/element-x-secure-chat-call/id1631335820' },
+    { p: 'android', url: 'https://play.google.com/store/apps/details?id=io.element.android.x' },
     { p: 'desktop', url: 'https://element.io/download' },
-    { p: 'web', url: 'https://element.io/download' },
+    { p: 'web', url: 'https://chat.mysweetpea.cc' },
   ],
   vaultwarden: [
-    { p: 'ios', url: 'https://bitwarden.com/download' },
-    { p: 'android', url: 'https://bitwarden.com/download' },
-    { p: 'extension', url: 'https://bitwarden.com/download' },
-    { p: 'desktop', url: 'https://bitwarden.com/download' },
+    { p: 'ios', url: 'https://apps.apple.com/app/bitwarden-password-manager/id1137397744' },
+    { p: 'android', url: 'https://play.google.com/store/apps/details?id=com.x8bit.bitwarden' },
+    { p: 'extension', url: 'https://bitwarden.com/download/' },
+    /* These endpoints 302 straight to the current installer — verified, and they
+       survive releases because the version never appears in our URL. */
+    { p: 'windows', url: 'https://vault.bitwarden.com/download/?app=desktop&platform=windows' },
+    { p: 'macos', url: 'https://vault.bitwarden.com/download/?app=desktop&platform=macos' },
+    { p: 'linux', url: 'https://vault.bitwarden.com/download/?app=desktop&platform=linux' },
+  ],
+  affine: [
+    { p: 'windows', repo: 'toeverything/AFFiNE', match: 'windows-x64\\.nsis\\.exe$' },
+    { p: 'macos', repo: 'toeverything/AFFiNE', match: 'macos-arm64\\.dmg$' },
+    { p: 'linux', repo: 'toeverything/AFFiNE', match: 'linux-x64\\.appimage$' },
+    { p: 'ios', url: 'https://apps.apple.com/app/affine-notes-whiteboard-ai/id6736937980' },
+    { p: 'android', url: 'https://play.google.com/store/apps/details?id=app.affine.pro' },
+    { p: 'web', url: 'https://notes.mysweetpea.cc' },
+  ],
+  koalasync: [
+    { p: 'chrome', url: 'https://chromewebstore.google.com/detail/koalasync/obbnmkmlaaddodakcbdljknjpagklifc' },
+    { p: 'firefox', url: 'https://addons.mozilla.org/en-US/firefox/addon/koalasync/' },
+  ],
+  /* No native client exists — the browser IS the app. Kept so every guide has
+     the same "get it on <platform>" row instead of one silently missing it. */
+  openwebui: [
+    { p: 'web', url: 'https://ai.mysweetpea.cc' },
   ],
 };
 const GUIDES = {
@@ -2844,7 +2864,7 @@ const PLATFORMS_MOONFIN = [
     { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
   ] },
   { p: 'desktop', label: 'Desktop', glyph: 'desktop', platformSteps: [
-    { title: 'Get the Moonfin desktop app', text: 'Native app for Windows, macOS and Linux. The platform buttons just below go straight to the file.', url: MOONFIN_LATEST, btn: 'Get Moonfin' },
+    { title: 'Get the Moonfin desktop app', text: 'Native app for Windows, macOS and Linux. The platform buttons just below go straight to the file.', url: 'https://github.com/Moonfin-Client/Moonfin-Core/releases/latest', btn: 'Get Moonfin' },
     { title: 'Add the server', text: 'Tap Add server, then paste the server address shown at the top of this page \u2014 never retype it. Tap Connect, then Continue.' },
     { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
   ] },
@@ -3023,45 +3043,50 @@ function platChipHtml(entry) {
   const ico = PLAT_ICONS[p.icon]
     ? '<span class="plat-ico" aria-hidden="true">' + PLAT_ICONS[p.icon] + '</span>'
     : '<span class="plat-mono" aria-hidden="true">' + esc(String(p.icon).slice(0, 1)) + '</span>';
-  /* data-dl holds the release asset TEMPLATE; the href is the release page
-     until hydrateDlLinks() resolves the current version, so a failed lookup
-     still leaves the member one tap from the file. */
-  const dl = entry.asset ? ' data-dl="' + esc(entry.asset) + '"' : '';
-  return '<a class="plat-chip"' + dl + ' href="' + esc(mspCfgUrl(entry.url)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(p.name) + ' download">' + ico + esc(p.name) + '</a>';
+  /* A repo entry lands on that repo's release page until hydrateDlLinks() picks
+     the current asset out of the latest release, so a failed lookup still leaves
+     the member one tap from the file instead of a dead chip. */
+  const dl = entry.repo
+    ? ' data-dl-repo="' + esc(entry.repo) + '" data-dl-match="' + esc(entry.match || '') + '"'
+    : '';
+  const href = entry.repo ? GH_LATEST(entry.repo) : mspCfgUrl(entry.url);
+  return '<a class="plat-chip"' + dl + ' href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(p.name) + ' download">' + ico + esc(p.name) + '</a>';
 }
-/* Resolve the live Moonfin build once (6h session cache) and point every
-   [data-dl] chip straight at its asset. GitHub only guarantees a stable asset
-   name for `latest/download/…`, and Moonfin's names carry the version, so the
-   version has to come from the manifest — guessing it from the page would rot
-   the same way the old hardcoded URLs would. */
-let moonfinVer = null;
+/* Latest-release assets per repo: memoised for the tab, cached 6h in
+   sessionStorage. Resolved through the worker because GitHub release assets
+   carry no CORS headers, so the browser cannot read them directly. */
+const dlAssetsCache = {};
+async function dlAssets(repo) {
+  if (dlAssetsCache[repo]) return dlAssetsCache[repo];
+  const key = 'msp.dl.' + repo;
+  try {
+    const c = JSON.parse(sessionStorage.getItem(key) || 'null');
+    if (c && Array.isArray(c.assets) && Date.now() - c.t < 6 * 3600e3) return (dlAssetsCache[repo] = c.assets);
+  } catch (e) { /* private mode */ }
+  try {
+    const r = await fetch('/api/dl/latest?repo=' + encodeURIComponent(repo), { credentials: 'same-origin' });
+    const j = r.ok ? await r.json() : null;
+    if (j && j.ok && Array.isArray(j.assets) && j.assets.length) {
+      try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), assets: j.assets })); } catch (e) {}
+      dlAssetsCache[repo] = j.assets;
+    }
+  } catch (e) { /* offline / blocked → chip keeps the release-page href */ }
+  return dlAssetsCache[repo] || null;
+}
+/* Point every repo-backed chip at the asset its `match` regex selects. A regex
+   that matches nothing leaves the chip on the release page — never a 404. */
 async function hydrateDlLinks() {
-  const chips = document.querySelectorAll('.plat-chip[data-dl]');
+  const chips = [...document.querySelectorAll('.plat-chip[data-dl-repo]')];
   if (!chips.length) return;
-  if (!moonfinVer) {
-    try {
-      const c = JSON.parse(sessionStorage.getItem('moonfinVer') || 'null');
-      if (c && c.v && Date.now() - c.t < 6 * 3600e3) moonfinVer = c.v;
-    } catch (e) { /* private mode */ }
-  }
-  if (!moonfinVer) {
-    try {
-      /* Same-origin: GitHub release assets carry no CORS headers, so a direct
-         fetch from this page is blocked. The worker proxies the manifest. */
-      const r = await fetch('/api/media/moonfin-version', { credentials: 'same-origin' });
-      const j = r.ok ? await r.json() : null;
-      const v = j && j.ok && String(j.version || '');
-      if (v && /^\d+(\.\d+)*$/.test(v)) {
-        moonfinVer = v;
-        try { sessionStorage.setItem('moonfinVer', JSON.stringify({ v: v, t: Date.now() })); } catch (e) {}
-      }
-    } catch (e) { /* offline / blocked → chips keep the release-page href */ }
-  }
-  if (!moonfinVer) return;
+  const repos = [...new Set(chips.map((a) => a.getAttribute('data-dl-repo')))];
+  await Promise.all(repos.map(dlAssets));
   chips.forEach((a) => {
-    const tpl = a.getAttribute('data-dl') || '';
-    if (!tpl) return;
-    a.href = MOONFIN_REL + '/download/' + encodeURIComponent(moonfinVer) + '/' + tpl.replace('{v}', moonfinVer);
+    const assets = dlAssetsCache[a.getAttribute('data-dl-repo')];
+    if (!assets) return;
+    let re;
+    try { re = new RegExp(a.getAttribute('data-dl-match') || '(?!)', 'i'); } catch (e) { return; }
+    const hit = assets.find((x) => x && re.test(String(x.name)));
+    if (hit && /^https:\/\//.test(String(hit.url))) a.href = hit.url;
   });
 }
 function platformsHtml(key) {

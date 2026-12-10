@@ -104,6 +104,36 @@ try {
   assert.equal(res.status, 400, 'OIDC callback must require its browser-binding cookie');
   assert.equal(tokenCalls, 0, 'unbound callbacks must not reach token exchange');
 
+  // Download resolver: proxies GitHub's latest release (release assets carry no
+  // CORS headers, so the browser cannot read them) and refuses anything that is
+  // not an owner/repo pair. A `javascript:` asset URL must never reach a chip.
+  kv.map.clear(); cacheStore.clear();
+  kv.map.set('sess:valid', JSON.stringify(validSession()));
+  let ghUrl = '';
+  fetchImpl = async (url) => {
+    if (String(url).includes('api.github.com')) {
+      ghUrl = String(url);
+      return Response.json({ tag_name: 'v1.12.0', assets: [
+        { name: 'JellyfinMediaPlayer-1.12.0-windows-x64.exe', browser_download_url: 'https://github.com/dl/win.exe' },
+        { name: 'notes.txt', browser_download_url: 'javascript:alert(1)' },
+        { name: '', browser_download_url: 'https://github.com/dl/anon' },
+      ] });
+    }
+    return memberMe();
+  };
+  res = await worker.handle(request('/api/dl/latest?repo=jellyfin/jellyfin-desktop', { headers: cookie('valid') }), env, ctx);
+  assert.equal(res.status, 200);
+  const dlBody = await res.json();
+  assert.equal(dlBody.ok, true, 'resolver must report success');
+  assert.deepEqual(dlBody.assets.map(a => a.name), ['JellyfinMediaPlayer-1.12.0-windows-x64.exe'],
+    'non-https and nameless assets must be dropped');
+  assert.ok(ghUrl.includes('/repos/jellyfin/jellyfin-desktop/releases/latest'), 'must read the latest release: ' + ghUrl);
+
+  res = await worker.handle(request('/api/dl/latest?repo=../etc/passwd', { headers: cookie('valid') }), env, ctx);
+  assert.equal(res.status, 400, 'only owner/repo may be proxied');
+  res = await worker.handle(request('/api/dl/latest', { headers: cookie('valid') }), env, ctx);
+  assert.equal(res.status, 400, 'a missing repo is a bad request, not a GitHub call');
+
   // Referral history must come from the records themselves, not a lossy index.
   fetchImpl = async () => memberMe();
   kv.map.clear();
@@ -385,7 +415,7 @@ try {
   assert.equal(freeRes.status, 200, 'free username must be accepted');
   assert.equal((await freeRes.json()).desired, 'free-name');
 
-  console.log('PASS dashboard worker: stale-session rejection, mutation origin guard, SWR dedupe, OIDC binding, per-member media, mount-path persona login, vault request lane + KV list quota, temp-password signal, username availability');
+  console.log('PASS dashboard worker: stale-session rejection, mutation origin guard, SWR dedupe, OIDC binding, per-member media, mount-path persona login, vault request lane + KV list quota, download resolver (repo validation + asset sanitising), temp-password signal, username availability');
 } finally {
   globalThis.fetch = realFetch;
   globalThis.caches = realCaches;
