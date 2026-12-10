@@ -1,91 +1,112 @@
-/* Download chips: every platform must land somewhere real.
+/* Download chips: EVERY service must land somewhere real.
  *
- * The old table sent Windows/macOS/Linux to https://moonfin.io/#clients, so a
- * member asking for a desktop build got a marketing page and had to hunt. A
- * direct file URL cannot be hardcoded (Moonfin's asset names carry the version
- * and change every release), so the chips carry an asset TEMPLATE and
- * hydrateDlLinks() composes the URL from build-manifest.json on the `latest`
- * tag. This test fails if that contract is broken: a hub-page href creeps back
- * in, a template loses its version slot, or an extension stops matching the
- * platform, which would ship a 404 to every member.
+ * Chips used to send members to vendor marketing pages (moonfin.io/#clients,
+ * jellyfin.org/downloads ×9). Most clients embed the version in their asset
+ * filenames, so a hardcoded URL dies at each release; a chip therefore either
+ * names a `repo` + `match` regex resolved from that repo's latest release, or a
+ * verified store/installer URL.
  *
- * Run: node test-downloads.js   (part of `npm test`)
+ * This test fails if a guide loses its download section, an entry has no
+ * destination, a matcher no longer compiles, an unknown platform appears, or
+ * the client starts fetching GitHub directly (release assets carry no CORS
+ * headers — that fetch is blocked and the chips would silently fall back).
+ *
+ *   node test-downloads.js          structure only (offline, part of npm test)
+ *   node test-downloads.js --live   also assert every regex matches a real asset
  */
 const fs = require('fs');
 const assert = require('assert');
 
 const html = fs.readFileSync(__dirname + '/public/index.html', 'utf8');
 
-// ── the block that matters
-const start = html.indexOf('const DL_PLATFORMS = {');
-assert(start > 0, 'DL_PLATFORMS not found');
-const block = html.slice(start, html.indexOf('const GUIDES = {', start));
-const moonfin = block.slice(block.indexOf('moonfin: ['), block.indexOf('jellyfin: ['));
+// ── extract the pieces under test
+const dlStart = html.indexOf('const DL_PLATFORMS = {');
+const dlEnd = html.indexOf('\nconst GUIDES = {', dlStart);
+assert(dlStart > 0 && dlEnd > dlStart, 'DL_PLATFORMS block not found');
+const dl = html.slice(dlStart, dlEnd);
 
-assert(!/moonfin\.io\/#clients/.test(html), 'moonfin.io hub page is back in the download table');
+const guideKeys = [...html.slice(dlEnd, dlEnd + 40000).matchAll(/\n {2}([a-z][a-z0-9_]*): \{/g)].map((m) => m[1]);
+const platKeys = [...html.matchAll(/\n {2}([a-z]+): \{ name: /g)].map((m) => m[1]);
 
-// ── every moonfin chip resolves to something specific
-const entries = [...moonfin.matchAll(/\{ p: '([a-z]+)',([^}]+)\}/g)]
-  .map((m) => ({ plat: m[1], body: m[2] }));
-assert(entries.length === 11, 'expected 11 Moonfin platforms, got ' + entries.length);
-
-const EXPECT = {
-  ios: /apps\.apple\.com/,
-  androidtv: /play\.google\.com/,
-  appletv: /apps\.apple\.com/,
-  roku: /channelstore\.roku\.com/,
-  smarttv: /github\.com\/Moonfin-Client\/Smart-TV\/releases/,
-  web: /mysweetpea\.cc/,
-};
-const ASSET_EXT = { windows: '.exe', macos: '.dmg', linux: '.AppImage', android: '.apk', firetv: '.apk' };
-
-// Resolve `url: MOONFIN_STORE_IOS` to the string it is declared as, so the test
-// checks the real destination rather than the identifier.
-const CONSTS = {};
-for (const m of html.matchAll(/const ([A-Z0-9_]+) = '([^']+)'/g)) CONSTS[m[1]] = m[2];
-for (const m of html.matchAll(/const ([A-Z0-9_]+) = ([A-Za-z0-9_]+) \+ '([^']+)'/g)) CONSTS[m[1]] = (CONSTS[m[2]] || '') + m[3];
-const resolve = (v) => CONSTS[v] || v;
-
-for (const e of entries) {
-  if (ASSET_EXT[e.plat]) {
-    assert(/asset:/.test(e.body), e.plat + ' must carry an asset template');
-    const tpl = (e.body.match(/MOONFIN_ASSET\.([a-z]+)/) || [])[1];
-    assert(tpl, e.plat + ' asset must reference MOONFIN_ASSET');
-    // match inside the MOONFIN_ASSET block only — PLAT_ICONS also declares `android:`
-    const assetBlock = html.slice(html.indexOf('const MOONFIN_ASSET = {'));
-    const decl = assetBlock.slice(0, assetBlock.indexOf('};')).match(new RegExp(tpl + ": '([^']+)'"));
-    assert(decl, 'MOONFIN_ASSET.' + tpl + ' not declared');
-    assert(decl[1].includes('{v}'), 'MOONFIN_ASSET.' + tpl + ' lost its {v} slot — URL would be frozen to one release');
-    assert(decl[1].endsWith(ASSET_EXT[e.plat]), 'MOONFIN_ASSET.' + tpl + ' should end with ' + ASSET_EXT[e.plat]);
-    // the fallback href must still be usable when the manifest fetch fails
-    assert(/MOONFIN_LATEST/.test(e.body), e.plat + ' needs a fallback href');
-  } else {
-    const want = EXPECT[e.plat];
-    assert(want, 'unexpected Moonfin platform: ' + e.plat);
-    const raw = (e.body.match(/url: ('[^']*'|[A-Za-z0-9_]+)/) || [])[1] || '';
-    const url = resolve(raw.replace(/^'|'$/g, ''));
-    assert(want.test(url), e.plat + ' should point at its store/release page, got ' + url);
-  }
+// ── the platform map must know every platform the table uses
+const usedPlats = [...new Set([...dl.matchAll(/p: '([a-z]+)'/g)].map((m) => m[1]))];
+for (const p of usedPlats) {
+  assert(platKeys.includes(p), `platform '${p}' has no PLAT entry — chip would render blank`);
 }
 
-// ── the composer builds the real release URL shape
-const compose = (v, tpl) => 'https://github.com/Moonfin-Client/Moonfin-Core/releases/download/' + v + '/' + tpl.replace('{v}', v);
-assert.strictEqual(
-  compose('3.1.1', 'Moonfin_Windows_v{v}.exe'),
-  'https://github.com/Moonfin-Client/Moonfin-Core/releases/download/3.1.1/Moonfin_Windows_v3.1.1.exe'
-);
-// the version is validated before it is interpolated — an error body must never become a path
-assert(!/^\d+(\.\d+)*$/.test('<html>'), 'version guard must reject non-version bodies');
+// ── every guide has a download section (this is the whole point of the ticket)
+const dlKeys = [...dl.matchAll(/\n {2}([a-z][a-z0-9_]*): \[/g)].map((m) => m[1]);
+const missing = guideKeys.filter((k) => !dlKeys.includes(k));
+assert.deepStrictEqual(missing, [], 'guides with no download section: ' + missing.join(', '));
+console.log(`ok   coverage: ${guideKeys.length}/${guideKeys.length} guides have platform chips`);
 
-// ── the version must come through the worker, never straight from GitHub ────
-// github.com release assets are served WITHOUT access-control-allow-origin, so
-// a browser fetch is blocked: the chips would silently stay on the fallback href
-// and the "direct download" would quietly stop being direct.
-assert(!/fetch\(MOONFIN_LATEST/.test(html), 'client must not fetch GitHub release assets directly — no CORS');
-assert(/fetch\('\/api\/media\/moonfin-version'/.test(html), 'client must resolve the version through the worker proxy');
+// ── no vendor hub page survives where it used to dump every platform
+assert(!/moonfin\.io\/#clients/.test(html), 'moonfin.io hub page is back');
+const jfHubUses = (dl.match(/jellyfin\.org\/downloads/g) || []).length;
+assert(jfHubUses <= 2, 'jellyfin.org/downloads is back as a catch-all (' + jfHubUses + ' uses; only Roku/Kodi should use it)');
+
+// ── every entry resolves to something, and every regex compiles
+const repos = new Map();
+let chipCount = 0;
+for (const m of dl.matchAll(/\{ p: '([a-z]+)', (repo: '([^']+)', match: '([^']*)'|url: '([^']+)') \}/g)) {
+  const [, plat, , repo, match, url] = m;
+  chipCount++;
+  /* `match` is captured from JS SOURCE, where a regex escape is written `\\.`.
+     Normalise before compiling or every matcher looks for a literal backslash. */
+  const pattern = match ? match.replace(/\\\\/g, '\\') : '';
+  if (repo) {
+    assert(/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(repo), `bad repo for ${plat}: ${repo}`);
+    assert(pattern, `${plat} (${repo}) has a repo but no match regex`);
+    assert.doesNotThrow(() => new RegExp(pattern, 'i'), `${plat} matcher does not compile: ${pattern}`);
+    if (!repos.has(repo)) repos.set(repo, []);
+    repos.get(repo).push({ plat, match: pattern });
+  } else {
+    assert(/^https:\/\//.test(url), `${plat} url is not absolute https: ${url}`);
+    /* moonfin.io was fully replaced; jellyfin.org/downloads legitimately remains
+       for Roku + Kodi (no verifiable direct channel/repo URL), capped below. */
+    assert(!/^https:\/\/(www\.)?moonfin\.io\/#clients/.test(url), `${plat} still points at the moonfin.io clients page`);
+  }
+}
+assert(chipCount >= 35, 'expected the full chip table, parsed only ' + chipCount);
+assert(repos.size >= 4, 'expected the GitHub-backed clients to be resolved by repo, found ' + repos.size);
+console.log(`ok   entries: ${chipCount} chips, ${repos.size} repos resolved at runtime`);
+
+// ── the resolution path must stay same-origin
+assert(!/fetch\(\s*'https:\/\/api\.github\.com/.test(html), 'client must not call api.github.com directly');
+assert(!/fetch\(\s*GH_LATEST/.test(html), 'client must not fetch a GitHub release page directly');
+assert(/fetch\('\/api\/dl\/latest\?repo='/.test(html), 'client must resolve assets through /api/dl/latest');
 const worker = fs.readFileSync(__dirname + '/src/index.ts', 'utf8');
-assert(worker.includes("path === '/api/media/moonfin-version'"), 'worker proxy route is missing');
-assert(/releases\/latest\/download\/build-manifest\.json/.test(worker), 'worker must proxy the STABLE latest manifest URL');
-assert(/\\d\+\(\\\\\.\\d\+\)\*/.test(worker) || /test\(String\(body\.version/.test(worker), 'worker must validate the version it returns');
+assert(worker.includes("path === '/api/dl/latest'"), 'worker resolver route is missing');
+assert(/api\.github\.com\/repos\/' \+ repo \+ '\/releases\/latest'/.test(worker), 'worker must read the latest release');
+assert(worker.includes('/^[A-Za-z0-9._-]+\\/[A-Za-z0-9._-]+$/.test(repo)'), 'worker must validate the repo it proxies');
+assert(!worker.includes('/api/media/moonfin-version'), 'the Moonfin-only route should be gone (superseded by /api/dl/latest)');
 
-console.log('PASS download chips: 11 Moonfin platforms, direct assets + store links, no hub pages');
+// ── optional: prove each matcher selects a real asset right now
+if (process.argv.includes('--live')) {
+  const https = require('https');
+  const get = (url) => new Promise((resolve, reject) => {
+    https.get(url, { headers: { 'user-agent': 'msp-test', accept: 'application/vnd.github+json' } }, (res) => {
+      let b = '';
+      res.on('data', (d) => (b += d));
+      res.on('end', () => resolve({ status: res.statusCode, body: b }));
+    }).on('error', reject);
+  });
+  (async () => {
+    let bad = 0;
+    for (const [repo, entries] of repos) {
+      const r = await get('https://api.github.com/repos/' + repo + '/releases/latest');
+      if (r.status !== 200) { console.log(`FAIL ${repo}: HTTP ${r.status}`); bad++; continue; }
+      const assets = (JSON.parse(r.body).assets || []).map((a) => a.name);
+      for (const { plat, match } of entries) {
+        const re = new RegExp(match, 'i');
+        const hit = assets.find((n) => re.test(n));
+        console.log(`${hit ? 'ok  ' : 'FAIL'} ${repo} ${plat.padEnd(10)} -> ${hit || 'NO MATCH (' + assets.length + ' assets)'}`);
+        if (!hit) bad++;
+      }
+    }
+    assert.strictEqual(bad, 0, bad + ' matcher(s) select nothing — those chips would fall back to the release page');
+    console.log('PASS live: every matcher selects a real asset');
+  })().catch((e) => { console.error(e); process.exit(1); });
+} else {
+  console.log('PASS download chips: every guide covered, every entry resolves, same-origin resolver');
+}

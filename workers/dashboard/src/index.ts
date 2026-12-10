@@ -2274,22 +2274,41 @@ export default {
       // it in the welcome email. Idempotent by design — the shim returns the
       // SAME pin on repeat calls, so this can be called on every tab open
       // without ever invalidating a login the member already has.
-      if (path === '/api/media/moonfin-version') {
-        /* GitHub serves release assets with NO CORS headers, so the browser
-           cannot read build-manifest.json itself — a direct fetch is blocked
-           and the download chips silently fall back to the release page. This
-           proxies it same-origin. The version only drives URL composition, so
-           it is validated here and never trusted as a path fragment. */
-        const r = await fetch(
-          'https://github.com/Moonfin-Client/Moonfin-Core/releases/latest/download/build-manifest.json',
-          { headers: { 'user-agent': 'msp-dashboard/1.0' }, signal: AbortSignal.timeout(8000) },
-        ).catch(() => null);
+      //
+      // ── download resolver: latest release assets for one GitHub repo ──
+      // Every client that ships on GitHub embeds the version in its asset
+      // filenames (Moonfin_Windows_v3.1.1.exe, jellyfin-android-v2.7.3-…apk),
+      // so a hardcoded URL dies at the next release. github.com serves release
+      // assets with NO access-control-allow-origin, so the browser cannot read
+      // this itself — resolve it here, cache per repo at the edge, and let the
+      // guide chips pick their file by regex.
+      if (path === '/api/dl/latest') {
+        const repo = (new URL(request.url).searchParams.get('repo') || '').trim();
+        if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(repo)) return json({ ok: false, error: 'bad repo' }, 400);
+        const key = 'dl:' + repo.toLowerCase();
+        const headers = { 'content-type': 'application/json', 'cache-control': 'public, max-age=21600' };
+        const cachedJson = await cacheGetJson(key);
+        if (cachedJson) return new Response(cachedJson, { headers });
+        const r = await fetch('https://api.github.com/repos/' + repo + '/releases/latest', {
+          headers: { accept: 'application/vnd.github+json', 'user-agent': 'msp-dashboard/1.0' },
+          signal: AbortSignal.timeout(8000),
+        }).catch(() => null);
         const body: any = r && r.ok ? await r.json().catch(() => null) : null;
-        const v = body && /^\d+(\.\d+)*$/.test(String(body.version || '')) ? String(body.version) : '';
-        return new Response(JSON.stringify({ ok: !!v, version: v }), {
-          status: 200,
-          headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=3600' },
-        });
+        const assets = body && Array.isArray(body.assets)
+          ? body.assets
+              .map((a: any) => ({ name: String(a.name || ''), url: String(a.browser_download_url || '') }))
+              .filter((a: any) => a.name && /^https:\/\//.test(a.url))
+          : null;
+        if (!assets) {
+          /* Never cache a miss: a GitHub blip must not pin "no downloads" for 6h. */
+          return new Response(JSON.stringify({ ok: false, assets: [] }), {
+            status: 200,
+            headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=60' },
+          });
+        }
+        const payload = JSON.stringify({ ok: true, tag: String(body.tag_name || ''), assets });
+        await cachePutJson(key, payload, 21600);
+        return new Response(payload, { headers });
       }
 
       if (path === '/api/media/pin' && request.method === 'POST') {
