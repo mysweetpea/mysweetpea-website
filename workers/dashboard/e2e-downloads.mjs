@@ -32,6 +32,12 @@ const VERBOSE = process.argv.includes('--verbose');
 
 const dlStart = html.indexOf('const DL_PLATFORMS = {');
 const dlEnd = html.indexOf('\nconst GUIDES = {', dlStart);
+/* indexOf returning -1 makes slice(-1, …) yield garbage and the run then prints
+   PASS having tested nothing — the worst possible failure for a test. */
+if (dlStart < 0 || dlEnd < dlStart) {
+  console.error('FAIL: could not find DL_PLATFORMS / GUIDES in public/index.html — the page shape changed');
+  process.exit(1);
+}
 const dlBlock = html.slice(dlStart, dlEnd);
 
 // service key -> token that must appear in a store page title
@@ -90,25 +96,12 @@ async function fetchWith(url, init, tries = 2) {
   }
 }
 
-async function probe(url, { wantTitle = false, wantBody = false } = {}) {
+async function probe(url, { wantBody = false } = {}) {
   const base = { headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml,*/*;q=0.8' }, redirect: 'follow' };
   try {
-    // Pages need a BODY to read <title> — HEAD returns none, which silently
-    // skipped the whole "is this the right app?" check the first run.
-    if (wantTitle) {
-      let res = await fetchWith(url, { ...base, headers: { ...base.headers, range: 'bytes=0-65535' } });
-      if (res.status === 403 || res.status === 416) res = await fetchWith(url, base);   // host rejects Range
-      const ct = (res.headers.get('content-type') || '').split(';')[0];
-      let title = '';
-      if (ct.includes('html')) {
-        const body = await res.text();
-        title = (body.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [, ''])[1].replace(/\s+/g, ' ').trim();
-      }
-      return { status: res.status, finalUrl: res.url || url, type: ct, length: res.headers.get('content-length') || '', title };
-    }
     // Files: never download them — HEAD, then a 2 KB ranged GET if HEAD is refused.
     let res = await fetchWith(url, { ...base, method: 'HEAD' });
-    if (res.status >= 400 || res.status === 405) {
+    if (res.status >= 400) {
       res = await fetchWith(url, { ...base, headers: { ...base.headers, range: 'bytes=0-2047' } });
     }
     const ct = (res.headers.get('content-type') || '').split(';')[0];
@@ -177,39 +170,59 @@ async function verifyStore(url, token) {
 const chips = [];
 for (const m of dlBlock.matchAll(/\n {2}([a-z][a-z0-9_]*): \[([\s\S]*?)\n {2}\],/g)) {
   const key = m[1];
-  for (const e of m[2].matchAll(/\{ p: '([a-z]+)', (repo: '([^']+)', match: '([^']*)'|url: '([^']+)') \}/g)) {
+  for (const e of m[2].matchAll(/\{ p: '([a-z][a-z0-9_]*)', (repo: '([^']+)', match: '([^']*)'|url: '([^']+)') \}/g)) {
     chips.push({ key, plat: e[1], repo: e[3], match: e[4], url: e[5] });
   }
+}
+/* The parser is shape-specific, so a reformatted entry would be dropped and the
+   run would still pass on the remainder. Count the declared entries and refuse
+   to run if the parse lost any. */
+const declaredChips = (dlBlock.match(/\{ p: '/g) || []).length;
+const parsedChips = chips.length;
+if (parsedChips !== declaredChips || parsedChips === 0) {
+  console.error(`FAIL: ${declaredChips} chip entries declared, ${parsedChips} parsed — the parser no longer matches the page`);
+  process.exit(1);
 }
 
 // ── resolve repo-backed chips from the live release, same rule the page uses
 const repoAssets = new Map();
 async function assetsFor(repo) {
   if (repoAssets.has(repo)) return repoAssets.get(repo);
-  const r = await probe('https://api.github.com/repos/' + repo + '/releases/latest', {});
   let assets = [];
-  if (r.status === 200) {
-    // probe() drops the body; re-fetch the small JSON
-    const res = await fetch('https://api.github.com/repos/' + repo + '/releases/latest', { headers: GH_HEADERS });
-    if (res.status === 429 || res.status === 403) {
+  let error = '';
+  try {
+    // ONE request, carrying the token — fetching unauthenticated first doubled
+    // the request count and bypassed GH_TOKEN entirely.
+    const res = await fetchWith('https://api.github.com/repos/' + repo + '/releases/latest', { headers: GH_HEADERS, redirect: 'follow' });
+    if (res.ok) {
+      const j = await res.json();
+      assets = (j.assets || []).map((a) => ({ name: a.name, url: a.browser_download_url }));
+    } else {
       const reset = res.headers.get('x-ratelimit-reset');
-      console.log(`  ! GitHub rate-limited on ${repo}${reset ? ' (resets ' + new Date(reset * 1000).toISOString() + ')' : ''}` +
-                  (GH_TOKEN ? '' : ' — run `gh auth login` or set GITHUB_TOKEN'));
+      error = `GitHub API ${res.status}${reset ? ' (rate limit resets ' + new Date(reset * 1000).toISOString() + ')' : ''}` +
+              (GH_TOKEN ? '' : ' — no token, 60 requests/hour');
     }
-    const j = await res.json();
-    assets = (j.assets || []).map((a) => ({ name: a.name, url: a.browser_download_url }));
+  } catch (e) {
+    error = 'GitHub API request failed: ' + (e.message || e);
   }
-  repoAssets.set(repo, assets);
-  return assets;
+  const out = { assets, error };
+  repoAssets.set(repo, out);
+  if (error) console.log(`  ! ${repo}: ${error}`);
+  return out;
 }
 
 const resolved = [];
 for (const c of chips) {
   if (c.repo) {
-    const assets = await assetsFor(c.repo);
-    const re = new RegExp(c.match.replace(/\\\\/g, '\\'), 'i');
-    const hit = assets.find((a) => re.test(a.name));
-    resolved.push({ ...c, href: hit ? hit.url : null, file: hit ? hit.name : null });
+    const { assets, error } = await assetsFor(c.repo);
+    let hit = null;
+    try {
+      const re = new RegExp(c.match.replace(/\\\\/g, '\\'), 'i');
+      hit = assets.find((a) => re.test(a.name)) || null;
+    } catch (e) {
+      error = `bad match pattern ${JSON.stringify(c.match)}: ${e.message}`;
+    }
+    resolved.push({ ...c, href: hit ? hit.url : null, file: hit ? hit.name : null, ghError: error });
   } else {
     resolved.push({ ...c, href: c.url, file: null });
   }
@@ -221,14 +234,25 @@ const queue = [...resolved];
 async function worker() {
   while (queue.length) {
     const c = queue.shift();
-    if (!c.href) { results.push({ ...c, probe: { status: 0, type: '', title: '', error: 'no asset matched' } }); continue; }
-    const host = new URL(c.href).host;
-    const isStore = !c.repo && STORE_HOSTS.test(host);
-    const pageToken = PAGE_TOKEN[c.key + '/' + c.plat] || '';
-    const p = isStore
-      ? await verifyStore(c.href, SERVICE_TOKEN[c.key] || '')
-      : await probe(c.href, { wantBody: !!pageToken });
-    results.push({ ...c, isStore, pageToken, probe: p });
+    try {
+      // Filter placeholders BEFORE URL parsing: new URL('#') throws, which used
+      // to reject the whole Promise.all and abort the run.
+      if (!c.href || /^(#|javascript:)/i.test(c.href)) {
+        results.push({ ...c, isStore: false, pageToken: '', probe: { status: 0, type: '', title: '', error: 'placeholder href ' + (c.href || '(none)') } });
+        continue;
+      }
+      if (!c.href) { results.push({ ...c, probe: { status: 0, type: '', title: '', error: c.ghError || 'no asset matched' } }); continue; }
+      const host = new URL(c.href).host;
+      const isStore = !c.repo && STORE_HOSTS.test(host);
+      const pageToken = PAGE_TOKEN[c.key + '/' + c.plat] || '';
+      const p = isStore
+        ? await verifyStore(c.href, SERVICE_TOKEN[c.key] || '')
+        : await probe(c.href, { wantBody: !!pageToken });
+      results.push({ ...c, isStore, pageToken, probe: p });
+    } catch (e) {
+      // One bad chip must not abort the run — record it against its own key.
+      results.push({ ...c, isStore: false, pageToken: '', probe: { status: 0, type: '', title: '', error: 'probe threw: ' + (e.message || e) } });
+    }
   }
 }
 await Promise.all(Array.from({ length: 5 }, worker));
@@ -242,9 +266,9 @@ for (const c of results.sort((a, b) => (a.key + a.plat).localeCompare(b.key + b.
   const line = `${String(p.status).padEnd(4)} ${p.type.padEnd(26)} ${tag.padEnd(22)} ${(c.file || c.href || '').slice(0, 78)}`;
   if (VERBOSE) console.log(line);
 
-  if (!c.href) { failures.push(`${tag}: repo asset matched nothing`); continue; }
-  if (!p.status || p.status >= 400) { failures.push(`${tag}: HTTP ${p.status || p.error} ${c.href}`); continue; }
+  if (!c.href) { failures.push(`${tag}: ${c.ghError || 'repo asset matched nothing'}`); continue; }
   if (/^(#|javascript:)/.test(c.href)) { failures.push(`${tag}: placeholder href ${c.href}`); continue; }
+  if (!p.status || p.status >= 400) { failures.push(`${tag}: HTTP ${p.status || p.error} ${c.href}`); continue; }
 
   if (c.repo) {
     // a direct download must be a file, not the release page
