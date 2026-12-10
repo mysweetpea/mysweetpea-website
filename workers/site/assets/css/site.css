@@ -9039,16 +9039,27 @@ body[data-page='services'] .so-core::after{content:'';position:absolute;inset:-8
    still owns that path), and `.nav-dash-m` is display:none above 768px. */
 .nav-dash-m { display: none; }
 @media (max-width: 768px) {
+  /* Group the account pill WITH the hamburger instead of letting
+     space-between float it mid-header (measured 390px: logo 16-121,
+     pill 185-281, toggle 328-374 — a pill stranded in the middle). */
+  .top-nav { justify-content: flex-start; }
+  /* The toggle carries its own margin-left:auto, which split the free space
+     with the pill (measured: pill 185, toggle 328). Pin it so the pill owns
+     the auto margin and the two read as one right-hand group. */
+  .top-nav .nav-toggle { margin-left: 0; }
   .nav-dash-m {
-    display: inline-flex; align-items: center; gap: 7px;
-    margin-left: auto; margin-right: 10px;
-    min-height: 44px; padding: 0 14px;
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-left: auto; margin-right: 8px;
+    min-height: 44px; padding: 0 12px;
     border-radius: 999px;
     border: 1px solid color-mix(in srgb, var(--gold) 46%, transparent);
     background: color-mix(in srgb, var(--gold) 13%, transparent);
     color: var(--gold);
+    /* Mirrors the desktop account chip (mono, sentence case) rather than the
+       drawer's shouty uppercase: at 96px wide the all-caps pill outweighed the
+       46px hamburger and made the header read right-heavy. */
     font-family: var(--t-font-mono, ui-monospace, monospace);
-    font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    font-size: .78rem; font-weight: 600; letter-spacing: .01em;
     text-decoration: none; white-space: nowrap;
     -webkit-tap-highlight-color: transparent;
   }
@@ -9070,12 +9081,14 @@ body[data-page='services'] .so-core::after{content:'';position:absolute;inset:-8
   .nav-dash-m { padding: 0 11px; font-size: .66rem; gap: 6px; }
 }
 [data-theme="light"] .nav-dash-m {
-  color: #7A5A20;
-  border-color: color-mix(in srgb, #7A5A20 40%, transparent);
-  background: color-mix(in srgb, #7A5A20 10%, transparent);
+  /* #7A5A20 measured 4.60:1 on the rendered pill — a pass with no headroom at
+     12.5px. #6E5119 measures 5.33:1, still the same gold family. */
+  color: #6E5119;
+  border-color: color-mix(in srgb, #6E5119 40%, transparent);
+  background: color-mix(in srgb, #6E5119 10%, transparent);
 }
 [data-theme="light"] #mn-menu .mn-foot .mn-signin {
-  color: #7A5A20;
-  border-color: color-mix(in srgb, #7A5A20 38%, transparent);
-  background: color-mix(in srgb, #7A5A20 9%, transparent);
+  color: #6E5119;
+  border-color: color-mix(in srgb, #6E5119 38%, transparent);
+  background: color-mix(in srgb, #6E5119 9%, transparent);
 }

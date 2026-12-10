@@ -2274,6 +2274,24 @@ export default {
       // it in the welcome email. Idempotent by design — the shim returns the
       // SAME pin on repeat calls, so this can be called on every tab open
       // without ever invalidating a login the member already has.
+      if (path === '/api/media/moonfin-version') {
+        /* GitHub serves release assets with NO CORS headers, so the browser
+           cannot read build-manifest.json itself — a direct fetch is blocked
+           and the download chips silently fall back to the release page. This
+           proxies it same-origin. The version only drives URL composition, so
+           it is validated here and never trusted as a path fragment. */
+        const r = await fetch(
+          'https://github.com/Moonfin-Client/Moonfin-Core/releases/latest/download/build-manifest.json',
+          { headers: { 'user-agent': 'msp-dashboard/1.0' }, signal: AbortSignal.timeout(8000) },
+        ).catch(() => null);
+        const body: any = r && r.ok ? await r.json().catch(() => null) : null;
+        const v = body && /^\d+(\.\d+)*$/.test(String(body.version || '')) ? String(body.version) : '';
+        return new Response(JSON.stringify({ ok: !!v, version: v }), {
+          status: 200,
+          headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=3600' },
+        });
+      }
+
       if (path === '/api/media/pin' && request.method === 'POST') {
         const who = await provisionMember(env, sess);
         if (!who.ok) {

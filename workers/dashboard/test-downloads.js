@@ -77,4 +77,15 @@ assert.strictEqual(
 // the version is validated before it is interpolated — an error body must never become a path
 assert(!/^\d+(\.\d+)*$/.test('<html>'), 'version guard must reject non-version bodies');
 
+// ── the version must come through the worker, never straight from GitHub ────
+// github.com release assets are served WITHOUT access-control-allow-origin, so
+// a browser fetch is blocked: the chips would silently stay on the fallback href
+// and the "direct download" would quietly stop being direct.
+assert(!/fetch\(MOONFIN_LATEST/.test(html), 'client must not fetch GitHub release assets directly — no CORS');
+assert(/fetch\('\/api\/media\/moonfin-version'/.test(html), 'client must resolve the version through the worker proxy');
+const worker = fs.readFileSync(__dirname + '/src/index.ts', 'utf8');
+assert(worker.includes("path === '/api/media/moonfin-version'"), 'worker proxy route is missing');
+assert(/releases\/latest\/download\/build-manifest\.json/.test(worker), 'worker must proxy the STABLE latest manifest URL');
+assert(/\\d\+\(\\\\\.\\d\+\)\*/.test(worker) || /test\(String\(body\.version/.test(worker), 'worker must validate the version it returns');
+
 console.log('PASS download chips: 11 Moonfin platforms, direct assets + store links, no hub pages');

@@ -3046,9 +3046,11 @@ async function hydrateDlLinks() {
   }
   if (!moonfinVer) {
     try {
-      const r = await fetch(MOONFIN_LATEST + '/download/build-manifest.json', { cache: 'no-store' });
+      /* Same-origin: GitHub release assets carry no CORS headers, so a direct
+         fetch from this page is blocked. The worker proxies the manifest. */
+      const r = await fetch('/api/media/moonfin-version', { credentials: 'same-origin' });
       const j = r.ok ? await r.json() : null;
-      const v = j && String(j.version || '');
+      const v = j && j.ok && String(j.version || '');
       if (v && /^\d+(\.\d+)*$/.test(v)) {
         moonfinVer = v;
         try { sessionStorage.setItem('moonfinVer', JSON.stringify({ v: v, t: Date.now() })); } catch (e) {}
