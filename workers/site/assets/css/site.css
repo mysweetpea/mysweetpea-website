@@ -9029,3 +9029,53 @@ body[data-page='services'] .so-core::after{content:'';position:absolute;inset:-8
   body[data-page='services'] .so-node,body[data-page='services'] .so-ring,body[data-page='services'] .so-ring2,body[data-page='services'] .so-haze{transition:none}
   body[data-page='services'] .so-core::after{animation:none}
 }
+
+/* ── Mobile dashboard entry (2026-12-10) ────────────────────────────────────
+   On a phone the only route to the dashboard was `#mn-menu .mn-signin`: a dim
+   11.5px text link squeezed into the bottom bar of the drawer, between "Get
+   Access" and GitHub. Members could not find it, so they could not get from
+   the site to their services. This pill sits in the header bar on every page —
+   always visible, no menu to open. Desktop is untouched (the nav-account chip
+   still owns that path), and `.nav-dash-m` is display:none above 768px. */
+.nav-dash-m { display: none; }
+@media (max-width: 768px) {
+  .nav-dash-m {
+    display: inline-flex; align-items: center; gap: 7px;
+    margin-left: auto; margin-right: 10px;
+    min-height: 44px; padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--gold) 46%, transparent);
+    background: color-mix(in srgb, var(--gold) 13%, transparent);
+    color: var(--gold);
+    font-family: var(--t-font-mono, ui-monospace, monospace);
+    font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    text-decoration: none; white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-dash-m svg { flex: none; }
+  .nav-dash-m:hover { color: var(--gold); }
+  .nav-dash-m:active { transform: scale(.97); background: color-mix(in srgb, var(--gold) 22%, transparent); }
+  /* The drawer's own account row gets the same pill so the two paths agree —
+     it stays where it is, it just stops reading as disabled text. */
+  #mn-menu .mn-foot .mn-signin {
+    border: 1px solid color-mix(in srgb, var(--gold) 42%, transparent);
+    background: color-mix(in srgb, var(--gold) 12%, transparent);
+    color: var(--gold);
+    border-radius: 8px;
+    font-weight: 700;
+  }
+}
+@media (max-width: 400px) {
+  /* Keep the label — it is the thing that makes it findable — just tighten it. */
+  .nav-dash-m { padding: 0 11px; font-size: .66rem; gap: 6px; }
+}
+[data-theme="light"] .nav-dash-m {
+  color: #7A5A20;
+  border-color: color-mix(in srgb, #7A5A20 40%, transparent);
+  background: color-mix(in srgb, #7A5A20 10%, transparent);
+}
+[data-theme="light"] #mn-menu .mn-foot .mn-signin {
+  color: #7A5A20;
+  border-color: color-mix(in srgb, #7A5A20 38%, transparent);
+  background: color-mix(in srgb, #7A5A20 9%, transparent);
+}

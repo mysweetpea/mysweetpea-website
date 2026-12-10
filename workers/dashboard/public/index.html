@@ -2622,18 +2622,37 @@ const PLAT = {
   desktop: { name: 'Desktop (Windows / macOS / Linux)', icon: 'windows' },
   extension: { name: 'Browser extension', icon: 'globe' }
 };
+/* Moonfin publishes VERSIONED filenames (Moonfin_Windows_v3.1.1.exe), so a
+   hardcoded asset URL is a link that 404s on the next release — which is why
+   every chip used to dump the member on the vendor's clients page and hope. The
+   release carries build-manifest.json under a STABLE name on the `latest` tag,
+   so one fetch yields the current version and the direct file paths are
+   composed from it (hydrateDlLinks below). Where a store is the smoother
+   install — phones, Apple TV, Android TV — the chip goes straight to the store
+   listing instead of a file the member has to sideload. */
+const MOONFIN_REL = 'https://github.com/Moonfin-Client/Moonfin-Core/releases';
+const MOONFIN_LATEST = MOONFIN_REL + '/latest';
+const MOONFIN_STORE_IOS = 'https://apps.apple.com/app/moonfin/id6761283970';
+const MOONFIN_STORE_TV = 'https://play.google.com/store/apps/details?id=org.moonfin.androidtv';
+const MOONFIN_ASSET = {
+  windows: 'Moonfin_Windows_v{v}.exe',
+  macos: 'Moonfin_macOS_v{v}.dmg',
+  linux: 'Moonfin_Linux_v{v}.AppImage',
+  android: 'Moonfin_Android_v{v}.apk',
+  firetv: 'Moonfin_Android_v{v}.apk',
+};
 const DL_PLATFORMS = {
   moonfin: [
-    { p: 'ios', url: 'https://moonfin.io/#clients' },
-    { p: 'android', url: 'https://moonfin.io/#clients' },
-    { p: 'windows', url: 'https://moonfin.io/#clients' },
-    { p: 'macos', url: 'https://moonfin.io/#clients' },
-    { p: 'linux', url: 'https://moonfin.io/#clients' },
-    { p: 'androidtv', url: 'https://moonfin.io/#clients' },
-    { p: 'appletv', url: 'https://moonfin.io/#clients' },
-    { p: 'firetv', url: 'https://moonfin.io/#clients' },
+    { p: 'ios', url: MOONFIN_STORE_IOS },
+    { p: 'android', asset: MOONFIN_ASSET.android, url: MOONFIN_LATEST },
+    { p: 'windows', asset: MOONFIN_ASSET.windows, url: MOONFIN_LATEST },
+    { p: 'macos', asset: MOONFIN_ASSET.macos, url: MOONFIN_LATEST },
+    { p: 'linux', asset: MOONFIN_ASSET.linux, url: MOONFIN_LATEST },
+    { p: 'androidtv', url: MOONFIN_STORE_TV },
+    { p: 'appletv', url: MOONFIN_STORE_IOS },
+    { p: 'firetv', asset: MOONFIN_ASSET.firetv, url: MOONFIN_LATEST },
     { p: 'roku', url: 'https://channelstore.roku.com/details/92a83c9f4112b76a7bcee3dc076254ca:3251a91bf7af7339652d5409ccfdcb39/moonfin' },
-    { p: 'smarttv', url: 'https://moonfin.io/#clients' },
+    { p: 'smarttv', url: 'https://github.com/Moonfin-Client/Smart-TV/releases/latest' },
     { p: 'web', url: 'https://aiostreams.mysweetpea.cc/jellyfin/' },
   ],
   jellyfin: [
@@ -2825,7 +2844,7 @@ const PLATFORMS_MOONFIN = [
     { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
   ] },
   { p: 'desktop', label: 'Desktop', glyph: 'desktop', platformSteps: [
-    { title: 'Get the Moonfin desktop app', text: 'Native app for Windows, macOS and Linux.', url: 'https://moonfin.io/#clients', btn: 'Get Moonfin' },
+    { title: 'Get the Moonfin desktop app', text: 'Native app for Windows, macOS and Linux. The platform buttons just below go straight to the file.', url: MOONFIN_LATEST, btn: 'Get Moonfin' },
     { title: 'Add the server', text: 'Tap Add server, then paste the server address shown at the top of this page \u2014 never retype it. Tap Connect, then Continue.' },
     { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
   ] },
@@ -3004,7 +3023,44 @@ function platChipHtml(entry) {
   const ico = PLAT_ICONS[p.icon]
     ? '<span class="plat-ico" aria-hidden="true">' + PLAT_ICONS[p.icon] + '</span>'
     : '<span class="plat-mono" aria-hidden="true">' + esc(String(p.icon).slice(0, 1)) + '</span>';
-  return '<a class="plat-chip" href="' + esc(mspCfgUrl(entry.url)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(p.name) + ' download">' + ico + esc(p.name) + '</a>';
+  /* data-dl holds the release asset TEMPLATE; the href is the release page
+     until hydrateDlLinks() resolves the current version, so a failed lookup
+     still leaves the member one tap from the file. */
+  const dl = entry.asset ? ' data-dl="' + esc(entry.asset) + '"' : '';
+  return '<a class="plat-chip"' + dl + ' href="' + esc(mspCfgUrl(entry.url)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(p.name) + ' download">' + ico + esc(p.name) + '</a>';
+}
+/* Resolve the live Moonfin build once (6h session cache) and point every
+   [data-dl] chip straight at its asset. GitHub only guarantees a stable asset
+   name for `latest/download/…`, and Moonfin's names carry the version, so the
+   version has to come from the manifest — guessing it from the page would rot
+   the same way the old hardcoded URLs would. */
+let moonfinVer = null;
+async function hydrateDlLinks() {
+  const chips = document.querySelectorAll('.plat-chip[data-dl]');
+  if (!chips.length) return;
+  if (!moonfinVer) {
+    try {
+      const c = JSON.parse(sessionStorage.getItem('moonfinVer') || 'null');
+      if (c && c.v && Date.now() - c.t < 6 * 3600e3) moonfinVer = c.v;
+    } catch (e) { /* private mode */ }
+  }
+  if (!moonfinVer) {
+    try {
+      const r = await fetch(MOONFIN_LATEST + '/download/build-manifest.json', { cache: 'no-store' });
+      const j = r.ok ? await r.json() : null;
+      const v = j && String(j.version || '');
+      if (v && /^\d+(\.\d+)*$/.test(v)) {
+        moonfinVer = v;
+        try { sessionStorage.setItem('moonfinVer', JSON.stringify({ v: v, t: Date.now() })); } catch (e) {}
+      }
+    } catch (e) { /* offline / blocked → chips keep the release-page href */ }
+  }
+  if (!moonfinVer) return;
+  chips.forEach((a) => {
+    const tpl = a.getAttribute('data-dl') || '';
+    if (!tpl) return;
+    a.href = MOONFIN_REL + '/download/' + encodeURIComponent(moonfinVer) + '/' + tpl.replace('{v}', moonfinVer);
+  });
 }
 function platformsHtml(key) {
   const list = DL_PLATFORMS[key];
@@ -4997,7 +5053,7 @@ function mspSessionBanner() {
       guideSel = key;
       guideNav.querySelectorAll('.svc-guide-chip').forEach((b) => b.setAttribute('aria-pressed', b.dataset.guide === key ? 'true' : 'false'));
       guideBody.innerHTML = guideDetailHtml(key);
-      if (key === 'moonfin') { try { window.mspGuidePinFill(); } catch (e) {} }
+      if (key === 'moonfin') { try { window.mspGuidePinFill(); } catch (e) {} try { hydrateDlLinks(); } catch (e) {} }
       if (key === 'vaultwarden') vaultRefresh();
       const dd = document.getElementById('m-guide-dd');
       if (dd) {
