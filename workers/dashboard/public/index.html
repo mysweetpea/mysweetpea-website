@@ -1870,6 +1870,8 @@ body.pwg-lock{overflow:hidden}
 .gpin-copies{display:flex;gap:9px;flex-wrap:wrap}
 .gpin-copies .mp-btn{min-height:38px}
 .gpin-qc-row{margin-top:12px;align-items:center}
+.gp-steps .gpin{margin:2px 0 16px}
+.mp-panel .gpin-qc-row{margin-top:10px}
 .gpin-in{flex:1 1 96px;min-width:88px;background:rgba(10,12,22,.5);border:1px solid rgba(139,126,246,.28);
   border-radius:9px;padding:9px 10px;font-family:var(--mono,'JetBrains Mono',monospace);font-size:1rem;
   letter-spacing:5px;color:#EEF0FB;text-align:center}
@@ -3114,6 +3116,40 @@ function mspCfgUrl(u) {
 }
 /* Setup values at the top of the Moonfin guide: members were expected to hop to
    the Media tab mid-setup and never came back. Same loader as the Media card. */
+/* Quick Connect approve control — one markup and one wiring, used by the guide
+   card and the Media card so the two can never drift apart. */
+function qcApproveHtml(prefix) {
+  const p = prefix || 'gpin';
+  return '<div class="gpin-row gpin-qc-row"><span>Approve a TV</span>' +
+    '<input id="' + p + '-qc-in" class="gpin-in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">' +
+    '<button type="button" class="mp-btn" id="' + p + '-qc">Approve</button></div>';
+}
+function qcWireApprove(prefix) {
+  const p = prefix || 'gpin';
+  const btn = document.getElementById(p + '-qc'), inp = document.getElementById(p + '-qc-in');
+  if (!btn || !inp) return;
+  btn.onclick = async () => {
+    const c = String(inp.value || '').replace(/[^0-9]/g, '').slice(0, 6);
+    const o = btn.textContent;
+    if (c.length !== 6) {
+      btn.textContent = 'Six digits';
+      setTimeout(() => { btn.textContent = o; }, 1600);
+      inp.focus();
+      return;
+    }
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/media/quickconnect', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ code: c }),
+      });
+      const d = await r.json().catch(() => ({}));
+      btn.textContent = d.ok ? 'Approved \u2713' : (d.error || 'Try again');
+      if (d.ok) inp.value = '';
+    } catch (e) { btn.textContent = 'Try again'; }
+    setTimeout(() => { btn.textContent = o; btn.disabled = false; }, 2600);
+  };
+}
 function guidePinBlockHtml() {
   return '<div class="gpin" id="gpin">' +
     '<p class="gpin-cap">Your Moonfin setup</p>' +
@@ -3123,10 +3159,7 @@ function guidePinBlockHtml() {
     '<div class="gpin-copies">' +
       '<button type="button" class="mp-btn pwg-ghost" id="gpin-copy-addr">Copy address</button>' +
       '<button type="button" class="mp-btn pwg-ghost" id="gpin-copy-code">Copy code</button>' +
-    '<div class="gpin-row gpin-qc-row"><span>Approve a TV</span>' +
-      '<input id="gpin-qc-in" class="gpin-in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">' +
-      '<button type="button" class="mp-btn" id="gpin-qc">Approve</button>' +
-    '</div>' +
+    qcApproveHtml('gpin') +
     '</div>' +
     '<p class="gpin-err" id="gpin-err" hidden>Could not load your setup just now. <button type="button" class="gp-jump" data-jump="media">Open the Media tab</button></p>' +
     '</div>';
@@ -3151,31 +3184,14 @@ async function mspGuidePinFill(force) {
     }; };
     wire(document.getElementById('gpin-copy-addr'), () => addr.textContent);
     wire(document.getElementById('gpin-copy-code'), () => code.textContent);
-    /* Quick Connect: the TV shows a code, the member approves it here. This is
-       the answer to "the PIN pad can't take my password" — nothing is typed on
-       the remote, and the identity comes from this signed-in session. */
-    const qcBtn = document.getElementById('gpin-qc'), qcIn = document.getElementById('gpin-qc-in');
-    if (qcBtn && qcIn) qcBtn.onclick = async () => {
-      const c = String(qcIn.value || '').replace(/[^0-9]/g, '').slice(0, 6);
-      const o = qcBtn.textContent;
-      if (c.length !== 6) {
-        qcBtn.textContent = 'Six digits';
-        setTimeout(() => { qcBtn.textContent = o; }, 1600);
-        qcIn.focus();
-        return;
-      }
-      qcBtn.disabled = true;
-      try {
-        const r = await fetch('/api/media/quickconnect', {
-          method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ code: c }),
-        });
-        const d = await r.json().catch(() => ({}));
-        qcBtn.textContent = d.ok ? 'Approved ✓' : (d.error || 'Try again');
-        if (d.ok) { qcIn.value = ''; }
-      } catch (e) { qcBtn.textContent = 'Try again'; }
-      setTimeout(() => { qcBtn.textContent = o; qcBtn.disabled = false; }, 2600);
-    };
+    /* Quick Connect: the TV shows a code, the member approves it here. */
+    qcWireApprove('gpin');
+  }
+  /* On a hard refresh the guide can render before the app block has defined
+     the loader (the comment above calls this out) — wait for it instead of
+     throwing and leaving the card on "Loading…" forever. */
+  for (let w = 0; w < 20 && !window.mpPinData; w++) {
+    await new Promise((r) => setTimeout(r, 250));
   }
   try {
     const d = await window.mpPinData(!!force);
@@ -3251,7 +3267,6 @@ function guideDetailHtml(key) {
   if (!g) return '';
   let h = '<div class="svc-guide-title">' + esc(g.name) + '</div><p class="svc-guide-intro">' + esc(g.plain) + '</p>';
   if (key === 'vaultwarden') h += vaultCardHtml();
-  if (key === 'moonfin') h += guidePinBlockHtml();
   if (svcDev(key)) {
     h += '<p class="gp-devnote"><span aria-hidden="true">\u25CB</span> Still being built — these steps are written down here, but the service is not open to every member yet.</p>';
   }
@@ -3266,7 +3281,12 @@ function guideDetailHtml(key) {
       plats.map((pl) => gpPillHtml(pl, pl.p === guidePlatSel[key])).join('') + '</div></div>';
     h += '<div class="gp-steps">';
     const steps = (sel && Array.isArray(sel.platformSteps) && sel.platformSteps.length) ? sel.platformSteps : (g.steps || []);
-    h += steps.map(guideStepHtml).join('');
+    /* The setup values belong to the steps, not above them: they land right
+       after "get the app" and before "add the server", which is the moment a
+       member needs to type them. */
+    const pinCard = key === 'moonfin' ? guidePinBlockHtml() : '';
+    h += steps.map((st, i) => guideStepHtml(st, i) + (i === 0 ? pinCard : '')).join('');
+    if (pinCard && !steps.length) h += pinCard;
     h += '</div>';
   } else if (Array.isArray(g.variants) && g.variants.length) {
     h += guideVariantsHtml(g);
@@ -4873,6 +4893,9 @@ function mspSessionBanner() {
       '<div class="mp-panel"><p class="mp-label">Moonfin sign-in code</p>' +
       '<div class="mp-pinrow"><p class="mp-pin">' + esc(d.pin) + '</p></div>' +
       '<button type="button" class="mp-btn mp-copybtn" id="mp-copy-pin">' + COPY_ICON + ' Copy code</button></div>' +
+      '<div class="mp-panel"><p class="mp-label">Approve a TV</p>' +
+      '<p class="mp-sub">A TV on Quick Connect shows a 6-digit code. Type it here and that TV signs in by itself \u2014 nothing to type on the remote.</p>' +
+      qcApproveHtml('mp') + '</div>' +
       '<p class="mp-sub"><b>Not your MySweetPea password.</b> This 6-digit code only unlocks Moonfin. It stays the same every visit. Brand-new accounts can take a minute &mdash; if Moonfin says it\u2019s wrong, wait a moment and try again.</p>' +
       '<ol class="mp-steps">' +
       '<li>Open <strong>Moonfin</strong> and choose <strong>Add Server</strong> \u2192 <strong>Server Address</strong>.</li>' +
@@ -4909,11 +4932,22 @@ function mspSessionBanner() {
       const t = document.getElementById('mp-server');
       return t ? t.textContent : '';
     }, 'Copy address');
+    qcWireApprove('mp');
   }
 
-  const MP_CACHE_KEY = 'msp_pin_v2:' + String(me.username).toLowerCase();
+  const MP_CACHE_KEY = 'msp_pin_v3:' + String(me.username).toLowerCase();
+  /* The cached card is a paint-in-place hint ONLY. It used to live forever in
+     one tab's sessionStorage, so a changed address or a rotated code kept
+     repainting after a refresh — and the guide reads this cache without forcing
+     a fetch. Entries now expire, and the v3 key drops every entry written
+     before the short address existed. */
+  const MP_CACHE_TTL = 10 * 60 * 1000;
   function mpCacheRead() {
-    try { return JSON.parse(sessionStorage.getItem(MP_CACHE_KEY) || 'null'); } catch (e) { return null; }
+    try {
+      const c = JSON.parse(sessionStorage.getItem(MP_CACHE_KEY) || 'null');
+      if (!c || !c.t || Date.now() - c.t > MP_CACHE_TTL) return null;
+      return c;
+    } catch (e) { return null; }
   }
   window.mpPinInvalidate = function () {
     // Name changed elsewhere: drop the cached card so the next Media visit
@@ -4935,7 +4969,7 @@ function mspSessionBanner() {
     if (d.ok !== false) {
       try {
         sessionStorage.setItem(MP_CACHE_KEY, JSON.stringify({
-          ok: true, pin: d.pin, name: d.name, username: d.username, mount: d.mount,
+          ok: true, pin: d.pin, name: d.name, username: d.username, mount: d.mount, t: Date.now(),
         }));
       } catch (e) { /* private mode */ }
     }
