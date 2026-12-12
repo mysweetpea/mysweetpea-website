@@ -1869,6 +1869,12 @@ body.pwg-lock{overflow:hidden}
 .gpin-hint b{color:#F0DDB8;font-weight:650}
 .gpin-copies{display:flex;gap:9px;flex-wrap:wrap}
 .gpin-copies .mp-btn{min-height:38px}
+.gpin-qc-row{margin-top:12px;align-items:center}
+.gpin-in{flex:1 1 96px;min-width:88px;background:rgba(10,12,22,.5);border:1px solid rgba(139,126,246,.28);
+  border-radius:9px;padding:9px 10px;font-family:var(--mono,'JetBrains Mono',monospace);font-size:1rem;
+  letter-spacing:5px;color:#EEF0FB;text-align:center}
+.gpin-in::placeholder{letter-spacing:1px;font-size:.78rem;color:#6F7695}
+.gpin-in:focus{outline:none;border-color:#45D6C8;box-shadow:0 0 0 2px rgba(69,214,200,.16)}
 .gpin-err{margin:10px 0 0;font-size:.82rem;color:#E8C98F}
 .gp-jump{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:#45D6C8;
   text-decoration:underline;text-underline-offset:2px;cursor:pointer}
@@ -3117,7 +3123,10 @@ function guidePinBlockHtml() {
     '<div class="gpin-copies">' +
       '<button type="button" class="mp-btn pwg-ghost" id="gpin-copy-addr">Copy address</button>' +
       '<button type="button" class="mp-btn pwg-ghost" id="gpin-copy-code">Copy code</button>' +
-      '<button type="button" class="mp-btn pwg-ghost" id="gpin-qc">Approve a TV</button>' +
+    '<div class="gpin-row gpin-qc-row"><span>Approve a TV</span>' +
+      '<input id="gpin-qc-in" class="gpin-in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">' +
+      '<button type="button" class="mp-btn" id="gpin-qc">Approve</button>' +
+    '</div>' +
     '</div>' +
     '<p class="gpin-err" id="gpin-err" hidden>Could not load your setup just now. <button type="button" class="gp-jump" data-jump="media">Open the Media tab</button></p>' +
     '</div>';
@@ -3145,11 +3154,16 @@ async function mspGuidePinFill(force) {
     /* Quick Connect: the TV shows a code, the member approves it here. This is
        the answer to "the PIN pad can't take my password" — nothing is typed on
        the remote, and the identity comes from this signed-in session. */
-    const qcBtn = document.getElementById('gpin-qc');
-    if (qcBtn) qcBtn.onclick = async () => {
-      const c = (window.prompt('Enter the 6-digit code shown on your TV') || '').replace(/[^0-9]/g, '').slice(0, 6);
-      if (c.length !== 6) return;
+    const qcBtn = document.getElementById('gpin-qc'), qcIn = document.getElementById('gpin-qc-in');
+    if (qcBtn && qcIn) qcBtn.onclick = async () => {
+      const c = String(qcIn.value || '').replace(/[^0-9]/g, '').slice(0, 6);
       const o = qcBtn.textContent;
+      if (c.length !== 6) {
+        qcBtn.textContent = 'Six digits';
+        setTimeout(() => { qcBtn.textContent = o; }, 1600);
+        qcIn.focus();
+        return;
+      }
       qcBtn.disabled = true;
       try {
         const r = await fetch('/api/media/quickconnect', {
@@ -3157,7 +3171,8 @@ async function mspGuidePinFill(force) {
           body: JSON.stringify({ code: c }),
         });
         const d = await r.json().catch(() => ({}));
-        qcBtn.textContent = d.ok ? 'Approved \\u2713' : (d.error || 'Try again');
+        qcBtn.textContent = d.ok ? 'Approved ✓' : (d.error || 'Try again');
+        if (d.ok) { qcIn.value = ''; }
       } catch (e) { qcBtn.textContent = 'Try again'; }
       setTimeout(() => { qcBtn.textContent = o; qcBtn.disabled = false; }, 2600);
     };
@@ -6690,6 +6705,8 @@ body.st-top-absent .st3-hero{grid-column:1/-1}
   .gpin { background: rgba(107,91,210,.07); border-color: rgba(107,91,210,.24); }
   .gpin-cap { color:#5B4CC4; }
   .gpin-row > span { color:#5A6079; }
+  .gpin-in { background:rgba(255,255,255,.72); border-color:rgba(91,76,196,.3); color:#1B2033; }
+  .gpin-in::placeholder { color:#7A809B; }
   .gpin-row code { color:#10191C; }
   .gpin-row .gpin-code { color:#2E7D74; }
   .gpin-hint { color:#3F4657; }
