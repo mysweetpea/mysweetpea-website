@@ -647,6 +647,22 @@ async function pushAvatarToMoonfin(env: Env, sess: SessionData, bytes: Uint8Arra
 }
 
 async function provisionMember(env: Env, sess: SessionData, provisionTimeoutMs = PROVISION_TIMEOUT_MS): Promise<MemberIdentity> {
+  // Keep the Moonfin profile picture in step with the dashboard one. Gated on
+  // the pushed stamp, so it costs one KV read and only fires after a change -
+  // including pictures uploaded long before the mirror existed.
+  try {
+    const metaRaw = await env.SESSIONS.get(`avm:${sess.sub}`);
+    if (metaRaw) {
+      const meta = JSON.parse(metaRaw) as { mime?: string; updated?: number; pushed?: number };
+      if (meta.updated && meta.pushed !== meta.updated) {
+        const bytes = await env.SESSIONS.get(`av:${sess.sub}`, { type: 'arrayBuffer' });
+        if (bytes && (await pushAvatarToMoonfin(env, sess, new Uint8Array(bytes), String(meta.mime || 'image/png')))) {
+          meta.pushed = meta.updated;
+          await env.SESSIONS.put(`avm:${sess.sub}`, JSON.stringify(meta));
+        }
+      }
+    }
+  } catch (e) { swallow('avatar.provision.push', e); }
   if (!env.MOONBASE_ADMIN_TOKEN || !env.MOONBASE_MOUNT) {
     return { ok: false, error: 'media access is not configured yet', status: 503 };
   }
