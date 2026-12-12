@@ -994,9 +994,17 @@ async function produceUpdates(env: Env): Promise<string> {
   return JSON.stringify({ updates, generated: Date.now(), reconciled: ok > 0 });
 }
 
+// The address members type or paste. moonfin.mysweetpea.cc is an alias on the
+// VPS nginx that applies the mount prefix (/jellyfin/<uuid>/<token>) to every
+// request, so the short hostname alone reaches the same server. A TV remote has
+// no clipboard, which is the whole reason this exists.
+const MOONFIN_ADDR = 'https://moonfin.mysweetpea.cc';
+
 // The MOONBASE_MOUNT secret holds the per-device token only, so the card used
 // to hand members a bare 'eyJ...' blob with no host — unpasteable. Compose the
 // address members actually type into Moonfin: origin + /jellyfin/<uuid>/<token>.
+// Server-side calls still use this (they should hit the origin path directly
+// rather than looping back through the public alias).
 function fullMount(env: Env): string {
   const raw = String(env.MOONBASE_MOUNT || '').trim().replace(/^\/+/, '');
   if (!raw) return '';
@@ -2363,7 +2371,9 @@ export default {
           pin: who.pin,
           name: who.name,
           username: String(sess.username || '').toLowerCase(),
-          mount: fullMount(env),
+          // Short alias, not the 174-char mount: a TV remote cannot paste.
+          // fullMount() still gates it so an unconfigured media lane stays blank.
+          mount: fullMount(env) ? MOONFIN_ADDR : '',
         });
       }
 
