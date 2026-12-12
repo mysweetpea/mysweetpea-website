@@ -342,6 +342,7 @@ async function requireSession(request: Request, env: Env): Promise<{ sess: Sessi
   } catch {
     return json({ error: 'identity provider temporarily unavailable' }, 503);
   }
+  await syncAvatarToMoonfin(env, sess);
   return { sess, sid };
 }
 
@@ -646,23 +647,26 @@ async function pushAvatarToMoonfin(env: Env, sess: SessionData, bytes: Uint8Arra
   }
 }
 
-async function provisionMember(env: Env, sess: SessionData, provisionTimeoutMs = PROVISION_TIMEOUT_MS): Promise<MemberIdentity> {
-  // Keep the Moonfin profile picture in step with the dashboard one. Gated on
-  // the pushed stamp, so it costs one KV read and only fires after a change -
-  // including pictures uploaded long before the mirror existed.
+// Mirror the dashboard picture onto the Moonfin persona when it is stale.
+// Called from requireSession, so ANY authenticated dashboard request syncs it —
+// hanging this off one specific route meant uploaded pictures never reached the
+// TV at all (0 pushes in the logs, empty avatar dir).
+async function syncAvatarToMoonfin(env: Env, sess: SessionData): Promise<void> {
   try {
-    const metaRaw = await env.SESSIONS.get(`avm:${sess.sub}`);
-    if (metaRaw) {
-      const meta = JSON.parse(metaRaw) as { mime?: string; updated?: number; pushed?: number };
-      if (meta.updated && meta.pushed !== meta.updated) {
-        const bytes = await env.SESSIONS.get(`av:${sess.sub}`, { type: 'arrayBuffer' });
-        if (bytes && (await pushAvatarToMoonfin(env, sess, new Uint8Array(bytes), String(meta.mime || 'image/png')))) {
-          meta.pushed = meta.updated;
-          await env.SESSIONS.put(`avm:${sess.sub}`, JSON.stringify(meta));
-        }
-      }
+    const raw = await env.SESSIONS.get(`avm:${sess.sub}`);
+    if (!raw) return;
+    const meta = JSON.parse(raw) as { mime?: string; updated?: number; pushed?: number };
+    if (!meta.updated || meta.pushed === meta.updated) return;
+    const bytes = await env.SESSIONS.get(`av:${sess.sub}`, { type: 'arrayBuffer' });
+    if (!bytes) return;
+    if (await pushAvatarToMoonfin(env, sess, new Uint8Array(bytes), String(meta.mime || 'image/png'))) {
+      meta.pushed = meta.updated;
+      await env.SESSIONS.put(`avm:${sess.sub}`, JSON.stringify(meta));
     }
-  } catch (e) { swallow('avatar.provision.push', e); }
+  } catch (e) { swallow('avatar.sync', e); }
+}
+
+async function provisionMember(env: Env, sess: SessionData, provisionTimeoutMs = PROVISION_TIMEOUT_MS): Promise<MemberIdentity> {
   if (!env.MOONBASE_ADMIN_TOKEN || !env.MOONBASE_MOUNT) {
     return { ok: false, error: 'media access is not configured yet', status: 503 };
   }
@@ -1648,17 +1652,6 @@ export default {
         if (!data) return json({ error: 'no avatar' }, 404);
         let mime = 'application/octet-stream';
         try { mime = (JSON.parse(m) as { mime?: string }).mime || mime; } catch (e) { swallow('avatar.meta.json', e); }
-        // Backfill: avatars uploaded before this existed (or a push that failed)
-        // re-sync on the next dashboard view instead of needing a re-upload.
-        try {
-          const meta = JSON.parse(m) as { mime?: string; updated?: number; pushed?: number };
-          if (meta.updated && meta.pushed !== meta.updated) {
-            if (await pushAvatarToMoonfin(env, sess, new Uint8Array(data), mime)) {
-              meta.pushed = meta.updated;
-              await env.SESSIONS.put(`avm:${sess.sub}`, JSON.stringify(meta));
-            }
-          }
-        } catch (e) { swallow('avatar.selfheal', e); }
         return new Response(data, {
           headers: { 'content-type': mime, 'cache-control': 'private, max-age=300' },
         });
