@@ -617,6 +617,35 @@ async function postProvision(env: Env, body: Record<string, unknown>, timeoutMs 
   });
 }
 
+// Mirror a member's dashboard picture onto their Moonfin persona. The shim
+// stores it by display name and serves it at /Users/<id>/Images/Primary — the
+// URL every Jellyfin client, TV included, uses for a profile picture.
+async function pushAvatarToMoonfin(env: Env, sess: SessionData, bytes: Uint8Array, mime: string): Promise<boolean> {
+  const token = String(env.MOONBASE_ADMIN_TOKEN || '');
+  const name = String(sess.name || '');
+  if (!token || !name || !bytes || !bytes.length) return false;
+  // Chunked: spreading 512KB into String.fromCharCode blows the argument limit.
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + 0x8000)));
+  }
+  try {
+    const r = await fetch(AIOS_HOST + '/Moonfin/Admin/Avatar', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'X-Admin-Token': token,
+        'user-agent': 'msp-dashboard/1.0',
+      },
+      body: JSON.stringify({ username: name, mime, data: btoa(bin) }),
+    });
+    return r.ok;
+  } catch (e) {
+    swallow('avatar.push', e);
+    return false;
+  }
+}
+
 async function provisionMember(env: Env, sess: SessionData, provisionTimeoutMs = PROVISION_TIMEOUT_MS): Promise<MemberIdentity> {
   if (!env.MOONBASE_ADMIN_TOKEN || !env.MOONBASE_MOUNT) {
     return { ok: false, error: 'media access is not configured yet', status: 503 };
@@ -1581,7 +1610,11 @@ export default {
         if (!mime) return json({ error: 'Unsupported image type (use PNG, JPEG or WebP)' }, 400);
         await env.SESSIONS.put(`av:${sess.sub}`, bytes.buffer as ArrayBuffer);
         const updated = Date.now();
-        await env.SESSIONS.put(`avm:${sess.sub}`, JSON.stringify({ mime, bytes: bytes.length, updated }));
+        // Mirror the picture onto the member's Moonfin persona so the TV (which
+        // asks Jellyfin for /Users/<id>/Images/Primary) shows the same face.
+        let pushed = 0;
+        if (await pushAvatarToMoonfin(env, sess, bytes, mime)) pushed = updated;
+        await env.SESSIONS.put(`avm:${sess.sub}`, JSON.stringify({ mime, bytes: bytes.length, updated, pushed }));
         await env.SESSIONS.put(`audit:${sess.sub}:${updated}`, JSON.stringify({ t: updated, event: 'avatar_set' }), { expirationTtl: 90 * 86400 });
         return json({ ok: true });
       }
@@ -1599,6 +1632,17 @@ export default {
         if (!data) return json({ error: 'no avatar' }, 404);
         let mime = 'application/octet-stream';
         try { mime = (JSON.parse(m) as { mime?: string }).mime || mime; } catch (e) { swallow('avatar.meta.json', e); }
+        // Backfill: avatars uploaded before this existed (or a push that failed)
+        // re-sync on the next dashboard view instead of needing a re-upload.
+        try {
+          const meta = JSON.parse(m) as { mime?: string; updated?: number; pushed?: number };
+          if (meta.updated && meta.pushed !== meta.updated) {
+            if (await pushAvatarToMoonfin(env, sess, new Uint8Array(data), mime)) {
+              meta.pushed = meta.updated;
+              await env.SESSIONS.put(`avm:${sess.sub}`, JSON.stringify(meta));
+            }
+          }
+        } catch (e) { swallow('avatar.selfheal', e); }
         return new Response(data, {
           headers: { 'content-type': mime, 'cache-control': 'private, max-age=300' },
         });
