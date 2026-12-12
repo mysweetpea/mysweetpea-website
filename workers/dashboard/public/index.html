@@ -3117,6 +3117,7 @@ function guidePinBlockHtml() {
     '<div class="gpin-copies">' +
       '<button type="button" class="mp-btn pwg-ghost" id="gpin-copy-addr">Copy address</button>' +
       '<button type="button" class="mp-btn pwg-ghost" id="gpin-copy-code">Copy code</button>' +
+      '<button type="button" class="mp-btn pwg-ghost" id="gpin-qc">Approve a TV</button>' +
     '</div>' +
     '<p class="gpin-err" id="gpin-err" hidden>Could not load your setup just now. <button type="button" class="gp-jump" data-jump="media">Open the Media tab</button></p>' +
     '</div>';
@@ -3141,6 +3142,25 @@ async function mspGuidePinFill(force) {
     }; };
     wire(document.getElementById('gpin-copy-addr'), () => addr.textContent);
     wire(document.getElementById('gpin-copy-code'), () => code.textContent);
+    /* Quick Connect: the TV shows a code, the member approves it here. This is
+       the answer to "the PIN pad can't take my password" — nothing is typed on
+       the remote, and the identity comes from this signed-in session. */
+    const qcBtn = document.getElementById('gpin-qc');
+    if (qcBtn) qcBtn.onclick = async () => {
+      const c = (window.prompt('Enter the 6-digit code shown on your TV') || '').replace(/[^0-9]/g, '').slice(0, 6);
+      if (c.length !== 6) return;
+      const o = qcBtn.textContent;
+      qcBtn.disabled = true;
+      try {
+        const r = await fetch('/api/media/quickconnect', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ code: c }),
+        });
+        const d = await r.json().catch(() => ({}));
+        qcBtn.textContent = d.ok ? 'Approved \\u2713' : (d.error || 'Try again');
+      } catch (e) { qcBtn.textContent = 'Try again'; }
+      setTimeout(() => { qcBtn.textContent = o; qcBtn.disabled = false; }, 2600);
+    };
   }
   try {
     const d = await window.mpPinData(!!force);

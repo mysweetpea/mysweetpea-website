@@ -2377,6 +2377,31 @@ export default {
         });
       }
 
+      /* Approve a TV that is showing a Quick Connect code. The approval is
+         made as the member's OWN persona, so the TV lands in their profile —
+         the code is only a handle, the identity comes from this session. */
+      if (path === '/api/media/quickconnect' && request.method === 'POST') {
+        const b = (await request.json().catch(() => ({}))) as any;
+        const code = String(b.code || '').replace(/\D/g, '').slice(0, 6);
+        if (code.length !== 6) return json({ ok: false, error: 'Six digits needed' }, 400);
+        const u = await aiosUserSrc(env, sess);
+        if (!u) return json({ ok: false, error: 'Media is offline' }, 503);
+        try {
+          const r = await fetch(fullMount(env) + '/QuickConnect/Connect?secret=' + code, {
+            method: 'POST',
+            // The shim reads Authorization; x-emby-authorization is what the
+            // rest of this worker uses. Send both rather than depend on a
+            // header remap somewhere in nginx.
+            headers: { 'content-type': 'application/json', authorization: u.auth, 'x-emby-authorization': u.auth },
+          });
+          if (r.status === 404) return json({ ok: false, error: 'Wrong or expired' }, 404);
+          if (!r.ok) return json({ ok: false, error: 'Approve failed' }, 502);
+          return json({ ok: true });
+        } catch {
+          return json({ ok: false, error: 'Approve failed' }, 502);
+        }
+      }
+
       // DELETE endpoints
       if (request.method === 'DELETE') {
         if (path.startsWith('/api/sessions/')) {
