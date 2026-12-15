@@ -4324,7 +4324,7 @@ body[data-page='form'] .access-choice-card.selected .access-choice-cta {
 
 /* About: live rail, record card, principle cards and closing CTA were still
    dark translucent gradients behind dark text. */
-[data-theme="light"] .about-x-rail {
+[data-theme="light"] body[data-page='about'] .about-x-rail {
     background: rgba(247, 250, 248, 0.85);
     border-color: rgba(46, 92, 70, 0.16);
     box-shadow: 0 8px 24px rgba(30, 50, 45, 0.06);
@@ -4366,8 +4366,8 @@ body[data-page='form'] .access-choice-card.selected .access-choice-cta {
 /* Gold CTAs: use a pale gold fill in light mode so the dark ink label keeps
    its intended high contrast (dark bronze --gold was 3.2:1 under #14100A). */
 [data-theme="light"] body[data-page='form'] .access-choice-cta {
-    background: linear-gradient(135deg, #EBC28D, #D9A86C);
-    color: #14100A;
+    background: linear-gradient(135deg, var(--gold-fill-hi), var(--gold-fill-lo));
+    color: var(--gold-ink);
     border: 1px solid rgba(120, 84, 34, 0.35);
     box-shadow: 0 6px 16px rgba(122, 90, 32, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }

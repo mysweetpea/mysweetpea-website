@@ -7835,7 +7835,11 @@ body[data-page='status'] .status-line.is-down .line-name { color: var(--error); 
 
 /* === end Status v2 === */
 
-/* Light mode: suggest lock-box CTA — inline #0C1316 text fails on the dark-green gradient */
+/* Suggest lock-box CTA: dark ink on the pale gradient; light theme uses a
+   lighter label on the dark-green gradient (inline color removed). */
+body[data-page='suggest'] #suggestLocked a {
+    color: #0C1316;
+}
 [data-theme="light"] body[data-page='suggest'] #suggestLocked a {
     color: #F2F6F4;
 }
@@ -9103,14 +9107,19 @@ body[data-page='services'] .so-core::after{content:'';position:absolute;inset:-8
 }
 /* Light --gold / --gold-dim are dark bronzes for text; using them as a
    filled button gradient under dark ink dropped contrast to ~3.2:1. */
+[data-theme="light"] {
+  --gold-fill-hi: #EBC28D;
+  --gold-fill-lo: #D9A86C;
+  --gold-ink: #14100A;
+}
 [data-theme='light'] body[data-page='pricing'] .tier-feature .tier-flag {
-  background: linear-gradient(135deg, #EBC28D, #D9A86C);
-  color: #14100A;
+  background: linear-gradient(135deg, var(--gold-fill-hi), var(--gold-fill-lo));
+  color: var(--gold-ink);
   border-color: rgba(120, 84, 34, 0.42);
 }
 [data-theme='light'] body[data-page='pricing'] .cta-gold {
-  background: linear-gradient(135deg, #EBC28D, #D9A86C);
-  color: #14100A;
+  background: linear-gradient(135deg, var(--gold-fill-hi), var(--gold-fill-lo));
+  color: var(--gold-ink);
   border-color: rgba(120, 84, 34, 0.38);
   box-shadow: 0 10px 24px rgba(122, 90, 32, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
