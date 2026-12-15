@@ -1579,6 +1579,29 @@
     }
     applyThemeAssets();
     new MutationObserver(applyThemeAssets).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    /* Icons injected after load (e.g. suggest.html validation check/cross)
+       must swap too — watch body for added <img> descendants and re-run the
+       sweep once per animation frame. */
+    var assetsQueued = false;
+    var queueThemeAssets = function () {
+        if (assetsQueued) return;
+        assetsQueued = true;
+        requestAnimationFrame(function () { assetsQueued = false; applyThemeAssets(); });
+    };
+    if (document.body) {
+        new MutationObserver(function (mutations) {
+            for (var m = 0; m < mutations.length; m++) {
+                var added = mutations[m].addedNodes;
+                for (var a = 0; a < added.length; a++) {
+                    var n = added[a];
+                    if (n.nodeType === 1 && (n.tagName === 'IMG' || (n.querySelector && n.querySelector('img')))) {
+                        queueThemeAssets();
+                        return;
+                    }
+                }
+            }
+        }).observe(document.body, { childList: true, subtree: true });
+    }
     /* premium.js injects the ascii-logo <img> after this script runs (both
        are defer, premium.js is later in the DOM). premium.js sets the
        theme-correct src itself at creation; the load sweep + short timer
