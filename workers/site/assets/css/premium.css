@@ -458,7 +458,7 @@
 
 /* "I Have a Code" — the invite path. Text only.
 
-   I first added a key glyph here; it failed on inspection: icon-ui-key.svg is
+   I first added a key glyph here; it failed on inspection: the old icon-ui-key.svg was
    a large-format gradient (ice #E9F4F5 -> teal #5F8993) that turns to mud at
    13px, and NONE of the four reference navs (hermes, openclaw, cline, omarchy)
    use glyphs in top-level items. Text alone is the more confident, premium
@@ -613,7 +613,9 @@
 .hero-eyebrow::before {
     content: '';
     width: 12px; height: 12px; flex: none;
-    background: url('/assets/icons/icon-ui-leaf.svg') center/contain no-repeat;
+    background: var(--sage);
+    -webkit-mask: url('/assets/icons/ui/leaf.svg') center/contain no-repeat;
+    mask: url('/assets/icons/ui/leaf.svg') center/contain no-repeat;
 }
 [data-theme="light"] .hero-eyebrow { color: #2F5A44; }
 
@@ -3009,8 +3011,8 @@ body[data-page='form'] .tier-form-panel .srow .validation-icon.valid::before {
     content: "";
     width: 10px; height: 10px;
     background: var(--sage);
-    -webkit-mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
-    mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
+    -webkit-mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
+    mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
 }
 body[data-page='form'] .tier-form-panel .srow .validation-icon.invalid {
     background: color-mix(in srgb, var(--error) 18%, transparent);
@@ -4104,12 +4106,6 @@ body.menu-open .top-nav { opacity: .35; }
 /* Strengthen the search row's field affordance — at .06 it read as a label. */
 #mn-menu .mn-search-row { border-color: rgba(143, 175, 181, .48); }
 
-/* The theme glyphs are a light gradient built for dark surfaces — on light
-   they nearly vanish. Darken them on light for BOTH the desktop toggle and
-   the sheet's (neither icon has a -light variant in site.js SWAPS). */
-[data-theme='light'] .theme-toggle img,
-[data-theme='light'] #mn-menu .mn-theme img { filter: brightness(.34) saturate(1.2); }
-
 /* Site-wide 11px label floor (hermes-type.css) never covered the sheet. */
 #mn-menu .mn-brand span,
 #mn-menu .mn-link::after,
@@ -4312,15 +4308,6 @@ body[data-page='form'] .access-choice-card.selected .access-choice-cta {
    dark-tinted card), dark hover states on FAQ cards, and dark ink on gold
    gradients whose light-mode gold token is dark bronze. Everything below is
    scoped to [data-theme="light"] and appended after the base rules. */
-
-/* Theme toggle: the sun/moon PNGs are white line art; the top-nav filter
-   reset (0,3,1) was beating the generic light filter (0,2,1), leaving the
-   sun nearly invisible on the light nav. Raise specificity to match. */
-[data-theme="light"] .top-nav .theme-toggle img,
-[data-theme="light"] .top-nav .theme-toggle .icon-moon img,
-[data-theme="light"] .top-nav .theme-toggle .icon-sun img {
-    filter: brightness(.34) saturate(1.2);
-}
 
 /* About: live rail, record card, principle cards and closing CTA were still
    dark translucent gradients behind dark text. */
