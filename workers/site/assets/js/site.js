@@ -1536,7 +1536,21 @@
         '/assets/icons/feature-private.svg',
         '/assets/icons/feature-community-v2.svg',
         '/assets/icons/feature-selfhosted-v2.svg',
-        '/assets/icons/feature-experimental.svg'
+        '/assets/icons/feature-experimental.svg',
+        '/assets/icons/ui/arrow-up.svg',
+        '/assets/icons/ui/blossom.svg',
+        '/assets/icons/ui/checkmark.svg',
+        '/assets/icons/ui/check.svg',
+        '/assets/icons/ui/chevron-down.svg',
+        '/assets/icons/ui/construction.svg',
+        '/assets/icons/ui/cross.svg',
+        '/assets/icons/ui/globe.svg',
+        '/assets/icons/ui/key.svg',
+        '/assets/icons/ui/leaf.svg',
+        '/assets/icons/ui/moon.svg',
+        '/assets/icons/ui/seedling.svg',
+        '/assets/icons/ui/shield.svg',
+        '/assets/icons/ui/sun.svg'
     ];
     function lightPath(p) {
         var slash = p.lastIndexOf('/');

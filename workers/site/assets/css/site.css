@@ -1089,8 +1089,8 @@ top: 3px;
 width: 12px;
 height: 12px;
 background: var(--sage);
--webkit-mask: url('/assets/icons/icon-ui-leaf.svg') center / contain no-repeat;
-mask: url('/assets/icons/icon-ui-leaf.svg') center / contain no-repeat }
+-webkit-mask: url('/assets/icons/ui/leaf.svg') center / contain no-repeat;
+mask: url('/assets/icons/ui/leaf.svg') center / contain no-repeat }
 /* Glow Card */
 body[data-page='pricing'] .glow-card { position: relative }
 body[data-page='pricing'] .glow-card::before { content: "";
@@ -1600,8 +1600,8 @@ body[data-page='suggest'] .gl-icon::after {
     content: '';
     width: 16px; height: 16px;
     background-color: currentColor;
-    -webkit-mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
-    mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
+    -webkit-mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
+    mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
 }
 body[data-page='suggest'] .guidelines-note {
     font-size: 0.9rem; color: var(--text-dim);
@@ -4520,8 +4520,8 @@ body[data-page='home'] .hero h1 { font-size: clamp(2.75rem, 6.5vw, 4.5rem); }
     content: '';
     width: 18px; height: 18px;
     background-color: currentColor;
-    -webkit-mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
-    mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
+    -webkit-mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
+    mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
 }
 .compare-table .dash {
     display: inline-flex; align-items: center; justify-content: center;
@@ -5565,7 +5565,9 @@ body {
 .nav-logo .nav-tagline::before {
     content: '';
     width: 10px; height: 10px; flex: none;
-    background: url('/assets/icons/icon-ui-leaf.svg') center/contain no-repeat;
+    background: var(--sage);
+    -webkit-mask: url('/assets/icons/ui/leaf.svg') center/contain no-repeat;
+    mask: url('/assets/icons/ui/leaf.svg') center/contain no-repeat;
 }
 .nav-logo:hover .nav-tagline {
     border-color: var(--sage);
@@ -6371,8 +6373,8 @@ body[data-page='contact'] .cl-icon::after {
     content: '';
     width: 16px; height: 16px;
     background-color: currentColor;
-    -webkit-mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
-    mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
+    -webkit-mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
+    mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
 }
 body[data-page='contact'] .contact-note {
     font-size: 0.9rem; color: var(--text-dim);
@@ -6868,8 +6870,8 @@ body[data-page='form'] .vc-box::after {
     content: '';
     width: 12px; height: 12px;
     background-color: currentColor;
-    -webkit-mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
-    mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
+    -webkit-mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
+    mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
     opacity: 0;
     transition: opacity .18s ease;
 }
@@ -7287,7 +7289,7 @@ body[data-page='form'] .vc-text {
 .filter-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 10px; border-radius: 999px;
     cursor: pointer; background: transparent; border: 1px solid transparent; color: var(--text-dim); min-height: 28px; white-space: nowrap;
     font-size: 0.73rem; font-weight: 600; transition: color .25s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease; }
-.filter-btn .f-ico { display: block; width: 12px; height: 12px; opacity: .75; transition: opacity .25s ease, filter .25s ease; }
+.filter-btn .f-ico { display: block; width: 14px; height: 14px; opacity: .9; transition: opacity .25s ease, filter .25s ease; }
 .filter-btn .f-count { font-family: var(--t-font-mono); font-size: 0.56rem; font-weight: 700; line-height: 1;
     padding: 2px 5px; border-radius: 999px; background: rgba(143,175,181,0.12); border: 1px solid rgba(143,175,181,0.16);
     color: var(--text-faint); letter-spacing: 0.03em; transition: inherit; }
@@ -7303,7 +7305,7 @@ body[data-page='form'] .vc-text {
 .filter-btn.active .f-count { background: rgba(163,201,182,0.2); border-color: rgba(163,201,182,0.45); color: var(--primary-bright); }
 .filter-btn:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 2px; box-shadow: none; }
 /* leaf in the gold tier pill */
-.tier-pill img[src*="icon-ui-leaf"] { display: block; width: 10px; height: 10px; object-fit: contain;
+.tier-pill img[src*="ui/leaf"] { display: block; width: 10px; height: 10px; object-fit: contain;
     filter: brightness(1.15) sepia(0.35) saturate(2.4) hue-rotate(-12deg); }
 /* mystery panel: veil + shimmer + hover */
 .mystery-tier { position: relative; }
@@ -7318,7 +7320,7 @@ body[data-page='form'] .vc-text {
 .mystery-inner > *:not(.mystery-veil) { position: relative; }
 .mystery-tag { display: inline-flex; align-items: center; gap: 5px;
     color: #A3C9B6; background: rgba(163,201,182,0.10); border-color: rgba(163,201,182,0.4); }
-.mystery-tag img[src*="icon-ui-leaf"] { display: block; width: 9px; height: 9px; object-fit: contain;
+.mystery-tag img[src*="ui/leaf"] { display: block; width: 9px; height: 9px; object-fit: contain;
     filter: brightness(1.08); }
 .mystery-tier:hover .mystery-inner { transform: translateY(-2px); border-color: rgba(163,201,182,0.45);
     box-shadow: 0 16px 44px rgba(4,8,10,0.35), 0 0 24px rgba(163,201,182,0.07); }
@@ -8203,7 +8205,7 @@ body[data-page='suggest'] .form-select {
     -webkit-appearance: none;
     -moz-appearance: none;
     padding-right: 44px;
-    background-image: url('/assets/icons/icon-ui-chevron-down.svg'),
+    background-image: url('/assets/icons/ui/chevron-down.svg'),
         linear-gradient(160deg, rgba(255,255,255,0.03), transparent 40%);
     background-repeat: no-repeat, no-repeat;
     background-position: right 16px center, 0 0;
@@ -8212,7 +8214,7 @@ body[data-page='suggest'] .form-select {
 /* The base :focus rule uses the background shorthand, which would wipe the
    chevron image — re-declare it at matching specificity for the focused state. */
 body[data-page='suggest'] .form-select:focus {
-    background-image: url('/assets/icons/icon-ui-chevron-down.svg'),
+    background-image: url('/assets/icons/ui/chevron-down.svg'),
         linear-gradient(160deg, rgba(255,255,255,0.03), transparent 40%);
     background-repeat: no-repeat, no-repeat;
     background-position: right 16px center, 0 0;
@@ -8228,7 +8230,7 @@ body[data-page='suggest'] .char-counter {
    shorthand on the select, which would wipe the chevron — re-assert it with
    matching specificity plus the light input fill. */
 [data-theme="light"] body[data-page='suggest'] .form-select {
-    background-image: url('/assets/icons/icon-ui-chevron-down-light.svg'),
+    background-image: url('/assets/icons/ui/chevron-down-light.svg'),
         linear-gradient(160deg, rgba(255,255,255,0.6), transparent 40%);
     background-repeat: no-repeat, no-repeat;
     background-position: right 16px center, 0 0;
@@ -8331,8 +8333,8 @@ body[data-page='contact'] .contact-note::before {
     width: 15px;
     height: 15px;
     background-color: var(--sage);
-    -webkit-mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
-    mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
+    -webkit-mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
+    mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
 }
 
 /* Mobile: the mono email must not run edge-to-edge at 390px — scale it down
