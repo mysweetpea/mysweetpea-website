@@ -12,7 +12,8 @@
 <link rel="manifest" href="/site.webmanifest">
 <script>(function(){
   var mq=null; try{mq=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)");}catch(e){}
-  function getStored(){try{var v=localStorage.getItem("msp-theme");return (v==="light"||v==="dark")?v:null;}catch(e){return null;}}
+  var override=null;
+  function getStored(){if(override)return override;try{var v=localStorage.getItem("msp-theme");return (v==="light"||v==="dark")?v:null;}catch(e){return null;}}
   function a(t){
     document.documentElement.setAttribute("data-theme",t);
     try{var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",t==="light"?"#E9EFF0":"#0C1316");}catch(e){}
@@ -23,11 +24,12 @@
     }catch(e){}
   }
   window.mspApplyTheme=a;
-  window.mspToggleTheme=function(){var c=document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";var n=c==="light"?"dark":"light";try{localStorage.setItem("msp-theme",n);}catch(e){}a(n);};
+  window.mspToggleTheme=function(){var c=document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";var n=c==="light"?"dark":"light";override=n;try{localStorage.setItem("msp-theme",n);}catch(e){}a(n);};
   var t=getStored(); if(!t)t=(mq&&mq.matches)?"light":"dark"; a(t);
   try{
     if(mq){var on=function(e){if(!getStored())a(e.matches?"light":"dark");};if(mq.addEventListener)mq.addEventListener("change",on);else if(mq.addListener)mq.addListener(on);}
   }catch(e){}
+  try{if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){a(document.documentElement.getAttribute("data-theme")||"dark");});}catch(e){}
 })();</script>
 <style>
 @font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/inter-var.woff2') format('woff2')}
