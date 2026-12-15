@@ -28,7 +28,8 @@ test('home renders the nav and the theme toggle paints a real moon/sun glyph', a
     const img = document.querySelector(theme === 'light' ? '.icon-sun img' : '.icon-moon img');
     return img ? img.getAttribute('src') : '';
   }, after);
-  expect(src).toMatch(/^\/assets\/icons\/ui\/(sun|moon)(-light)?\.svg$/);
+  const expected = after === 'light' ? '/assets/icons/ui/sun-light.svg' : '/assets/icons/ui/moon.svg';
+  expect(src).toBe(expected);
 });
 
 test('status page reports real Kuma monitors, never 0 of 0', async ({ app, browser }) => {

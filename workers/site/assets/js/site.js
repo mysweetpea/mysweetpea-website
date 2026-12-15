@@ -1582,18 +1582,16 @@
     /* Icons injected after load (e.g. suggest.html validation check/cross)
        must swap too — watch body for added <img> descendants and re-run the
        sweep once per animation frame. */
-    var assetsQueued = false;
-    var queueThemeAssets = function () {
+    let assetsQueued = false;
+    const queueThemeAssets = function () {
         if (assetsQueued) return;
         assetsQueued = true;
         requestAnimationFrame(function () { assetsQueued = false; applyThemeAssets(); });
     };
     if (document.body) {
         new MutationObserver(function (mutations) {
-            for (var m = 0; m < mutations.length; m++) {
-                var added = mutations[m].addedNodes;
-                for (var a = 0; a < added.length; a++) {
-                    var n = added[a];
+            for (const m of mutations) {
+                for (const n of m.addedNodes) {
                     if (n.nodeType === 1 && (n.tagName === 'IMG' || (n.querySelector && n.querySelector('img')))) {
                         queueThemeAssets();
                         return;
