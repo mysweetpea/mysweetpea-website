@@ -9092,3 +9092,28 @@ body[data-page='services'] .so-core::after{content:'';position:absolute;inset:-8
   border-color: color-mix(in srgb, #6E5119 38%, transparent);
   background: color-mix(in srgb, #6E5119 9%, transparent);
 }
+
+/* ===== LIGHT THEME REPAIR — skip link + gold CTA ink (2026-12-15) ===== */
+/* The keyboard skip link later switched to a light card surface, but an
+   earlier light rule kept its label white -> white on near-white. */
+[data-theme="light"] .skip-link {
+  color: #1B2B31;
+  background: #F7FAF8;
+  border-color: rgba(46, 92, 70, 0.32);
+}
+/* Light --gold / --gold-dim are dark bronzes for text; using them as a
+   filled button gradient under dark ink dropped contrast to ~3.2:1. */
+[data-theme='light'] body[data-page='pricing'] .tier-feature .tier-flag {
+  background: linear-gradient(135deg, #EBC28D, #D9A86C);
+  color: #14100A;
+  border-color: rgba(120, 84, 34, 0.42);
+}
+[data-theme='light'] body[data-page='pricing'] .cta-gold {
+  background: linear-gradient(135deg, #EBC28D, #D9A86C);
+  color: #14100A;
+  border-color: rgba(120, 84, 34, 0.38);
+  box-shadow: 0 10px 24px rgba(122, 90, 32, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+/* Mobile status latency label is dimmed to .85 opacity; on a light surface
+   that pushed 11px text under 4.5:1. */
+[data-theme="light"] body[data-page='status'] .line-lat { opacity: 1; }

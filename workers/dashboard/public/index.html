@@ -1,14 +1,16 @@
 <!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+
 <title>MySweetPea Dashboard</title>
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
-<meta name="theme-color" content="#0C1316">
+<meta name="theme-color" id="theme-color-meta" content="#0C1316">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MySweetPea">
 <link rel="manifest" href="/site.webmanifest">
+<script>(function(){function a(t){document.documentElement.setAttribute("data-theme",t);try{var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",t==="light"?"#E9EFF0":"#0C1316");}catch(e){}}window.mspApplyTheme=a;window.mspToggleTheme=function(){var c=document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";var n=c==="light"?"dark":"light";try{localStorage.setItem("msp-theme",n);}catch(e){}a(n);};try{var t=localStorage.getItem("msp-theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";a(t);}catch(e){a("dark");}})();</script>
 <style>
 @font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/inter-var.woff2') format('woff2')}
 @font-face{font-family:'Fraunces';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/fraunces-var.woff2') format('woff2')}
@@ -339,7 +341,7 @@ img.svc-guide-ico{object-fit:contain;padding:2px}
 .aurora::before{width:55vmax;height:55vmax;top:-18vmax;left:-12vmax;background:radial-gradient(circle at 30% 30%,rgba(151,146,255,.28),transparent 60%);opacity:.28;animation:auroraDrift 22s ease-in-out infinite alternate}
 .aurora::after{width:45vmax;height:45vmax;bottom:-16vmax;right:-10vmax;background:radial-gradient(circle at 60% 40%,rgba(163,201,182,.22),transparent 60%);opacity:.25;animation:auroraDrift 26s ease-in-out infinite alternate-reverse}
 @keyframes auroraDrift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3.5vmax,-2.5vmax,0) scale(1.08)}100%{transform:translate3d(-2.5vmax,1.5vmax,0) scale(.96)}}
-@media (prefers-color-scheme: light){.aurora::before{opacity:.14}.aurora::after{opacity:.125}}
+html[data-theme="light"] .aurora::before{opacity:.14}html[data-theme="light"] .aurora::after{opacity:.125}
 .grain-overlay{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.028;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 #petalCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:3;pointer-events:none}
 .ripple-strip{margin:14px auto 0;padding:0 20px;max-width:760px;font-family:ui-monospace,'Cascadia Mono','Courier New',monospace;font-size:10px;line-height:1.1;color:var(--text-faint);opacity:.55;text-align:center;user-select:none;white-space:pre;overflow:hidden}
@@ -517,38 +519,38 @@ a.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:cen
 @media(max-width:420px){
 #who-tier{display:none}
 }
-@media (prefers-color-scheme: light){
-  :root{
+
+  :root[data-theme="light"]{
     --bg:#E9EFF0;
     --text:#10191C;
     --text-dim:#3E5259;
-    --text-faint:#5A6E74;
+    --text-faint:#4C6067;
     --card-bg:rgba(255,255,255,.72);
     --card:rgba(255,255,255,.72);
     --border:rgba(20,32,36,.10);
     --border-primary:rgba(20,32,36,.26);
-    --primary:#4E7A83;
+    --primary:#3E6670;
     --primary-bright:#2E5560;
     --primary-dim:#3E6A74;
-    --sage:#4E7A5C;
-    --gold:#8A6428;
+    --sage:#3E6B4B;
+    --gold:#7A5A20;
     --ice:#F7FAFA;
-    --success:#3E7A5C;
-    --error:#B05C5C;
+    --success:#2F6B4E;
+    --error:#A33B3B;
     --nav-bg:rgba(233,239,240,.6);
     --nav-bg-scrolled:rgba(233,239,240,.88);
     --nav-pop:rgba(255,255,255,.97);
     color-scheme:light;
   }
-}
-@media (prefers-color-scheme: light){
-  :root{--e1:0 1px 2px rgba(16,25,28,.06),0 2px 8px rgba(16,25,28,.06);
+
+
+  :root[data-theme="light"]{--e1:0 1px 2px rgba(16,25,28,.06),0 2px 8px rgba(16,25,28,.06);
         --e2:0 2px 6px rgba(16,25,28,.08),0 8px 24px rgba(16,25,28,.08);
         --e3:0 12px 40px rgba(16,25,28,.12),0 2px 8px rgba(16,25,28,.08);
         --e4:0 24px 70px rgba(16,25,28,.16),0 4px 16px rgba(16,25,28,.10);
         --card-edge:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0) 36%)}
-  .card{border-color:rgba(20,32,36,.08)}
-}
+  html[data-theme="light"] .card{border-color:rgba(20,32,36,.08)}
+
 /* ===== keyboard focus system ===== */
 :where(a,button,input,select,textarea,[tabindex]):focus-visible{
   outline:none;box-shadow:var(--ring);border-radius:10px;
@@ -1765,13 +1767,13 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
 .mp-side .mp-demo-h{margin-top:14px}
 .mp-dur{position:absolute;top:10px;right:10px;z-index:2;background:rgba(0,0,0,.62);color:#EEF0FB;
   font-family:var(--mono,'JetBrains Mono',monospace);font-size:.72rem;padding:3px 8px;border-radius:6px}
-@media (prefers-color-scheme: light){
-  .mp-panel{background:rgba(8,9,15,.035);border-color:rgba(8,9,15,.10)}
-  .mp-copybtn{border-color:rgba(8,9,15,.20);color:#23263a;background:rgba(8,9,15,.05)}
-  .mp-copybtn:hover{background:rgba(8,9,15,.09)}
-  .mp-copybtn.is-copied{border-color:#1F8A72;color:#1F8A72;background:rgba(31,138,114,.10)}
-  .mp-row code{background:rgba(8,9,15,.05);color:#23263a}
-}
+
+  html[data-theme="light"] .mp-panel{background:rgba(8,9,15,.035);border-color:rgba(8,9,15,.10)}
+  html[data-theme="light"] .mp-copybtn{border-color:rgba(8,9,15,.20);color:#23263a;background:rgba(8,9,15,.05)}
+  html[data-theme="light"] .mp-copybtn:hover{background:rgba(8,9,15,.09)}
+  html[data-theme="light"] .mp-copybtn.is-copied{border-color:#1F8A72;color:#1F8A72;background:rgba(31,138,114,.10)}
+  html[data-theme="light"] .mp-row code{background:rgba(8,9,15,.05);color:#23263a}
+
 .mp-vidwrap{position:relative;border-radius:14px;overflow:hidden;background:#0B0C15;border:1px solid rgba(255,255,255,.1)}
 .mp-vidwrap video{display:block;width:100%;height:auto}
 .mp-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
@@ -3426,6 +3428,7 @@ function mspSessionBanner() {
     '</div>' +
     '<div class="nav-id">' +
     '' +
+    '<button type="button" class="nav-search" id="theme-toggle" title="Switch light/dark theme" aria-label="Switch light/dark theme" onclick="window.mspToggleTheme()"><svg class="ti-sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="ti-moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>' +
     '<button class="nav-search" id="pal-open" title="Search (Ctrl+K)" aria-label="Search (Ctrl+K)"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>' +
     '<button type="button" class="nav-search" id="tour-open" title="Take the tour" aria-label="Take the dashboard tour"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.6 2.6 0 1 1 3.3 2.6c-.6.2-.9.7-.9 1.3v.5"/><path d="M12 17h.01"/></svg></button>' +
     '<button type="button" class="nav-search upd-bell" id="upd-bell" title="Service updates" aria-label="Service updates" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bell-dot" id="bell-dot" hidden></span></button>' +
@@ -3473,6 +3476,7 @@ function mspSessionBanner() {
     '<a class="dh-row dh-i" style="--i:10" data-msp-site="/" href="https://mysweetpea.cc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Back to site</span></a>' +
     '</div>' +
     '<div class="dh-foot dh-i" style="--i:11">' +
+    '<button type="button" class="dh-row" data-dh-act="theme"><svg class="ti-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="ti-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Switch theme</span></button>' +
     '<button type="button" class="dh-row" data-dh-act="updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Service updates</span><span class="dh-badge" id="dh-badge" hidden></span></button>' +
     '<a class="dh-row dh-out" href="/auth/logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Sign out</span></a>' +
     '</div>' +
@@ -3821,6 +3825,7 @@ function mspSessionBanner() {
           else if (a === 'suggest' && window.openSuggestDialog) window.openSuggestDialog();
           else if (a === 'bug') { const d = document.getElementById('bug-dialog'); if (d && !d.open) d.showModal(); }
           else if (a === 'updates') setTimeout(() => { const b = document.getElementById('upd-bell'); if (b) b.click(); }, 160);
+          else if (a === 'theme' && window.mspToggleTheme) window.mspToggleTheme();
         } catch (err) {}
       } else {
         const a = find('a[href]');
@@ -6679,74 +6684,110 @@ body.st-top-absent .st3-hero{grid-column:1/-1}
    every surface that hardcodes a dark colour kept it while its text flipped
    dark: the nav, mobile menus, dialogs, form fields, modals, the command
    palette and toasts. This is the last stylesheet, so it wins ties. */
-@media (prefers-color-scheme: light) {
-  :root { --v:#6B5BD2; --c:#2E7D74; --up:#2F6B4E; --down:#A33B3B; --warn:#8A6428; }
 
-  .top-nav, .top-nav.nav-scrolled {
+  :root[data-theme="light"]{ --v:#6B5BD2; --c:#2E7D74; --up:#2F6B4E; --down:#A33B3B; --warn:#8A6428; }
+
+  html[data-theme="light"] .top-nav, html[data-theme="light"] .top-nav.nav-scrolled{
     background: linear-gradient(180deg, rgba(233,239,240,.94), rgba(233,239,240,.82));
     border-bottom-color: rgba(20,32,36,.12);
     box-shadow: 0 8px 28px rgba(16,25,28,.08);
   }
-  .top-nav.nav-scrolled {
+  html[data-theme="light"] .top-nav.nav-scrolled{
     background: linear-gradient(180deg, rgba(233,239,240,.97), rgba(233,239,240,.9));
     box-shadow: 0 10px 34px rgba(16,25,28,.12);
   }
-  .nav-tabs { background:#FBFCFC; box-shadow:none; }
-  .dh-panel {
+  html[data-theme="light"] .nav-tabs{ background:#FBFCFC; box-shadow:none; }
+  html[data-theme="light"] .dh-panel{
     background: linear-gradient(168deg, rgba(251,252,252,.97), rgba(238,243,244,.98));
     border-left-color: rgba(20,32,36,.14);
   }
 
-  .mcard, .palette { background:#FBFCFC; border-color: rgba(20,32,36,.14); }
-  dialog#sg-dialog, dialog#rf-dialog, dialog#bug-dialog {
+  html[data-theme="light"] .mcard, html[data-theme="light"] .palette{ background:#FBFCFC; border-color: rgba(20,32,36,.14); }
+  html[data-theme="light"] dialog#sg-dialog, html[data-theme="light"] dialog#rf-dialog, html[data-theme="light"] dialog#bug-dialog{
     background: linear-gradient(150deg, rgba(107,91,210,.08) 0%, transparent 45%), #FBFCFC;
   }
-  dialog#sg-dialog .sgf input, dialog#sg-dialog .sgf select, dialog#sg-dialog .sgf textarea,
-  #rf-dialog .sgf input, #rf-dialog .sgf textarea,
-  #bug-dialog .sgf input, #bug-dialog .sgf textarea,
-  .sgf input, .sgf select, .sgf textarea, .mcard input {
+  html[data-theme="light"] dialog#sg-dialog .sgf input, html[data-theme="light"] dialog#sg-dialog .sgf select, html[data-theme="light"] dialog#sg-dialog .sgf textarea, html[data-theme="light"] #rf-dialog .sgf input, html[data-theme="light"] #rf-dialog .sgf textarea, html[data-theme="light"] #bug-dialog .sgf input, html[data-theme="light"] #bug-dialog .sgf textarea, html[data-theme="light"] .sgf input, html[data-theme="light"] .sgf select, html[data-theme="light"] .sgf textarea, html[data-theme="light"] .mcard input{
     background-color:#FFFFFF;
     border-color: rgba(20,32,36,.18);
     color: var(--text);
     box-shadow:none;
   }
-  dialog#sg-dialog .sgf input:focus, dialog#sg-dialog .sgf select:focus, dialog#sg-dialog .sgf textarea:focus,
-  #rf-dialog .sgf input:focus, #rf-dialog .sgf textarea:focus,
-  #bug-dialog .sgf input:focus, #bug-dialog .sgf textarea:focus,
-  .sgf input:focus, .sgf select:focus, .sgf textarea:focus, .mcard input:focus {
+  html[data-theme="light"] dialog#sg-dialog .sgf input:focus, html[data-theme="light"] dialog#sg-dialog .sgf select:focus, html[data-theme="light"] dialog#sg-dialog .sgf textarea:focus, html[data-theme="light"] #rf-dialog .sgf input:focus, html[data-theme="light"] #rf-dialog .sgf textarea:focus, html[data-theme="light"] #bug-dialog .sgf input:focus, html[data-theme="light"] #bug-dialog .sgf textarea:focus, html[data-theme="light"] .sgf input:focus, html[data-theme="light"] .sgf select:focus, html[data-theme="light"] .sgf textarea:focus, html[data-theme="light"] .mcard input:focus{
     background-color:#FFFFFF;
     border-color: var(--primary);
     box-shadow: var(--ring);
   }
-  .sgf input::placeholder, .sgf textarea::placeholder, .mcard input::placeholder { color:#6B7F85; }
+  html[data-theme="light"] .sgf input::placeholder, html[data-theme="light"] .sgf textarea::placeholder, html[data-theme="light"] .mcard input::placeholder{ color:#6B7F85; }
 
-  .toast { background:#FFFFFF; border-color: rgba(20,32,36,.14); color: var(--text); box-shadow: var(--e2); }
+  html[data-theme="light"] .toast{ background:#FFFFFF; border-color: rgba(20,32,36,.14); color: var(--text); box-shadow: var(--e2); }
 
   /* filled primary buttons: --bg label on --primary was borderline here */
-  .sgf-submit, .b-go, a.btn { background: var(--primary-dim); color: #FFFFFF; }
+  html[data-theme="light"] .sgf-submit, html[data-theme="light"] .b-go, html[data-theme="light"] a.btn{ background: var(--primary-dim); color: #FFFFFF; }
 
   /* drawer quick-action chips: fixed lavender on a light tint */
-  .dh-chip { color:#3F3A72; border-color: rgba(107,91,210,.22); background: rgba(107,91,210,.08); }
-  .dh-chip:hover { background: rgba(107,91,210,.14); }
+  html[data-theme="light"] .dh-chip{ color:#3F3A72; border-color: rgba(107,91,210,.22); background: rgba(107,91,210,.08); }
+  html[data-theme="light"] .dh-chip:hover{ background: rgba(107,91,210,.14); }
 
-  #sv-spot .sv-refresh { background: rgba(255,255,255,.85); }
-  #panel-services .sv-card.isdev, .hm-svcrow.isdev, .svc-guide-chip.isdev { background: rgba(20,32,36,.04); }
-  #panel-services .sv-live.dev { color:#4A5568; border-color: rgba(74,85,104,.35); background: rgba(74,85,104,.08); }
-  #panel-services .sv-livedot.dev { background:#4A5568; box-shadow:none; }
+  html[data-theme="light"] #sv-spot .sv-refresh{ background: rgba(255,255,255,.85); }
+  html[data-theme="light"] #panel-services .sv-card.isdev, html[data-theme="light"] .hm-svcrow.isdev, html[data-theme="light"] .svc-guide-chip.isdev{ background: rgba(20,32,36,.04); }
+  html[data-theme="light"] #panel-services .sv-live.dev{ color:#4A5568; border-color: rgba(74,85,104,.35); background: rgba(74,85,104,.08); }
+  html[data-theme="light"] #panel-services .sv-livedot.dev{ background:#4A5568; box-shadow:none; }
 
   /* Moonfin setup block sits on page content, so it needs light tokens — the
      dark-theme colours were invisible on the light card (measured 1.05:1). */
-  .gpin { background: rgba(107,91,210,.07); border-color: rgba(107,91,210,.24); }
-  .gpin-cap { color:#5B4CC4; }
-  .gpin-row > span { color:#5A6079; }
-  .gpin-in { background:rgba(255,255,255,.72); border-color:rgba(91,76,196,.3); color:#1B2033; }
-  .gpin-in::placeholder { color:#7A809B; }
-  .gpin-row code { color:#10191C; }
-  .gpin-row .gpin-code { color:#2E7D74; }
-  .gpin-hint { color:#3F4657; }
-  .gpin-hint b { color:#7A5A20; }
-  .gpin-err { color:#7A5A20; }
-  .gpin-copies .mp-btn { color:#2A2F45; border-color: rgba(20,32,36,.20); background:#FFFFFF; }
-}
+  html[data-theme="light"] .gpin{ background: rgba(107,91,210,.07); border-color: rgba(107,91,210,.24); }
+  html[data-theme="light"] .gpin-cap{ color:#5B4CC4; }
+  html[data-theme="light"] .gpin-row > span{ color:#5A6079; }
+  html[data-theme="light"] .gpin-in{ background:rgba(255,255,255,.72); border-color:rgba(91,76,196,.3); color:#1B2033; }
+  html[data-theme="light"] .gpin-in::placeholder{ color:#7A809B; }
+  html[data-theme="light"] .gpin-row code{ color:#10191C; }
+  html[data-theme="light"] .gpin-row .gpin-code{ color:#2E7D74; }
+  html[data-theme="light"] .gpin-hint{ color:#3F4657; }
+  html[data-theme="light"] .gpin-hint b{ color:#7A5A20; }
+  html[data-theme="light"] .gpin-err{ color:#7A5A20; }
+  html[data-theme="light"] .gpin-copies .mp-btn{ color:#2A2F45; border-color: rgba(20,32,36,.20); background:#FFFFFF; }
+
+
+/* ===== LIGHT THEME REPAIR 2 (2026-12-15): dark surfaces & theme toggle ===== */
+.ti-sun{display:none}
+html[data-theme="light"] .ti-sun{display:block}
+html[data-theme="light"] .ti-moon{display:none}
+@media(max-width:760px){#theme-toggle{display:none!important}}
+
+/* filled gradient CTAs: label was #0C1316 (dark) over a dark teal gradient */
+html[data-theme="light"] .svc-guide-btn,
+html[data-theme="light"] #rf-dialog .sgf-submit,
+html[data-theme="light"] .ct3-cta{color:#FFFFFF}
+html[data-theme="light"] .svc-guide-btn{background:linear-gradient(135deg,#3E6670,#2E5560)}
+html[data-theme="light"] .ct3-cta{background:linear-gradient(135deg,#3E6670,#2E5560)}
+
+/* continue-watching hero + wide cards keep their dark scrim over art in light
+   mode, so their overlaid text must stay light (was flipping to dark ink) */
+html[data-theme="light"] .hm-hero .hm-kicker{color:#8CEBE0}
+html[data-theme="light"] .hm-hero .hm-hero-title{color:#F5F7FC}
+html[data-theme="light"] .hm-hero .hm-hero-meta,
+html[data-theme="light"] .hm-hero .hm-pl{color:rgba(238,240,251,.84)}
+html[data-theme="light"] .hm-hero .hm-play{color:#FFFFFF}
+html[data-theme="light"] .hm-wide .hm-glyph{color:#EEF0FB}
+html[data-theme="light"] .hm-wide .hm-wide-t{color:#F5F7FC}
+html[data-theme="light"] .hm-wide .hm-wide-e{color:rgba(238,240,251,.80)}
+html[data-theme="light"] .hm-un-type{color:#EEF0FB;border-color:rgba(255,255,255,.28)}
+html[data-theme="light"] .mtype{color:#EEF0FB}
+html[data-theme="light"] .mplays{color:#8FF0E6}
+
+/* service rail percent pill, avatar camera badge, bell count, dev note,
+   contact mail row, guide check + pin copy feedback */
+html[data-theme="light"] .hm-svcrow .hm-orb-up{background:rgba(20,32,36,.06);border-color:rgba(20,32,36,.12);color:#3E5259}
+html[data-theme="light"] .av-badge{background:#121d21;color:#EEF0FB;border-color:rgba(238,240,251,.35)}
+html[data-theme="light"] .bell-dot{color:#FFFFFF;border-color:#FBFCFC}
+html[data-theme="light"] .gp-dev{color:#6E5119}
+html[data-theme="light"] .gp-devnote{background:rgba(20,32,36,.035);border-color:rgba(20,32,36,.12)}
+html[data-theme="light"] .gp-devnote span{color:#6E5119}
+html[data-theme="light"] .ct3-mailrow{background:rgba(20,32,36,.035);border-color:rgba(20,32,36,.14)}
+html[data-theme="light"] .ct3-copy{color:#2E5560;border-color:rgba(20,32,36,.2)}
+html[data-theme="light"] .ct3-copy:hover{background:rgba(20,32,36,.06)}
+html[data-theme="light"] .mp-ok{color:#1F8A72}
+html[data-theme="light"] .sv-cat,
+html[data-theme="light"] #panel-services .sv-card .sv-cat{opacity:1}
 </style>
 </body></html>
