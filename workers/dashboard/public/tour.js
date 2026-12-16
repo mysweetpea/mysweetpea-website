@@ -469,7 +469,11 @@
     // the tour owns the lock while it is visible — closing the drawer must not
     // re-enable page scroll underneath the overlay
     document.body.classList.toggle('dh-lock', !!open || (root && !root.hidden));
-    if (tg) tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (tg) {
+      tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+      tg.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      tg.title = open ? 'Close menu' : 'Open menu';
+    }
   }
 
   function setAcct(open) {
