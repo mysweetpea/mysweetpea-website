@@ -895,7 +895,16 @@ async function swrJson(ctx: ExecutionContext, env: Env, key: string, freshMs: nu
   };
   const refresh = (): Promise<void> => {
     const existing = swrInFlight.get(key);
-    if (existing) return existing;
+    if (existing) {
+      /* A promise shared from another request dies with that request (client
+         aborted): the runtime rejects the await with "promise was created by
+         a request that has since ended". Drop the dead entry and redo the
+         work in THIS request instead of failing the route. */
+      return existing.catch(() => {
+        if (swrInFlight.get(key) === existing) swrInFlight.delete(key);
+        return refresh();
+      });
+    }
     const pending = produceAndCache().finally(() => { if (swrInFlight.get(key) === pending) swrInFlight.delete(key); });
     swrInFlight.set(key, pending);
     return pending;
@@ -914,11 +923,20 @@ async function swrJson(ctx: ExecutionContext, env: Env, key: string, freshMs: nu
 let kumaInFlight: Promise<{ monitors: KumaMonitor[] } | null> | null = null;
 function fetchPublicKuma(env: Env): Promise<{ monitors: KumaMonitor[] } | null> {
   // Several cards ask for status at boot; without this they all miss the cache
-  // on the same tick and multiply the upstream load.
-  if (!kumaInFlight) {
-    kumaInFlight = fetchPublicKumaOnce(env).finally(() => { kumaInFlight = null; });
+  // on the same tick and multiply the upstream load. A promise shared from
+  // another request dies with that request (client aborted): the runtime
+  // rejects the await with "promise was created by a request that has since
+  // ended", so on that rejection redo the fetch in THIS request.
+  const existing = kumaInFlight;
+  if (existing) {
+    return existing.catch(() => {
+      if (kumaInFlight === existing) kumaInFlight = null;
+      return fetchPublicKuma(env);
+    });
   }
-  return kumaInFlight;
+  const pending = fetchPublicKumaOnce(env).finally(() => { if (kumaInFlight === pending) kumaInFlight = null; });
+  kumaInFlight = pending;
+  return pending;
 }
 async function fetchPublicKumaOnce(env: Env): Promise<{ monitors: KumaMonitor[] } | null> {
   const cached = await cacheGetJson('cache:kuma-pub');
