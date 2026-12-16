@@ -1757,16 +1757,6 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
 .mp-steps{margin:.85rem 0 0;padding-left:1.15rem;font-size:.88rem;line-height:1.65}
 .mp-steps li{margin:.25rem 0}
 .mp-ok{font-size:.8rem;font-weight:600;color:#45D6C8;margin:.5rem 0 0}
-.mp-demo{display:flex;gap:1.25rem;align-items:center;flex-wrap:wrap;margin:1.3rem 0 0}
-.mp-fig{margin:0;flex:0 0 258px;max-width:258px}
-.mp-demo-txt{flex:1 1 210px;min-width:0;padding-top:.15rem}
-.mp-demo-h{font-size:.94rem;font-weight:650;margin:0 0 .4rem;color:var(--text,#EAF2F4)}
-.mp-demo-sub{font-size:.86rem;line-height:1.6;color:var(--text-dim);margin:0;max-width:34ch}
-@media (max-width:560px){.mp-fig{flex:1 1 100%;max-width:100%}}
-/* premium layout: credentials+steps left, walkthrough right */
-.mp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:1.75rem;align-items:start;margin-top:.4rem}
-.mp-grid>*{min-width:0}
-@media (max-width:860px){.mp-grid{grid-template-columns:minmax(0,1fr)}}
 .mp-panel{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);
   border-radius:14px;padding:16px 18px;margin:0 0 14px}
 .mp-panel:last-of-type{margin-bottom:0}
@@ -1774,11 +1764,6 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
 .mp-copybtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:12px}
 .mp-copybtn svg{width:16px;height:16px;flex:0 0 auto}
 .mp-copybtn.is-copied{border-color:#45D6C8;color:#45D6C8;background:rgba(69,214,200,.10)}
-.mp-side{min-width:0}
-.mp-side .mp-fig{flex:none;max-width:100%;margin:0}
-.mp-side .mp-demo-h{margin-top:14px}
-.mp-dur{position:absolute;top:10px;right:10px;z-index:2;background:rgba(0,0,0,.62);color:#EEF0FB;
-  font-family:var(--mono,'JetBrains Mono',monospace);font-size:.72rem;padding:3px 8px;border-radius:6px}
 
   html[data-theme="light"] .mp-panel{background:rgba(8,9,15,.035);border-color:rgba(8,9,15,.10)}
   html[data-theme="light"] .mp-copybtn{border-color:rgba(8,9,15,.20);color:#23263a;background:rgba(8,9,15,.05)}
@@ -1786,12 +1771,6 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
   html[data-theme="light"] .mp-copybtn.is-copied{border-color:#1F8A72;color:#1F8A72;background:rgba(31,138,114,.10)}
   html[data-theme="light"] .mp-row code{background:rgba(8,9,15,.05);color:#23263a}
 
-.mp-vidwrap{position:relative;border-radius:14px;overflow:hidden;background:#0B0C15;border:1px solid rgba(255,255,255,.1)}
-.mp-vidwrap video{display:block;width:100%;height:auto}
-.mp-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(180deg,rgba(8,9,15,.05),rgba(8,9,15,.42));pointer-events:none}
-.mp-play svg{width:56px;height:56px;padding:14px;border-radius:999px;color:#08090F;
-  background:rgba(242,244,250,.94);box-shadow:0 8px 24px rgba(0,0,0,.45)}
 </style>
 <style>
 /* Media-tab loading / empty / error states (audit polish, Nov 20 2026).
@@ -2790,12 +2769,6 @@ const GUIDES = {
       { title: 'Sign in', text: 'Tap Continue, pick your own name on the \u201cWho\u2019s watching?\u201d screen, then enter the 6-digit sign-in code from the top of this page. It is not your MySweetPea password.' },
       { title: 'That is it', text: 'Moonfin remembers the server, so this is a one-time setup. Your progress syncs on every device.' },
     ],
-    video: {
-      src: '/media/moonfin-pin.mp4?v=12',
-      poster: '/media/moonfin-pin.jpg?v=12',
-      alt: 'Short clip: adding MySweetPea in Moonfin, then entering the sign-in code.',
-      cap: 'Adding the server, then entering your sign-in code.',
-    },
   },
   jellyfin: {
     name: 'Jellyfin',
@@ -3307,12 +3280,6 @@ function guideDetailHtml(key) {
     h += guideVariantsHtml(g);
   } else {
     (g.steps || []).forEach((s, i) => { h += guideStepHtml(s, i); });
-  }
-  if (g.video && guidePlatSel[key] !== 'web') {
-    h += '<figure class="gp-vid">' +
-      '<video src="' + esc(g.video.src) + '" poster="' + esc(g.video.poster) + '" controls muted playsinline preload="none" ' +
-      'aria-label="' + esc(g.video.alt) + '"></video>' +
-      '<figcaption>' + esc(g.video.cap) + '</figcaption></figure>';
   }
   h += platformsHtml(key);
   return h;
@@ -4913,7 +4880,6 @@ function mspSessionBanner() {
   function mpPinRender(body, d) {
     const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
     body.innerHTML =
-      '<div class="mp-grid">' +
       '<div class="mp-main">' +
       '<div class="mp-panel"><p class="mp-label">Server address</p>' +
       '<div class="mp-row"><code id="mp-server">' + esc(d.mount || '') + '</code></div>' +
@@ -4929,21 +4895,7 @@ function mspSessionBanner() {
       '<li>Open <strong>Moonfin</strong> and choose <strong>Add Server</strong> \u2192 <strong>Server Address</strong>.</li>' +
       '<li>Paste the address above, tap <strong>Connect</strong>, then <strong>Continue</strong>.</li>' +
       '<li>On <strong>Who\u2019s watching?</strong> pick <strong>' + esc(d.name || d.username || 'your name') + '</strong> \u2014 then enter this sign-in code.</li>' +
-      '</ol></div>' +
-      '<div class="mp-side">' +
-      '<figure class="mp-fig">' +
-      '<div class="mp-vidwrap">' +
-      '<span class="mp-dur">0:30</span>' +
-      '<span class="mp-play" id="mp-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>' +
-      '<video id="mp-video" src="/media/moonfin-pin.mp4?v=12" poster="/media/moonfin-pin.jpg?v=12" controls muted playsinline preload="none" ' +
-      'aria-label="30-second walkthrough: adding MySweetPea in Moonfin and signing in with your sign-in code"></video>' +
-      '</div></figure>' +
-      '<p class="mp-demo-h">Watch it once</p>' +
-      '<p class="mp-demo-sub">Thirty seconds, no sound. Copy your address first, then play.</p>' +
-      '</div></div>';
-    const pv = document.getElementById('mp-play');
-    const mvid = document.getElementById('mp-video');
-    if (pv && mvid) mvid.addEventListener('play', () => pv.remove(), { once: true });
+      '</ol></div>';
     const CHECK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
     function mpCopy(btn, getText, label) {
       if (!btn) return;
@@ -6188,10 +6140,6 @@ function relFuture(v) {
 @media(max-width:768px){.msp-sbar{top:auto;bottom:14px}}
 .mp-note{margin:12px 0 0;font-size:.82rem;line-height:1.5;color:var(--text-dim);max-width:64ch}
 .mp-note strong{color:var(--text)}
-.gp-vid,.mp-vid{margin:18px 0 0;padding:0;max-width:360px}
-.gp-vid video,.mp-vid{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--border);background:#0B0C15}
-.gp-vid figcaption{margin-top:8px;font-size:.74rem;color:var(--text-faint);line-height:1.45}
-@media (prefers-reduced-motion:reduce){.gp-vid video,.mp-vid{/* poster only; nothing moves until the member presses play */}}
 #stats-services{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 28px;margin-top:18px}
 /* uniform ledger rows: groups carry 2 or 3 tiles, so pin a floor or the
    two-column grid reads as ragged rather than composed */
