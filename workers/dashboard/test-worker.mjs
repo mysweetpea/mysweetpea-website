@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import worker from './src/index.ts';
+import { flight } from './src/lib/single-flight.mjs';
 
 class MemoryKV {
   constructor() { this.map = new Map(); this.lists = 0; this.reads = 0; this.failKeys = new Set(); }
@@ -434,7 +435,25 @@ try {
   assert.equal(freeRes.status, 200, 'free username must be accepted');
   assert.equal((await freeRes.json()).desired, 'free-name');
 
-  console.log('PASS dashboard worker: stale-session rejection, mutation origin guard, SWR dedupe, OIDC binding, per-member media, mount-path persona login, vault request lane + KV list quota, download resolver (repo validation + asset sanitising), temp-password signal, username availability');
+  // Single-flight promises: concurrent callers share the producer, but a
+  // promise whose creating request ended rejects ("This promise was created
+  // by a request that has since ended, so it can never settle.") — flight()
+  // must drop that dead entry and redo the work for the waiting caller.
+  let shareCalls = 0;
+  const shareProduce = async () => { shareCalls++; await new Promise(r => setTimeout(r, 20)); return 7; };
+  const [shareA, shareB] = await Promise.all([flight('t-share', shareProduce), flight('t-share', shareProduce)]);
+  assert.equal(shareA, 7); assert.equal(shareB, 7);
+  assert.equal(shareCalls, 1, 'live requests must share one producer');
+  let deadCalls = 0;
+  const deadProducer = Promise.reject(new Error('This promise was created by a request that has since ended, so it can never settle.'));
+  deadProducer.catch(() => {});
+  const deadFlight = flight('t-dead', () => { deadCalls++; return deadProducer; });
+  deadFlight.catch(() => {});
+  const retried = await flight('t-dead', async () => { deadCalls++; return 'retry-ok'; });
+  assert.equal(retried, 'retry-ok', 'dead shared promise must be redone in the calling request');
+  assert.equal(deadCalls, 2, 'a dead producer must not be reused');
+
+  console.log('PASS dashboard worker: stale-session rejection, mutation origin guard, SWR dedupe, OIDC binding, per-member media, mount-path persona login, vault request lane + KV list quota, download resolver (repo validation + asset sanitising), temp-password signal, username availability, single-flight retry');
 } finally {
   globalThis.fetch = realFetch;
   globalThis.caches = realCaches;

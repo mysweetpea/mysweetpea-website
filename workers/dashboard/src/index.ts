@@ -8,6 +8,7 @@ import {
   reconcile,
   buildUpdate,
 } from './lib/updates-pipeline.mjs';
+import { flight } from './lib/single-flight.mjs';
 
 /* One shared swallow-logger: trust-boundary JSON/upstream failures are
    observable in `wrangler tail` instead of vanishing silently. */
@@ -868,7 +869,6 @@ async function aiosUserSrc(env: Env, sess: SessionData): Promise<{ base: string;
 // Backed by the Cache API (see helpers above) — never KV.
 // Stored shape: {"d": <payload string>, "t": <unix ms>}. Legacy raw payloads
 // are treated as ts=0 (= immediately stale, served instantly + refreshed).
-const swrInFlight = new Map<string, Promise<void>>();
 async function swrJson(ctx: ExecutionContext, env: Env, key: string, freshMs: number, produce: () => Promise<string>): Promise<string> {
   let payload: string | null = null;
   let ts = 0;
@@ -893,22 +893,9 @@ async function swrJson(ctx: ExecutionContext, env: Env, key: string, freshMs: nu
       await cachePutJson(key, JSON.stringify({ d, t }), 86400);
     } catch { /* keep serving stale copy */ }
   };
-  const refresh = (): Promise<void> => {
-    const existing = swrInFlight.get(key);
-    if (existing) {
-      /* A promise shared from another request dies with that request (client
-         aborted): the runtime rejects the await with "promise was created by
-         a request that has since ended". Drop the dead entry and redo the
-         work in THIS request instead of failing the route. */
-      return existing.catch(() => {
-        if (swrInFlight.get(key) === existing) swrInFlight.delete(key);
-        return refresh();
-      });
-    }
-    const pending = produceAndCache().finally(() => { if (swrInFlight.get(key) === pending) swrInFlight.delete(key); });
-    swrInFlight.set(key, pending);
-    return pending;
-  };
+  /* Single-flight across concurrent requests; if the request that created the
+     shared promise died first, flight() drops it and redoes the work here. */
+  const refresh = (): Promise<void> => flight('swr:' + key, produceAndCache);
   if (payload !== null && (now - ts) < freshMs) return payload; // fresh
   if (payload !== null) {
     ctx.waitUntil(refresh()); // stale: serve now, refresh behind the scenes
@@ -920,23 +907,10 @@ async function swrJson(ctx: ExecutionContext, env: Env, key: string, freshMs: nu
   return '{"items":[]}';
 }
 
-let kumaInFlight: Promise<{ monitors: KumaMonitor[] } | null> | null = null;
 function fetchPublicKuma(env: Env): Promise<{ monitors: KumaMonitor[] } | null> {
   // Several cards ask for status at boot; without this they all miss the cache
-  // on the same tick and multiply the upstream load. A promise shared from
-  // another request dies with that request (client aborted): the runtime
-  // rejects the await with "promise was created by a request that has since
-  // ended", so on that rejection redo the fetch in THIS request.
-  const existing = kumaInFlight;
-  if (existing) {
-    return existing.catch(() => {
-      if (kumaInFlight === existing) kumaInFlight = null;
-      return fetchPublicKuma(env);
-    });
-  }
-  const pending = fetchPublicKumaOnce(env).finally(() => { if (kumaInFlight === pending) kumaInFlight = null; });
-  kumaInFlight = pending;
-  return pending;
+  // on the same tick and multiply the upstream load.
+  return flight('kuma:pub', () => fetchPublicKumaOnce(env));
 }
 async function fetchPublicKumaOnce(env: Env): Promise<{ monitors: KumaMonitor[] } | null> {
   const cached = await cacheGetJson('cache:kuma-pub');
