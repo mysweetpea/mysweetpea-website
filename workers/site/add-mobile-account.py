@@ -15,6 +15,8 @@ ANCHOR = '<button class="nav-toggle"'
 CHIP = (
     '<a href="https://dashboard.mysweetpea.cc" class="nav-dash-m" data-msp-dash="1" '
     'aria-label="Open your dashboard">'
+    '<img class="nav-dash-avatar" alt="" width="22" height="22" hidden '
+    'style="width:22px;height:22px;border-radius:50%;object-fit:cover;display:none">'
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" '
     'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'
     '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>'
@@ -36,7 +38,20 @@ changed = skipped = failed = 0
 for path in pages:
     src = open(path, encoding="utf-8").read()
     if MARK in src:
-        skipped += 1
+        if 'nav-dash-avatar' in src:
+            skipped += 1
+            continue
+        # upgrade an older chip (no avatar img) by inserting the img after the <a ...>
+        m = re.search(r'(<a href="https://dashboard\.mysweetpea\.cc" class="nav-dash-m"[^>]*>)', src)
+        if not m:
+            print(f"!! {path}: existing chip anchor not found — FAILED", file=sys.stderr)
+            failed += 1
+            continue
+        img = ('<img class="nav-dash-avatar" alt="" width="22" height="22" hidden '
+               'style="width:22px;height:22px;border-radius:50%;object-fit:cover;display:none">')
+        src = src[:m.end()] + img + src[m.end():]
+        open(path, "w", encoding="utf-8").write(src)
+        changed += 1
         continue
     if src.count(ANCHOR) != 1:
         print(f"!! {path}: expected 1 nav-toggle, found {src.count(ANCHOR)} — FAILED", file=sys.stderr)
