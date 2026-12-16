@@ -731,6 +731,7 @@
     backdrop.className = 'cmdk-backdrop';
     backdrop.innerHTML =
         '<div class="cmdk" role="dialog" aria-modal="true" aria-label="Quick navigation">' +
+            '<button type="button" class="cmdk-close" aria-label="Close search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
             '<input class="cmdk-input" type="text" placeholder="Jump to a page or service..." aria-label="Search pages and services">' +
             '<div class="cmdk-list" role="listbox"></div>' +
             '<div class="cmdk-hint"><span><kbd>&#x2191;&#x2193;</kbd> navigate</span><span><kbd>&#x23CE;</kbd> open</span><span><kbd>esc</kbd> close</span></div>' +
@@ -838,6 +839,8 @@
         });
     });
 
+    var cmdkCloseBtn = backdrop.querySelector('.cmdk-close');
+    if (cmdkCloseBtn) cmdkCloseBtn.addEventListener('click', cmdkClose);
     backdrop.addEventListener('click', function (e) {
         if (e.target === backdrop) cmdkClose();
     });
