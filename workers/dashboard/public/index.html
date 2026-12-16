@@ -1284,7 +1284,6 @@ a.hm-req{text-decoration:none;color:var(--text)}
 .hm-svcrow-more{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;border-radius:12px;border:1px dashed var(--border-primary);background:transparent;color:var(--c);font:inherit;font-size:.7rem;font-weight:700;letter-spacing:.06em;cursor:pointer;transition:border-color var(--t-fast),color var(--t-fast),transform var(--t-fast)}
 .hm-svcrow-more:hover{border-color:var(--c);color:var(--primary-bright);transform:translateY(-1px)}
 .hm-seed-pill{display:inline-flex;align-items:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.54rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--bg);background:linear-gradient(135deg,var(--primary-bright),var(--c));border-radius:99px;padding:3px 10px;white-space:nowrap}
-#hm-because .hm-more{margin-left:auto}
 .hm-rate-badge{color:#E8C878;background:rgba(8,9,15,.82);border:1px solid rgba(217,168,108,.4);font-family:'JetBrains Mono',ui-monospace,monospace}
 .mposter-wrap{position:relative;display:block;overflow:hidden;border-radius:14px}
 .mposter-fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Fraunces','Inter',Georgia,serif;font-size:2.1rem;color:rgba(255,255,255,.62);z-index:0}
@@ -1673,9 +1672,7 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
 /* 6. NEW/rating badges: consistent position + backdrop blur for legibility over art */
 #panel-home .hm-pbadge{backdrop-filter:blur(6px)}
 /* 7. Trending now: rank numeral whisper (premium editorial touch) */
-#panel-home #hm-because .hm-pcard{position:relative}
 #panel-home #hm-because .hm-pcard::before{counter-increment:hmrank;content:counter(hmrank,decimal-leading-zero);position:absolute;top:8px;left:8px;font-family:'JetBrains Mono',monospace;font-size:.58rem;font-weight:600;letter-spacing:.1em;color:rgba(238,240,251,.92);background:rgba(8,9,15,.62);backdrop-filter:blur(6px);border-radius:7px;padding:2px 7px;z-index:5}
-#panel-home #hm-because .hm-rail{counter-reset:hmrank}
 /* 8. get-started card: quieter border, buttons consistent */
 #panel-home .card{transition:border-color .2s}
 /* 9. mobile: rails full-bleed scroll with less dead margin */
@@ -1737,11 +1734,8 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
 }
 </style>
 <style id="mp-pin-css">
-/* Moonfin PIN card (media tab). Members get their media PIN here instead of
-   hunting for it in the welcome email. */
-.mp-pinrow{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin:.35rem 0 .1rem}
-.mp-pin{font-family:var(--mono,'JetBrains Mono',monospace);font-size:2.1rem;font-weight:700;
-  letter-spacing:.2em;margin:0;color:var(--text,#EAF2F4)}
+/* Moonfin setup card (Media tab): server address + Quick Connect. */
+.gpin-qc-cap{margin-top:16px}
 .mp-sub{font-size:.9rem;opacity:.9;margin:0 0 .9rem;line-height:1.6}
 .mp-row{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin:.5rem 0}
 .mp-row code{font-family:var(--mono,'JetBrains Mono',monospace);font-size:.82rem;
@@ -1798,7 +1792,7 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
 .sc-donut-l,.gp-dev,.gp-count,.gp-cap,.plat-cap,.plat-mono,.hm-pbadge,
 .m-genre,.md-mood-chip,.pw-req,.sess-head span,#sec-uptime h3,#sv-upsum-txt,
 .footer-status{font-size:11px !important}
-</style></head><body>
+</style></head><body class="st-top-absent">
 <a href="#main" class="skip-link">Skip to content</a>
 <div class="aurora" aria-hidden="true"></div>
 <div class="grain-overlay" aria-hidden="true"></div>
@@ -1843,9 +1837,8 @@ body.pwg-lock{overflow:hidden}
 .goh-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;
   border-radius:12px;background:rgba(139,126,246,.07);border:1px solid rgba(139,126,246,.20)}
 .goh-lbl{flex:0 0 auto;font-size:.7rem;letter-spacing:1.2px;text-transform:uppercase;color:#8B7EF6}
-.goh-row code,.goh-row .goh-code{font-family:var(--mono,'JetBrains Mono',monospace);font-size:.86rem;
-  color:#EEF0FB;word-break:break-all;min-width:0}
-.goh-row .goh-code{font-size:1.5rem;letter-spacing:3px;color:#45D6C8}
+.goh-row code{font-family:var(--mono,'JetBrains Mono',monospace);font-size:.86rem;
+  color:#EEF0FB;overflow-wrap:anywhere;word-break:normal;min-width:0}
 .goh-hint{margin:0 0 14px;font-size:.82rem;line-height:1.55;color:#B7BDD9}
 .goh-hint b{color:#F0DDB8;font-weight:650}
 .goh-copies{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
@@ -1857,13 +1850,15 @@ body.pwg-lock{overflow:hidden}
 .gpin-cap{margin:0 0 12px;font-size:.7rem;letter-spacing:1.5px;text-transform:uppercase;color:#8B7EF6}
 .gpin-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px}
 .gpin-row>span{flex:0 0 auto;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;color:#9AA1C4}
-.gpin-row code,.gpin-row .gpin-code{font-family:var(--mono,'JetBrains Mono',monospace);color:#EEF0FB;word-break:break-all;min-width:0;font-size:.86rem}
-.gpin-row .gpin-code{font-size:1.35rem;letter-spacing:3px;color:#45D6C8}
+.gpin-row code{font-family:var(--mono,'JetBrains Mono',monospace);color:#EEF0FB;overflow-wrap:anywhere;word-break:normal;min-width:0;font-size:.86rem}
 .gpin-hint{margin:2px 0 12px;font-size:.8rem;line-height:1.55;color:#B7BDD9}
 .gpin-hint b{color:#F0DDB8;font-weight:650}
 .gpin-copies{display:flex;gap:9px;flex-wrap:wrap}
 .gpin-copies .mp-btn{min-height:38px}
-.gpin-qc-row{margin-top:12px;align-items:center}
+.gpin-qc-row{margin-top:12px;align-items:center;flex-wrap:wrap;gap:8px}
+.gpin-qc-row>span{flex:1 1 100%}
+.gpin-qc-row .gpin-in{flex:1 1 140px}
+.gpin-qc-row .mp-btn{flex:0 0 auto}
 .gp-steps .gpin{margin:2px 0 16px}
 .mp-panel .gpin-qc-row{margin-top:10px}
 .gpin-in{flex:1 1 96px;min-width:88px;background:rgba(10,12,22,.5);border:1px solid rgba(139,126,246,.28);
@@ -1894,11 +1889,8 @@ body.pwg-lock{overflow:hidden}
     <p id="goh-text">Keep this page open — the rest of the setup happens here in the dashboard.</p>
     <div id="goh-values" hidden>
       <div class="goh-row"><span class="goh-lbl">Server address</span><code id="goh-addr"></code></div>
-      <div class="goh-row"><span class="goh-lbl">Sign-in code</span><b class="goh-code" id="goh-code"></b></div>
-      <p class="goh-hint"><b>Not your MySweetPea password.</b> This 6-digit code only unlocks Moonfin.</p>
       <div class="goh-copies">
         <button type="button" class="mp-btn pwg-ghost" id="goh-copy-addr">Copy address</button>
-        <button type="button" class="mp-btn pwg-ghost" id="goh-copy-code">Copy code</button>
       </div>
     </div>
     <div class="pwg-row">
@@ -1962,19 +1954,18 @@ window.mspIsStoreUrl = mspIsStoreUrl;
 window.mspHandoff = function (url) {
   var el = document.getElementById('goh-dialog');
   if (!el) { window.open(url, '_blank', 'noopener'); return; }
-  var a = document.getElementById('gpin-addr'), c = document.getElementById('gpin-code');
-  var addr = a ? (a.textContent || '').trim() : '', code = c ? (c.textContent || '').trim() : '';
-  var hasVals = !!(addr && code && code !== '······' && code !== '—' && addr !== '—');
+  var a = document.getElementById('gpin-addr');
+  var addr = a ? (a.textContent || '').trim() : '';
+  var hasVals = !!(addr && addr !== '—');
   var vals = document.getElementById('goh-values');
   if (vals) vals.hidden = !hasVals;
   if (hasVals) {
-    var ea = document.getElementById('goh-addr'), ec = document.getElementById('goh-code');
+    var ea = document.getElementById('goh-addr');
     if (ea) ea.textContent = addr;
-    if (ec) ec.textContent = code;
   }
   var txt = document.getElementById('goh-text');
   if (txt) txt.textContent = hasVals
-    ? 'The app installs first. Once it is on your device, come back to this page — your address and sign-in code are below, and again at the top of the guide.'
+    ? 'The app installs first. Once it is on your device, come back to this page — your server address is below, and again at the top of the guide.'
     : 'Keep this page open — the rest of the setup happens here in the dashboard.';
   el.hidden = false;
   document.body.classList.add('pwg-lock');
@@ -2000,7 +1991,7 @@ window.mspHandoff = function (url) {
       setTimeout(function () { b.textContent = o; }, 1600);
     };
   }
-  if (hasVals) { wire('goh-copy-addr', addr); wire('goh-copy-code', code); }
+  if (hasVals) { wire('goh-copy-addr', addr); }
   if (go) go.onclick = function () { close(); window.open(url, '_blank', 'noopener'); };
   if (stay) stay.onclick = function () { if (unlocked) close(); };
   el.onclick = function (ev) { if (ev.target === el && unlocked) close(); };
@@ -2121,7 +2112,7 @@ document.addEventListener('click', function (e) {
 })();
 </script>
 <script>
-/* Members watch through Moonfin (server + sign-in code, shown in the guide and
+/* Members watch through Moonfin (server address + Quick Connect, shown in the guide and
    the Media tab). The
    AIOStreams web app at <mount>/web/ is deliberately NOT offered: it is the
    operator-facing engine UI, easy to land in by accident, and the owner wants
@@ -2468,7 +2459,7 @@ function setTab(name, opts) {
     if (b) { b.classList.toggle('active', t === name); b.setAttribute('aria-selected', t === name ? 'true' : 'false'); }
     if (p) p.hidden = t !== name;
   });
-  // The PIN card loads on the first Media visit — deferred from boot so a
+  // The Moonfin setup card loads on the first Media visit — deferred from boot so a
   // home-only session never provisions anything. It sits OUTSIDE the change
   // check below: a session that restores straight into Media (or a link that
   // lands there) never fires a tab CHANGE, so the card sat on its skeleton
@@ -2539,7 +2530,7 @@ window.setTab = setTab;
   };
   window.updateFooterStatus();
 function goSection(id) {
-  const map = { 'sec-media': 'media', 'sec-media-m': 'media', 'sec-services': 'services', 'sec-uptime': 'services', 'sec-security': 'security', 'sec-sessions': 'security', 'sec-apps': 'security', 'sec-account': 'account', 'sec-status': 'home', 'stats': 'stats', 'sec-spirit': 'account' };
+  const map = { 'sec-media': 'media', 'sec-services': 'services', 'sec-uptime': 'services', 'sec-security': 'security', 'sec-sessions': 'security', 'sec-apps': 'security', 'sec-account': 'account', 'sec-status': 'home', 'stats': 'stats', 'sec-spirit': 'account' };
   if (map[id]) setTab(map[id]);
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2762,11 +2753,11 @@ const GUIDES = {
     url: 'https://aiostreams.mysweetpea.cc/jellyfin/',
     plain: 'Movies, shows and anime — on your phone, TV and browser.',
     steps: [
-      { title: 'Your two setup values', text: 'They are at the top of this page: a server address and a 6-digit sign-in code. On a TV, type the address — it is short. On a phone or computer, Copy saves the typing.' },
-      { title: 'Watch in your browser', text: 'No install needed — pick your name, enter your Moonfin sign-in code, and watch. Both are at the top of this page.', url: 'https://aiostreams.mysweetpea.cc/jellyfin/', btn: 'Open Moonfin' },
+      { title: 'Your setup values', text: 'At the top of this page: your server address and Moonfin Quick Connect. On a TV, type the address; on a phone or computer, Copy saves the typing.' },
+      { title: 'Watch in your browser', text: 'No install needed — open Moonfin in your browser and sign in with Quick Connect: approve the 6-digit code under Moonfin Quick Connect at the top of this page.', url: 'https://aiostreams.mysweetpea.cc/jellyfin/', btn: 'Open Moonfin' },
       { title: 'Or install the app', text: 'Moonfin is also an app for your phone, tablet and TV. Pick your device below for the exact steps.' },
-      { title: 'Add the server', text: 'In Moonfin choose Add Server, then Server Address. Type the address from the top of this page \u2014 it is short now. Tap Connect and Moonfin finds MySweetPea.' },
-      { title: 'Sign in', text: 'Tap Continue, pick your own name on the \u201cWho\u2019s watching?\u201d screen, then enter the 6-digit sign-in code from the top of this page. It is not your MySweetPea password.' },
+      { title: 'Add the server', text: 'In Moonfin choose Add Server, then Server Address. Type the address from the top of this page. Tap Connect and Moonfin finds MySweetPea.' },
+      { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. It is not your MySweetPea password.' },
       { title: 'That is it', text: 'Moonfin remembers the server, so this is a one-time setup. Your progress syncs on every device.' },
     ],
   },
@@ -2831,38 +2822,38 @@ const guidePlatSel = {};
 const PLATFORMS_MOONFIN = [
   { p: 'iphone', label: 'iPhone', glyph: 'phone', platformSteps: [
     { title: 'Get Moonfin from the App Store', text: 'Install Moonfin from the App Store.', url: 'https://apps.apple.com/us/app/moonfin/id6761283970', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page (it is short now). Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
+    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'android', label: 'Android', glyph: 'phone', platformSteps: [
     { title: 'Get Moonfin from the Play Store', text: 'One app covers phones, tablets and Android TV.', url: 'https://play.google.com/store/apps/details?id=org.moonfin.androidtv', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page (it is short now). Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
+    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'androidtv', label: 'Android TV', glyph: 'tv', platformSteps: [
     { title: 'Install Moonfin on your TV', text: 'Find Moonfin in the Play Store on your TV.', url: 'https://play.google.com/store/apps/details?id=org.moonfin.androidtv', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Type the server address shown at the top of this page (short enough for a remote), tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
+    { title: 'Add the server', text: 'Type the server address shown at the top of this page, tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'appletv', label: 'Apple TV', glyph: 'tv', platformSteps: [
     { title: 'Use Swiftfin on Apple TV', text: 'Moonfin has no Apple TV app yet — Swiftfin is the official Jellyfin client for Apple TV. Install it from the App Store.', url: 'https://apps.apple.com/us/app/swiftfin/id1604098728', btn: 'Get Swiftfin' },
-    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page (it is short now). Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
+    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'roku', label: 'Roku', glyph: 'tv', platformSteps: [
     { title: 'Add Moonfin from the Channel Store', text: 'Search "Moonfin" in the Roku Channel Store and add the channel.', url: 'https://channelstore.roku.com/details/92a83c9f4112b76a7bcee3dc076254ca:3251a91bf7af7339652d5409ccfdcb39/moonfin', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page (it is short now). Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
+    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'smarttv', label: 'Samsung / LG / Fire TV', glyph: 'tv', platformSteps: [
     { title: 'Get Moonfin for Smart TV', text: 'For Samsung (Tizen 2016+), LG (webOS 3.0+) and Fire TV sticks (Vega OS). Not in the TV stores — install the package from the releases page.', url: 'https://github.com/Moonfin-Client/Smart-TV/releases/latest', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page (it is short now). Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
+    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'desktop', label: 'Desktop', glyph: 'desktop', platformSteps: [
     { title: 'Get the Moonfin desktop app', text: 'Native app for Windows, macOS and Linux. The platform buttons just below go straight to the file.', url: 'https://github.com/Moonfin-Client/Moonfin-Core/releases/latest', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page (it is short now). Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
+    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
 ];
 const PLATFORMS_JELLYFIN = [
@@ -3108,7 +3099,7 @@ function mspCfgUrl(u) {
    card and the Media card so the two can never drift apart. */
 function qcApproveHtml(prefix) {
   const p = prefix || 'gpin';
-  return '<div class="gpin-row gpin-qc-row"><span>TV code</span>' +
+  return '<div class="gpin-row gpin-qc-row"><span>Quick Connect code</span>' +
     '<input id="' + p + '-qc-in" class="gpin-in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">' +
     '<button type="button" class="mp-btn" id="' + p + '-qc">Approve</button></div>';
 }
@@ -3142,13 +3133,12 @@ function guidePinBlockHtml() {
   return '<div class="gpin" id="gpin">' +
     '<p class="gpin-cap">Your Moonfin setup</p>' +
     '<div class="gpin-row"><span>Server address</span><code id="gpin-addr">Loading\u2026</code></div>' +
-    '<div class="gpin-row"><span>Sign-in code</span><b class="gpin-code" id="gpin-code">\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7</b></div>' +
-    '<p class="gpin-hint"><b>Not your MySweetPea password.</b> This 6-digit code only unlocks Moonfin.</p>' +
     '<div class="gpin-copies">' +
       '<button type="button" class="mp-btn pwg-ghost" id="gpin-copy-addr">Copy address</button>' +
-      '<button type="button" class="mp-btn pwg-ghost" id="gpin-copy-code">Copy code</button>' +
-    qcApproveHtml('gpin') +
     '</div>' +
+    '<p class="gpin-cap gpin-qc-cap">Moonfin Quick Connect</p>' +
+    '<p class="gpin-hint">Open Quick Connect in Moonfin on your device \u2014 it shows a 6-digit code. Enter that code here and tap Approve; the device signs in by itself.</p>' +
+    qcApproveHtml('gpin') +
     '<p class="gpin-err" id="gpin-err" hidden>Could not load your setup just now. <button type="button" class="gp-jump" data-jump="media">Open the Media tab</button></p>' +
     '</div>';
 }
@@ -3158,21 +3148,19 @@ async function mspGuidePinFill(force) {
   /* Only skip when a previous run actually painted — an early bail (guide not
      rendered yet, endpoint not ready) must not freeze the block on "Loading…". */
   if (!box || (gpinLoaded && !force && box.dataset.ready === '1')) return;
-  const addr = document.getElementById('gpin-addr'), code = document.getElementById('gpin-code');
-  if (!addr || !code) return;
+  const addr = document.getElementById('gpin-addr');
+  if (!addr) return;
   function paint(d) {
     addr.textContent = d.mount || '';
-    code.textContent = d.pin || '';
     box.dataset.ready = '1';
-    const wire = (b, get) => { if (!b) return; b.onclick = async () => {
+    const b = document.getElementById('gpin-copy-addr');
+    if (b) b.onclick = async () => {
       const o = b.textContent;
-      try { await navigator.clipboard.writeText(get()); b.textContent = 'Copied'; }
+      try { await navigator.clipboard.writeText(addr.textContent); b.textContent = 'Copied'; }
       catch (e) { b.textContent = 'Select and copy'; }
       setTimeout(() => { b.textContent = o; }, 1600);
-    }; };
-    wire(document.getElementById('gpin-copy-addr'), () => addr.textContent);
-    wire(document.getElementById('gpin-copy-code'), () => code.textContent);
-    /* Quick Connect: the TV shows a code, the member approves it here. */
+    };
+    /* Quick Connect: Moonfin shows a code, the member approves it here. */
     qcWireApprove('gpin');
   }
   /* On a hard refresh the guide can render before the app block has defined
@@ -3184,12 +3172,12 @@ async function mspGuidePinFill(force) {
   try {
     const d = await window.mpPinData(!!force);
     gpinLoaded = true;
-    if (!d || d.ok === false || !d.pin) throw new Error('no-setup');
+    if (!d || d.ok === false || !d.mount) throw new Error('no-setup');
     paint(d);
     const err = document.getElementById('gpin-err'); if (err) err.hidden = true;
   } catch (e) {
     gpinLoaded = true;
-    addr.textContent = '\u2014'; code.textContent = '\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7';
+    addr.textContent = '\u2014';
     const err = document.getElementById('gpin-err'); if (err) err.hidden = false;
   }
 }
@@ -3484,8 +3472,7 @@ function mspSessionBanner() {
     '<div class="hm-pair">' + '<section class="hm-sec" id="hm-services-sec"><div class="hm-head"><h2 class="hm-h2"><span class="hm-accent"></span>Your services</h2><button type="button" class="hm-more" onclick="setTab(\'services\')">All services &rarr;</button></div><div class="hm-rail" id="hm-svc-rail"></div></section>' +
     '<section class="hm-sec" id="hm-updates" hidden><div class="hm-head"><h2 class="hm-h2"><span class="hm-accent"></span>Updated</h2><button type="button" class="hm-more" aria-label="All service updates" onclick="var b=document.getElementById(\'upd-bell\');if(b)b.click()">All updates &rarr;</button></div><div class="hm-rail" id="hm-upd-rail"></div></section>' + '</div>' +
     '<section class="hm-sec" id="hm-keepwatch" hidden><div class="hm-head"><h2 class="hm-h2"><span class="hm-accent"></span>Keep watching</h2><a class="hm-more" data-msp-media="1" href="https://media.mysweetpea.cc" target="_blank" rel="noopener noreferrer">Open Moonfin &rarr;</a></div><div class="hm-rail" id="hm-kw-rail"></div></section>' +
-    '<section class="hm-sec" id="hm-upnext" hidden><div class="hm-head"><h2 class="hm-h2"><span class="hm-accent"></span>New for you</h2><button type="button" class="hm-more" onclick="setTab(\'media\')">Browse media &rarr;</button></div><div class="hm-rail" id="hm-un-rail"></div></section>' +
-    '<section class="hm-sec" id="hm-because" hidden><div class="hm-head"><h2 class="hm-h2"><span class="hm-accent"></span>Trending now<span id="hm-because-seed" class="hm-seed-pill" hidden></span></h2><button type="button" class="hm-more" onclick="setTab(\'media\')">More picks &rarr;</button></div><div class="hm-rail" id="hm-because-rail"></div></section>' +
+
     obHtml +
     '</div>' +
     '<div class="tabpanel" id="panel-stats" role="tabpanel" aria-labelledby="tab-stats">' +
@@ -3498,7 +3485,6 @@ function mspSessionBanner() {
     '<div class="st2-pills" id="st2-pills" role="tablist" aria-label="Stats period"><button type="button" class="st2-pill on" data-p="week" role="tab" aria-selected="true">Week</button><button type="button" class="st2-pill" data-p="month" role="tab" aria-selected="false">Month</button><button type="button" class="st2-pill" data-p="all" role="tab" aria-selected="false">All time</button></div>' +
     '<div class="st-fleet" id="st-fleet" hidden><p class="eyebrow" style="margin-top:22px">Fleet health &middot; 24h</p><div class="st-fleet-rows" id="st-fleet-rows"></div></div>' +
     '</section>' +
-    '<section class="card" id="st-top-card" hidden aria-label="Most watched, all time"><p class="eyebrow">All time &middot; top titles</p><h3>Most watched</h3><div class="st-top-grid" id="st-top"></div></section>' +
     '<section class="card" id="sec-stats"><p class="eyebrow">The full ledger</p><h3>The garden in numbers<button type="button" class="mini icon-btn" id="stats-refresh" aria-label="Refresh statistics" title="Refresh statistics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></h3>' +
     '<div class="stats" id="stats-kpi" aria-live="polite"></div>' +
     '<section id="sec-stats-charts" hidden aria-label="Library charts"><p class="eyebrow">By the numbers</p><div id="stats-charts" aria-live="polite"></div><noscript><p class="dim">Charts need JavaScript — the totals above still show.</p></noscript></section>' +
@@ -3506,9 +3492,8 @@ function mspSessionBanner() {
     '</div>' +
     '</div>' +
     '<div class="tabpanel" id="panel-media" role="tabpanel" aria-labelledby="tab-media">' +
-    '<div class="md-head"><p class="eyebrow">Media</p><h2 class="md-title">Tonight&rsquo;s picks<span class="md-dot">.</span></h2></div>' +
+    '<div class="md-head"><p class="eyebrow">Media</p><h2 class="md-title">Watch in Moonfin<span class="md-dot">.</span></h2></div>' +
     '<section class="card mp-card" id="sec-pin"><p class="eyebrow">Watch on your devices</p><h3>Your Moonfin setup</h3><div id="pin-body"><div class="skel"></div></div></section>' +
-    '<section id="sec-media-m" class="media-sec"></section>' +
     '</div>' +
     '<div class="tabpanel" id="panel-services" role="tabpanel" aria-labelledby="tab-services">' +
     '<section class="card" id="sec-services"><div class="svhead"><p class="eyebrow">Services</p><h3>Services<span class="tier-echo" id="tier-echo-services"></span></h3><span class="spacer"></span><span class="sv-upsum" id="sv-upsum" hidden><span class="sdot ok"></span><span id="sv-upsum-txt"></span></span><button type="button" class="sv-ghostbtn" onclick="window.openSuggestDialog()">+ Suggest a service</button></div>' +
@@ -3972,34 +3957,6 @@ function mspSessionBanner() {
     st2PeriodPicked = true;
     st2Render(null);   // re-render from the cached payload — no refetch
   });
-  function renderTopTitles(items) {
-    const card = document.getElementById('st-top-card');
-    const host = document.getElementById('st-top');
-    if (!card || !host) return;
-    const list = (Array.isArray(items) ? items : []).filter((x) => x && x.playCount > 0)
-      .sort((a, b) => (Number(b.playCount) || 0) - (Number(a.playCount) || 0)).slice(0, 9);
-    if (!list.length) { card.hidden = true; host.innerHTML = ''; try { document.body.classList.add('st-top-absent'); } catch (e0) {} return; }
-    try { document.body.classList.remove('st-top-absent'); } catch (e0) {}
-    const max = Number(list[0].playCount) || 1;
-    const total = list.reduce((a, x) => a + (Number(x.playCount) || 0), 0);
-    // all-tied rows make "33% of top plays" noise, not information
-    const flat = list.length > 1 && list.every((x) => (Number(x.playCount) || 0) === (Number(list[0].playCount) || 0));
-    const JF_ITEM_URL = '#guides/moonfin';   // fallback for no-JS / no media access; data-msp-item upgrades it
-    const h3 = card.querySelector('h3');
-    if (h3) h3.textContent = flat ? 'Recently watched' : 'Most watched';
-    card.setAttribute('aria-label', flat ? 'Recently watched' : 'Most watched, all time');
-    host.innerHTML = '<div class="st-top-list' + (flat ? ' flat' : '') + '">' + list.map((x, i) => {
-      const plays = Number(x.playCount) || 0;
-      const share = Math.round((plays / total) * 100);
-      const art = (x && x.img) ? '<img class="st-row-art" loading="lazy" alt="" src="' + esc(x.img) + '"/>' : '<span class="st-row-art st-row-fallback hm-g' + (i % 3) + '">' + esc(String(x.name || '?').trim().charAt(0).toUpperCase()) + '</span>';
-      return '<a class="st-row" href="' + JF_ITEM_URL + '" data-msp-item="' + esc(x.id || '') + '">' +
-        (flat ? '' : '<span class="st-rank">' + (i + 1) + '</span>') + art +
-        '<span class="st-row-main"><span class="st-row-title">' + esc(x.name || 'Untitled') + '</span>' +
-        '<span class="st-row-bar"><i style="width:' + Math.max(4, Math.round((plays / max) * 100)) + '%"></i></span></span>' +
-        '<span class="st-row-num"><b>' + plays.toLocaleString() + '</b> ' + (plays === 1 ? 'play' : 'plays') + (flat ? '' : '<small>' + share + '% of top plays</small>') + '</span></a>';
-    }).join('') + '</div>';
-    card.hidden = false;
-  }
   // Fleet-health mini rows (hero card filler): dot + name + 24h % per service.
   function renderFleet(monitors) {
     const wrap = document.getElementById('st-fleet');
@@ -4042,10 +3999,6 @@ function mspSessionBanner() {
       }
       // Fleet health rows inside the hero (compact dot+name+% list, real Kuma 24h)
       apiGet('/api/status/extended').then((sx) => { renderFleet(sx && sx.monitors); }).catch(() => {});
-      // Top titles share the most-played fetch with the Media tab (one upstream query)
-      fetch('/api/media/mostplayed').then((r) => (r.ok ? r.json() : null)).then((mp) => {
-        renderTopTitles(mp && mp.items);
-      }).catch(() => {});
       statsLoaded = !!d;
     } finally {
       statsLoading = false;
@@ -4204,7 +4157,7 @@ function mspSessionBanner() {
           window.applyProfile();
           closeModal();
           if (renamed) {
-            // Drop the cached PIN card so the next Media visit refetches with
+            // Drop the cached setup card so the next Media visit refetches with
             // the new persona name (no extra provisioning call now).
             if (typeof window.mpPinInvalidate === 'function') window.mpPinInvalidate();
             toast(d.mediaName === false
@@ -4374,86 +4327,6 @@ function mspSessionBanner() {
       btn.removeAttribute('aria-busy');
       btn.textContent = 'Request change';
     });
-  })();
-  // ===== PHASE 5: MEDIA ROWS (rendered into every .media-sec slot: Home + Media tabs) =====
-  (async () => {
-    /* No per-item web viewer exists on this server — the card opens the
-       AIOStreams app itself rather than a dead #!/item route. */
-    const JF_ITEM = '#guides/moonfin';   // fallback; data-msp-item opens the title in the web player
-    const g2 = async (u, force) => {
-      const d = await apiGet(u, 15000, force);
-      if (d && Array.isArray(d.items)) d.items = validObjects(d.items);
-      if (d && Array.isArray(d.genres)) d.genres = validObjects(d.genres);
-      return d;
-    };
-    const posterCard = (it, o) => {
-      const pct = Math.max(0, Math.min(100, Number(it.progressPct) || 0));
-      let h = '<a class="mitem" href="' + JF_ITEM + '" data-msp-item="' + esc(it.id || '') + '">';
-      if (o.badge && it.type) h += '<span class="mtype">' + esc(it.type) + '</span>';
-      h += '<span class="mposter-wrap"><span class="mposter-fb hm-g0" aria-hidden="true">' + esc(String(it.name || '?').trim().charAt(0).toUpperCase()) + '</span>' +
-        '<img class="mposter" loading="lazy" alt="" src="' + esc(it.img) + '"/></span>';
-      /* Episodes are titled after their show everywhere in this dashboard —
-         the episode name is the sub-line, never the headline. */
-      h += '<div class="mtitle">' + esc(it.seriesName || it.name || '') + '</div>';
-      if (it.seriesName && it.name) h += '<div class="msub">' + esc(it.name) + '</div>';
-      if (o.progress) h += '<div class="mprog"><i style="width:' + pct + '%"></i></div>';
-      return h + '</a>';
-    };
-    // Media tab deep build (A2): continue / most played / because / popular-unwatched / genres.
-    // ⚠️ This is the ONLY writer of #sec-media-m — a second pass used to render
-    // Continue/Recently here and was then overwritten by this one.
-    (async () => {
-      const host = document.getElementById('sec-media-m');
-      if (!host) return;
-      /* The tab used to stay blank until all five fetches resolved, and stayed
-         blank forever if they failed — no skeleton, no explanation, no retry. */
-      const SKEL = '<section class="card" aria-hidden="true"><div class="skel md-skel-t"></div><div class="skel md-skel-r"></div></section>';
-      const loading = () => { host.innerHTML = SKEL + SKEL; };
-      const build = async (force) => {
-      const [cont, mp, be, fr, ge] = await Promise.all([g2('/api/media/continue', force), g2('/api/media/mostplayed', force), g2('/api/media/recommend', force), g2('/api/media/unplayed', force), g2('/api/media/genres', force)]);
-      const deepCard = (it, chipHtml, i) => '<a class="mitem" href="' + JF_ITEM + '" data-msp-item="' + esc(it.id || '') + '">' +
-        '<span class="mposter-wrap"><span class="mposter-fb hm-g' + ((i || 0) % 3) + '" aria-hidden="true">' + esc(String(it.name || '?').trim().charAt(0).toUpperCase()) + '</span>' +
-        '<img class="mposter" loading="lazy" alt="" src="' + esc(it.img) + '"/>' + (chipHtml || '') + '</span>' +
-        '<div class="mtitle">' + esc(it.seriesName || it.name || '') + '</div>' +
-        '<div class="msub">' + esc([it.year, (it.rating != null ? '\u2605 ' + Number(it.rating).toFixed(1) : '')].filter(Boolean).join(' \u00b7 ')) + '</div></a>';
-      const rateChip = (it) => (it.rating != null ? '<span class="mrate">' + Number(it.rating).toFixed(1) + '</span>' : '');
-      const playsChip = (it) => { const n = Number(it.playCount); if (!Number.isFinite(n) || n <= 0) return ''; const plays = Math.floor(n); return '<span class="mplays">' + plays + (plays === 1 ? ' play' : ' plays') + '</span>'; };
-      let out = '';
-      if (cont && cont.items && cont.items.length) out += '<section class="card"><p class="eyebrow">Pick up where you left off</p><h3>Continue watching</h3><div class="media-row is-posters">' + cont.items.slice(0, 12).map(it => posterCard(it, { progress: true })).join('') + '</div></section>';
-      if (mp && mp.items && mp.items.length) out += '<section class="card"><p class="eyebrow">All time</p><h3>Most played</h3><div class="media-row is-posters">' + mp.items.map((it, i) => deepCard(it, playsChip(it) + rateChip(it), i)).join('') + '</div></section>';
-      if (be && be.items && be.items.length) out += '<section class="card"><p class="eyebrow">Personal picks</p><h3>Because you watched' + (be.seed ? ' <span class="hm-seed-pill">' + esc(be.seed) + '</span>' : '') + '</h3><div class="media-row is-posters">' + be.items.map((it, i) => deepCard(it, rateChip(it), i)).join('') + '</div></section>';
-      if (fr && fr.items && fr.items.length) out += '<section class="card"><p class="eyebrow">Trending \u00b7 not watched yet</p><h3>Popular, unwatched</h3><div class="media-row is-posters">' + fr.items.map((it, i) => deepCard(it, rateChip(it), i)).join('') + '</div></section>';
-      if (ge && ge.genres && ge.genres.length) {
-        const MOODS = [['Mind-bending', 'Sci-Fi'], ['Edge of seat', 'Thriller'], ['True story', 'Documentary'], ['Visually stunning', 'Fantasy'], ['Make me laugh', 'Comedy'], ['Keep me up tonight', 'Horror'], ['Based on a book', 'Drama']];
-        const have = new Set(ge.genres.map(g => g.name));
-        const moodChips = MOODS.filter(m2 => have.has(m2[1]));
-        const genreUrl = () => '#guides/moonfin';   // genres are browsable inside Moonfin only
-        // Jellyfin reports every genre it has ever seen, including non-genres
-        // (News/Reality/Talk/Soap/TV Movie) that make the grid read like a bug.
-        const GENRE_SKIP = new Set(['news', 'reality', 'talk', 'soap', 'tv movie', 'kids', 'music']);
-        const genreRow = '<div class="m-genre-row">' + ge.genres
-          .filter(g => !GENRE_SKIP.has(String(g.name || '').toLowerCase()))
-          .slice(0, 14)
-          .map(g => '<a class="m-genre" href="' + genreUrl() + '">' + esc(g.name) + '</a>').join('') + '</div>';
-        if (moodChips.length) out += '<section class="card md-browse"><p class="eyebrow">Browse</p><h3>Moods <span class="md-browse-or">&amp;</span> genres</h3><div class="m-genre-row md-mood">' + moodChips.map(m2 => '<a class="m-genre md-mood-chip" href="' + genreUrl() + '" title="' + esc(m2[1]) + '">' + esc(m2[0]) + '</a>').join('') + '</div>' + genreRow + '</section>';
-        else out += '<section class="card"><p class="eyebrow">Browse</p><h3>Genres</h3>' + genreRow + '</section>';
-      }
-      if (out) { host.innerHTML = out; return; }
-      /* Nothing to show: say why, and offer a retry that bypasses the cache
-         (apiGet stores failures too, so a plain re-run would repeat them). */
-      const failed = [cont, mp, be, fr, ge].every((x) => !x);
-      host.innerHTML = '<section class="card md-state"><p class="md-state-t">' +
-        (failed ? 'Your media rows could not load.' : 'Nothing to show here yet.') + '</p>' +
-        '<p class="md-state-s">' + (failed
-          ? 'The media server did not answer. Your place in everything is safe — try again in a moment.'
-          : 'Start watching something in Moonfin and your rows will fill in here.') + '</p>' +
-        '<button type="button" class="btn" id="md-retry">Try again</button></section>';
-      const rb = document.getElementById('md-retry');
-      if (rb) rb.addEventListener('click', () => { loading(); build(true); });
-      };
-      loading();
-      build();
-    })();
   })();
   // ===== SERVICES LAUNCHER =====
   /* ===== SERVICE CATALOG — the single source of truth for every service
@@ -4869,11 +4742,10 @@ function mspSessionBanner() {
       apiGet('/api/status').then((d) => hmApplyDots((d && d.monitors) || [])).catch(() => {});
     } catch (e) {}
   }
-  /* ── Moonfin PIN card ────────────────────────────────────────────────
-     Members press a button to get their media PIN instead of hunting for it
-     in the welcome email. /api/media/pin is IDEMPOTENT — the shim hands back
-     the same PIN it already issued — so this is safe to call on every visit
-     and never invalidates a login the member already has. */
+  /* ── Moonfin setup card ──────────────────────────────────────────────
+     Shows the member's server address and the Quick Connect approver.
+     /api/media/pin is IDEMPOTENT — the shim hands back the same persona
+     setup — so this is safe to call on every visit. */
   let mpPinLoaded = false;
   let mpPinGen = 0; // bumped when the cached card is invalidated
 
@@ -4884,17 +4756,14 @@ function mspSessionBanner() {
       '<div class="mp-panel"><p class="mp-label">Server address</p>' +
       '<div class="mp-row"><code id="mp-server">' + esc(d.mount || '') + '</code></div>' +
       '<button type="button" class="mp-btn mp-copybtn" id="mp-copy">' + COPY_ICON + ' Copy address</button></div>' +
-      '<div class="mp-panel"><p class="mp-label">Moonfin sign-in code</p>' +
-      '<div class="mp-pinrow"><p class="mp-pin">' + esc(d.pin) + '</p></div>' +
-      '<button type="button" class="mp-btn mp-copybtn" id="mp-copy-pin">' + COPY_ICON + ' Copy code</button></div>' +
-      '<div class="mp-panel"><p class="mp-label">Approve a TV</p>' +
-      '<p class="mp-sub">A TV on Quick Connect shows a 6-digit code. Type it here and that TV signs in by itself \u2014 nothing to type on the remote.</p>' +
+      '<div class="mp-panel"><p class="mp-label">Moonfin Quick Connect</p>' +
+      '<p class="mp-sub">Open Quick Connect in Moonfin on your TV, phone or computer \u2014 it shows a 6-digit code. Enter it here and that device signs in by itself \u2014 nothing to type on the remote.</p>' +
       qcApproveHtml('mp') + '</div>' +
-      '<p class="mp-sub"><b>Not your MySweetPea password.</b> This 6-digit code only unlocks Moonfin. It stays the same every visit. Brand-new accounts can take a minute &mdash; if Moonfin says it\u2019s wrong, wait a moment and try again.</p>' +
+      '<p class="mp-sub"><b>Not your MySweetPea password.</b> Quick Connect only signs you in to Moonfin. Brand-new accounts can take a minute &mdash; if Moonfin says the code is wrong, wait a moment and try again.</p>' +
       '<ol class="mp-steps">' +
       '<li>Open <strong>Moonfin</strong> and choose <strong>Add Server</strong> \u2192 <strong>Server Address</strong>.</li>' +
       '<li>Paste the address above, tap <strong>Connect</strong>, then <strong>Continue</strong>.</li>' +
-      '<li>On <strong>Who\u2019s watching?</strong> pick <strong>' + esc(d.name || d.username || 'your name') + '</strong> \u2014 then enter this sign-in code.</li>' +
+      '<li>Choose <strong>Quick Connect</strong> in Moonfin \u2014 it shows a 6-digit code. Enter that code in <strong>Moonfin Quick Connect</strong> above and tap <strong>Approve</strong>.</li>' +
       '</ol></div>';
     const CHECK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
     function mpCopy(btn, getText, label) {
@@ -4907,7 +4776,6 @@ function mspSessionBanner() {
         setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('is-copied'); }, 1800);
       });
     }
-    mpCopy(document.getElementById('mp-copy-pin'), () => String(d.pin || ''), 'Copy code');
     mpCopy(document.getElementById('mp-copy'), () => {
       const t = document.getElementById('mp-server');
       return t ? t.textContent : '';
@@ -4915,12 +4783,12 @@ function mspSessionBanner() {
     qcWireApprove('mp');
   }
 
-  const MP_CACHE_KEY = 'msp_pin_v3:' + String(me.username).toLowerCase();
+  const MP_CACHE_KEY = 'msp_setup_v4:' + String(me.username).toLowerCase();
   /* The cached card is a paint-in-place hint ONLY. It used to live forever in
      one tab's sessionStorage, so a changed address or a rotated code kept
      repainting after a refresh — and the guide reads this cache without forcing
-     a fetch. Entries now expire, and the v3 key drops every entry written
-     before the short address existed. */
+     a fetch. Entries now expire, and the v4 key drops entries that carried the
+     retired PIN card. */
   const MP_CACHE_TTL = 10 * 60 * 1000;
   function mpCacheRead() {
     try {
@@ -4940,7 +4808,7 @@ function mspSessionBanner() {
   /* One loader for the setup values — the Media card and the Moonfin guide read
      the same endpoint and the same session cache, so a member sees one truth. */
   window.mpPinData = async function (force) {
-    if (!force) { const c = mpCacheRead(); if (c && c.pin) return c; }
+    if (!force) { const c = mpCacheRead(); if (c && c.mount) return c; }
     const r = await fetch('/api/media/pin', {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',
     });
@@ -4949,7 +4817,7 @@ function mspSessionBanner() {
     if (d.ok !== false) {
       try {
         sessionStorage.setItem(MP_CACHE_KEY, JSON.stringify({
-          ok: true, pin: d.pin, name: d.name, username: d.username, mount: d.mount, t: Date.now(),
+          ok: true, name: d.name, username: d.username, mount: d.mount, t: Date.now(),
         }));
       } catch (e) { /* private mode */ }
     }
@@ -4963,7 +4831,7 @@ function mspSessionBanner() {
     // Paint the card from this session's last response before the network
     // answers — the fetch stays authoritative and overwrites it a moment later.
     const cached = mpCacheRead();
-    if (cached && cached.pin) mpPinRender(body, cached); // key is already scoped to this member
+    if (cached && cached.mount) mpPinRender(body, cached); // key is already scoped to this member
     else body.innerHTML = '<div class="skel"></div>';
     let d = {};
     try {
@@ -5009,23 +4877,12 @@ function mspSessionBanner() {
     return hmContPromise;
   }
   async function hmLoadMedia() {
-    const [cont, latest] = await Promise.all([
-      hmContinue(),
-      fetchItems('/api/media/latest'),
-    ]);
+    const cont = await hmContinue();
     const kwSec = document.getElementById('hm-keepwatch'), kwRail = document.getElementById('hm-kw-rail');
     if (kwSec && kwRail) {
       const railCont = cont.filter((it) => String(it.id) !== hmHeroId);
       if (railCont.length) { kwRail.innerHTML = railCont.slice(0, 10).map(hmWideCard).join(''); kwSec.hidden = false; }
       else kwSec.hidden = true;
-    }
-    const un = latest;
-    const unSec = document.getElementById('hm-upnext'), unRail = document.getElementById('hm-un-rail');
-    if (unSec && unRail) {
-      // user verdict: uniform POSTER rail (the mixed wide+poster grid read as two different image types)
-      unRail.classList.add('is-posters');
-      if (un.length) { unRail.innerHTML = un.slice(0, 12).map(hmPosterCard).join(''); unSec.hidden = false; }
-      else unSec.hidden = true;
     }
   }
   function hmAcctTiles(cls) {
@@ -5042,18 +4899,6 @@ function mspSessionBanner() {
       tile('security', 'Recent activity', '<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/>', 'Recent activity', 'Your latest account events') +
       tile('guides', 'Watch anywhere', '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>', 'Setup guides', 'Phone, TV &amp; browser how-tos');
   }
-  function hmPosterCard(it, i) {
-    const initial = esc(String((it && it.name) || '?').trim().charAt(0).toUpperCase() || '?');
-    const sub = (it && it.seriesName) ? it.seriesName : String((it && it.type) || '');
-    const rating = (it && it.rating != null) ? Number(it.rating).toFixed(1) : null;
-    return '<a class="hm-card hm-pcard" href="' + hmJF_ITEM + '" data-msp-item="' + esc(it.id || '') + '">' +
-      '<span class="hm-poster hm-g' + (i % 3) + '"><span class="hm-poster-init">' + initial + '</span>' +
-      ((it && it.img) ? '<img loading="lazy" alt="" src="' + esc(String(it.img)) + '" onerror="this.remove()">' : '') +
-      (rating ? '<span class="hm-pbadge hm-rate-badge">' + rating + '</span>' : '<span class="hm-pbadge">NEW</span>') + '</span>' +
-      '<span class="mtitle">' + esc((it && it.name) || '') + '</span>' +
-      (sub ? '<span class="msub">' + esc(sub) + '</span>' : '') + '</a>';
-  }
-
   function hmApplyDots(monitors) {
     Object.keys(HM_DOT_MATCH).forEach((svc) => {
       const el = document.querySelector('.hm-orb-dot[data-hm-dot="' + svc.replace(/"/g, '&quot;') + '"]');
@@ -5097,23 +4942,6 @@ function mspSessionBanner() {
     // (scope=all fetch deferred until the Media tab is first opened — wired in setTab)
     try { hmLoadServices(); } catch (e) {}
     try { hmLoadMedia(); } catch (e) {}
-    try { hmLoadBecause(); } catch (e) {}
-  }
-  async function hmLoadBecause() {
-    /* 'Trending now' — the head of the Trending catalogs (real popularity order;
-       aios ignores SortBy, so no client-side re-ranking here). */
-    const sec = document.getElementById('hm-because');
-    const rail = document.getElementById('hm-because-rail');
-    const seedEl = document.getElementById('hm-because-seed');
-    if (!sec || !rail) return;
-    try {
-      const items = await fetchItems('/api/media/trending');
-      if (!items.length) return;
-      if (seedEl) seedEl.hidden = true;
-      rail.classList.add('is-posters');
-      rail.innerHTML = items.map((it, i) => hmPosterCard(it, i)).join('');
-      sec.hidden = false;
-    } catch (e) { /* row stays hidden */ }
   }
   hmInit();
   // ===== PHASE 10: SETUP GUIDES (selector chips + live detail pane) =====
@@ -6364,17 +6192,6 @@ dialog#rf-dialog .sgf-actions .sgf-submit{width:100%}
 .md-mood .md-mood-chip{font-weight:600}
 .md-mood-cap{margin-top:12px;font-size:.78rem}
 
-/* ===== MEDIA less-scroll: 2-col desktop + slim hero ===== */
-@media(min-width:981px){
-  #sec-media-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
-  #sec-media-m .card{height:100%}
-  #sec-media-m .card{margin-bottom:0;min-width:0;max-width:100%;overflow:hidden}
-  /* Browse card: center the chip block vertically so the stretched height reads naturally */
-  #sec-media-m .card.md-browse{display:flex;flex-direction:column;justify-content:center;gap:14px}
-  #sec-media-m .card.md-browse .m-genre-row{gap:12px}
-  #sec-media-m .card.md-browse .m-genre{padding:11px 18px;font-size:.82rem}
-
-}
 .md-browse-or{color:var(--text-faint);font-weight:400}
 
 /* ===== LIBRARY DONUT ===== */
@@ -6722,11 +6539,12 @@ body.st-top-absent .st3-hero{grid-column:1/-1}
   html[data-theme="light"] .gpin-in{ background:rgba(255,255,255,.72); border-color:rgba(91,76,196,.3); color:#1B2033; }
   html[data-theme="light"] .gpin-in::placeholder{ color:#7A809B; }
   html[data-theme="light"] .gpin-row code{ color:#10191C; }
-  html[data-theme="light"] .gpin-row .gpin-code{ color:#2E7D74; }
   html[data-theme="light"] .gpin-hint{ color:#3F4657; }
   html[data-theme="light"] .gpin-hint b{ color:#7A5A20; }
   html[data-theme="light"] .gpin-err{ color:#7A5A20; }
   html[data-theme="light"] .gpin-copies .mp-btn{ color:#2A2F45; border-color: rgba(20,32,36,.20); background:#FFFFFF; }
+  html[data-theme="light"] .gpin .mp-btn{ color:#1B2B31; border-color: rgba(20,32,36,.22); background:#FFFFFF; }
+  html[data-theme="light"] .gpin .mp-btn:hover{ background:rgba(20,32,36,.05); }
 
 
 /* ===== LIGHT THEME REPAIR 2 (2026-12-15): dark surfaces & theme toggle ===== */
