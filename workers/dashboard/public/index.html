@@ -3471,7 +3471,6 @@ function mspSessionBanner() {
     '<a class="hm-hero" id="hm-hero" hidden href="#guides/moonfin" aria-label="Open the Moonfin setup guide"></a>' +
     '<div class="hm-pair">' + '<section class="hm-sec" id="hm-services-sec"><div class="hm-head"><h2 class="hm-h2"><span class="hm-accent"></span>Your services</h2><button type="button" class="hm-more" onclick="setTab(\'services\')">All services &rarr;</button></div><div class="hm-rail" id="hm-svc-rail"></div></section>' +
     '<section class="hm-sec" id="hm-updates" hidden><div class="hm-head"><h2 class="hm-h2"><span class="hm-accent"></span>Updated</h2><button type="button" class="hm-more" aria-label="All service updates" onclick="var b=document.getElementById(\'upd-bell\');if(b)b.click()">All updates &rarr;</button></div><div class="hm-rail" id="hm-upd-rail"></div></section>' + '</div>' +
-    '<section class="hm-sec" id="hm-keepwatch" hidden><div class="hm-head"><h2 class="hm-h2"><span class="hm-accent"></span>Keep watching</h2><a class="hm-more" data-msp-media="1" href="https://media.mysweetpea.cc" target="_blank" rel="noopener noreferrer">Open Moonfin &rarr;</a></div><div class="hm-rail" id="hm-kw-rail"></div></section>' +
 
     obHtml +
     '</div>' +
@@ -4876,15 +4875,6 @@ function mspSessionBanner() {
     if (!hmContPromise) hmContPromise = fetchItems('/api/media/continue');
     return hmContPromise;
   }
-  async function hmLoadMedia() {
-    const cont = await hmContinue();
-    const kwSec = document.getElementById('hm-keepwatch'), kwRail = document.getElementById('hm-kw-rail');
-    if (kwSec && kwRail) {
-      const railCont = cont.filter((it) => String(it.id) !== hmHeroId);
-      if (railCont.length) { kwRail.innerHTML = railCont.slice(0, 10).map(hmWideCard).join(''); kwSec.hidden = false; }
-      else kwSec.hidden = true;
-    }
-  }
   function hmAcctTiles(cls) {
     const go = '<svg class="hm-tile-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
     const tile = (tab, tt, ico, lbl, sub) => '<button type="button" class="hm-card hm-tile' + (cls ? ' ' + cls : '') + '" onclick="setTab(\'' + tab + '\')">' +
@@ -4921,19 +4911,6 @@ function mspSessionBanner() {
       : '<a class="hm-card hm-svcrow" ' + svcLinkAttrs(s) + ' aria-label="' + esc(s.name + ' — ' + s.blurb) + '">' + inner + '</a>';
   }
 
-  function hmWideCard(it) {
-    const pct = Math.max(0, Math.min(100, Number(it && it.progressPct) || 0));
-    /* the title is the show now, so the sub-line is the episode (or the type for a film) */
-    const sub = (it && it.seriesName) ? String(it.name || '') : String((it && it.type) || '');
-    return '<a class="hm-card hm-wide" href="' + hmJF_ITEM + '" data-msp-item="' + esc(it.id || '') + '">' +
-      '<img class="hm-wide-art" loading="lazy" alt="" src="' + esc(hmBackdrop(it && it.id, 480)) + '" onerror="this.style.display=\'none\'">' +
-      '<span class="hm-wide-glow"></span>' +
-      '<span class="hm-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>' +
-      '<span class="hm-wide-meta"><span class="hm-wide-t">' + esc((it && (it.seriesName || it.name)) || '') + '</span>' +
-      (sub ? '<span class="hm-wide-e">' + esc(sub) + '</span>' : '') +
-      '<span class="hm-bar"><i style="width:' + pct + '%"></i></span></span></a>';
-  }
-
   function hmInit() {
     const acctRail = document.getElementById('hm-banner-acct');
     try { if (acctRail) acctRail.innerHTML = hmAcctTiles('hm-tile-banner'); } catch (e) {}
@@ -4941,7 +4918,6 @@ function mspSessionBanner() {
     try { hmLoadHero(); } catch (e) {}
     // (scope=all fetch deferred until the Media tab is first opened — wired in setTab)
     try { hmLoadServices(); } catch (e) {}
-    try { hmLoadMedia(); } catch (e) {}
   }
   hmInit();
   // ===== PHASE 10: SETUP GUIDES (selector chips + live detail pane) =====
