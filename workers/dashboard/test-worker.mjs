@@ -196,6 +196,25 @@ try {
   assert.equal(denied.status, 403, 'users without a member group must not create dashboard sessions');
   assert.equal([...kv.map.keys()].filter(k => k.startsWith('sess:')).length, 1);
 
+  // Quick Connect approval page: a member without a session is sent to login
+  // with the code preserved; an off-site next is dropped.
+  kv.map.clear(); cacheStore.clear();
+  res = await worker.handle(request('/quickconnect?code=123456'), env, ctx);
+  assert.equal(res.status, 302);
+  const qcLoc = res.headers.get('location') || '';
+  assert.ok(qcLoc.startsWith('https://dashboard.mysweetpea.cc/auth/login?next='), qcLoc);
+  assert.ok(qcLoc.includes(encodeURIComponent('/quickconnect?code=123456')), 'the code survives the login round-trip');
+  kv.map.set('sess:qc', JSON.stringify(validSession()));
+  res = await worker.handle(request('/quickconnect?code=123456', { headers: cookie('qc') }), env, ctx);
+  assert.equal(res.status, 200);
+  const qcPage = await res.text();
+  assert.ok(qcPage.includes('value="123 456"'), 'the scanned code is prefilled');
+  assert.ok(qcPage.includes('/api/media/quickconnect'), 'the page posts the code to the approve endpoint');
+  assert.ok(qcPage.includes('Signed in as Member'));
+  await worker.handle(request('/auth/login?next=' + encodeURIComponent('//evil.example/x')), env, ctx);
+  const pkceKey = [...kv.map.keys()].find(k => k.startsWith('pkce:'));
+  assert.equal(JSON.parse(kv.map.get(pkceKey)).n, '', 'off-site next must be dropped');
+
   // Two members must not share the unplayed feed or a persona token cache.
   // ⚠️ MOONBASE_MOUNT holds the TOKEN ONLY in production (see fullMount). The
   // fixture used to hold a whole URL, which is exactly why a refactor that

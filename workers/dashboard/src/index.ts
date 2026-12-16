@@ -1179,12 +1179,17 @@ export default {
       // PKCE + login-CSRF binding. The pre-auth cookie is set on THIS 200
       // same-origin interstitial (not on the cross-site authorize redirect,
       // where privacy blockers may drop it). KV stores only its hash.
+      // `next` is a same-origin path (e.g. /quickconnect?code=123456) the
+      // landing script goes to once the session cookie is set; anything else
+      // is dropped.
+      const nextRaw = url.searchParams.get('next') || '';
+      const nextPath = /^\/[A-Za-z0-9._~\-/?=&%]*$/.test(nextRaw) && !nextRaw.startsWith('//') ? nextRaw : '';
       const state = randomB64u(16);
       const verifier = randomB64u(64);
       const binding = randomB64u(32);
       const challenge = b64uEncode(await sha256(verifier));
       const bindingHash = b64uEncode(await sha256(binding));
-      await env.SESSIONS.put(`pkce:${state}`, JSON.stringify({ v: verifier, b: bindingHash }), { expirationTtl: 600 });
+      await env.SESSIONS.put(`pkce:${state}`, JSON.stringify({ v: verifier, b: bindingHash, n: nextPath }), { expirationTtl: 600 });
       const authorizeUrl = new URL(`${env.AUTH_ISSUER}/authorize/`);
       authorizeUrl.searchParams.set('client_id', env.AUTHENTIK_CLIENT_ID);
       authorizeUrl.searchParams.set('redirect_uri', new URL('/auth/callback', env.APP_URL).toString());
@@ -1209,9 +1214,11 @@ export default {
       const packed = await env.SESSIONS.get(`pkce:${state}`);
       const binding = (request.headers.get('cookie') || '').match(/(?:^|;\s*)msp_login=([a-zA-Z0-9_-]+)/)?.[1] || '';
       let verifier = '';
+      let nextPath = '/';
       try {
-        const record = JSON.parse(packed || '') as { v?: string; b?: string };
+        const record = JSON.parse(packed || '') as { v?: string; b?: string; n?: string };
         if (binding && record.b && record.v && record.b === b64uEncode(await sha256(binding))) verifier = record.v;
+        if (record.n && /^\/[A-Za-z0-9._~\-/?=&%]*$/.test(record.n) && !record.n.startsWith('//')) nextPath = record.n;
       } catch { /* invalid/expired state */ }
       if (!verifier) return new Response('Invalid OAuth state', { status: 400 });
       await env.SESSIONS.delete(`pkce:${state}`);
@@ -1278,7 +1285,7 @@ export default {
   } catch (e) { location.replace('/?login_retry=1'); return; }
   let n = 0;
   const go = () => fetch('/api/me', { credentials: 'include' }).then(r => {
-    if (r.ok) location.replace('/');
+    if (r.ok) location.replace(${JSON.stringify(nextPath)});
     else if (++n < 20) setTimeout(go, 250);
     else location.replace('/?login_retry=1');
   }).catch(() => { if (++n < 20) setTimeout(go, 250); else location.replace('/?login_retry=1'); });
@@ -1331,6 +1338,67 @@ export default {
       const headers = new Headers({ location: '/' });
       headers.append('set-cookie', `${COOKIE}=; Domain=.mysweetpea.cc; Path=/; HttpOnly; Secure; Max-Age=0`);
       return new Response(null, { status: 302, headers });
+    }
+
+    /* Quick Connect approval page — what the QR on a TV opens
+       (moonfin.mysweetpea.cc/web/#/quickconnect?code=NNNNNN → this page, see
+       quickconnect.html) and what the shim's VerificationUriComplete points
+       at. Needs the member's dashboard session; approving posts the code to
+       /api/media/quickconnect, which signs the waiting device in as them. */
+    if (path === '/quickconnect' || path === '/quickconnect/') {
+      const digits = (url.searchParams.get('code') || '').replace(/\D/g, '').slice(0, 6);
+      const sess = await getSession(request, env);
+      if (!sess) {
+        const here = '/quickconnect' + (digits.length === 6 ? '?code=' + digits : '');
+        return Response.redirect(new URL('/auth/login?next=' + encodeURIComponent(here), env.APP_URL).toString(), 302);
+      }
+      const escHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+      const who = String(sess.name || sess.username || '');
+      const prefill = digits.length === 6 ? digits.slice(0, 3) + ' ' + digits.slice(3) : '';
+      const page = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Approve a device · MySweetPea</title>
+<style>
+html{color-scheme:dark}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0C1316;color:#EDF3F4;font-family:Inter,system-ui,-apple-system,sans-serif}
+.card{width:min(92vw,380px);box-sizing:border-box;padding:28px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(143,175,181,.22)}
+h1{font-size:20px;margin:0 0 8px;font-weight:600}
+p{font-size:14px;line-height:1.5;color:#9DB0B3;margin:0 0 16px}
+input{width:100%;box-sizing:border-box;font-size:28px;letter-spacing:.18em;text-align:center;padding:12px;border-radius:12px;border:1px solid rgba(143,175,181,.35);background:#111B1F;color:#EDF3F4;outline:none;font-family:inherit}
+button{margin-top:14px;width:100%;padding:14px;border:0;border-radius:12px;background:#8FB1A4;color:#0C1316;font-size:16px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+#out{min-height:20px;margin:14px 0 0;font-size:14px}
+.ok{color:#8FD0A8}.err{color:#F2A2A2}
+.who{font-size:12px;color:#7C9296;margin:18px 0 0}
+</style></head>
+<body><main class="card">
+<h1>Approve this device</h1>
+<p>Type the 6-digit code shown on your TV or on Moonfin&rsquo;s sign-in screen. Approving signs that device in as you.</p>
+<input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="000 000" maxlength="7" value="${escHtml(prefill)}" aria-label="Quick Connect code">
+<button id="go" type="button">Approve</button>
+<p id="out" role="status" aria-live="polite"></p>
+<p class="who">Signed in as ${escHtml(who)}</p>
+</main>
+<script>
+(function(){
+  var inp=document.getElementById('code'),btn=document.getElementById('go'),out=document.getElementById('out');
+  function approve(){
+    var code=inp.value.replace(/\\D/g,'').slice(0,6);
+    if(code.length!==6){out.className='err';out.textContent='Enter all six digits.';return;}
+    btn.disabled=true;out.className='';out.textContent='Approving\\u2026';
+    fetch('/api/media/quickconnect',{method:'POST',headers:{'content-type':'application/json'},credentials:'include',body:JSON.stringify({code:code})})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(d){return {ok:r.ok&&d.ok,d:d};});})
+      .then(function(x){
+        if(x.ok){out.className='ok';out.textContent='Approved. The device signs in on its own in a few seconds.';inp.disabled=true;}
+        else{out.className='err';out.textContent=x.d&&x.d.error?x.d.error:'That code did not work. Check the digits on the device.';btn.disabled=false;}
+      })
+      .catch(function(){out.className='err';out.textContent='Network error. Try again.';btn.disabled=false;});
+  }
+  btn.addEventListener('click',approve);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')approve();});
+})();
+</script></body></html>`;
+      return new Response(page, { status: 200, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store' } });
     }
 
     // ---------- API ----------
