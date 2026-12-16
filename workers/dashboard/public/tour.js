@@ -45,8 +45,8 @@
       body: 'This is your dashboard — the home base for everything you have access to. Give me a minute and I will show you around.' },
 
     { target: '#nav-toggle', doIt: true, drawer: false, nextLabel: 'I tapped it',
-      title: 'This button is how you get around',
-      body: 'Tap it and your whole menu opens up. You will use this one a lot.' },
+      title: 'Your picture opens the menu',
+      body: 'Tap your picture up here and your whole menu opens up — navigation, account, help and sign out. You will use this one a lot.' },
 
     { target: '.dh-panel', drawer: true,
       title: 'Everything lives in this menu',
@@ -122,7 +122,7 @@
 
     { tab: 'home', center: true,
       title: 'You are all set',
-      body: 'That is the whole dashboard. Replay this whenever you like — tap the ? at the top of the screen.' },
+      body: 'That is the whole dashboard. Replay this whenever you like — tap your picture, then Help & tour.' },
   ];
 
   var DESKTOP_STEPS = [

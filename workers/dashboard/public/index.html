@@ -3471,7 +3471,7 @@ function mspSessionBanner() {
         '<a role="menuitem" href="/auth/logout" class="danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Sign out</a>' +
       '</div>' +
     '</div>' +
-    '<button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="dh-menu" aria-label="Toggle navigation menu"><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span></button>' +
+    '<button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="dh-menu" aria-label="Open menu" title="Open menu"><span class="nav-avatar nav-toggle-av" aria-hidden="true">' + avatarInner() + '</span><span class="nav-toggle-dot" id="nav-toggle-dot" aria-hidden="true" hidden></span></button>' +
     '</div></nav>' +
     '<div class="dh-menu" id="dh-menu" aria-label="Menu">' +
     '<div class="dh-scrim" id="dh-scrim"></div>' +
@@ -3498,6 +3498,7 @@ function mspSessionBanner() {
     '</div>' +
     '<div class="dh-foot dh-i" style="--i:11">' +
     '<button type="button" class="dh-row" data-dh-act="theme"><svg class="ti-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="ti-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Switch theme</span></button>' +
+    '<button type="button" class="dh-row" data-dh-act="tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.6 2.6 0 1 1 3.3 2.6c-.6.2-.9.7-.9 1.3v.5"/><path d="M12 17h.01"/></svg><span>Help &amp; tour</span></button>' +
     '<button type="button" class="dh-row" data-dh-act="updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Service updates</span><span class="dh-badge" id="dh-badge" hidden></span></button>' +
     '<a class="dh-row dh-out" href="/auth/logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Sign out</span></a>' +
     '</div>' +
@@ -3846,6 +3847,7 @@ function mspSessionBanner() {
           if (a === 'refer' && window.openReferralDialog) window.openReferralDialog();
           else if (a === 'suggest' && window.openSuggestDialog) window.openSuggestDialog();
           else if (a === 'bug') { const d = document.getElementById('bug-dialog'); if (d && !d.open) d.showModal(); }
+          else if (a === 'tour') setTimeout(() => { const b = document.getElementById('tour-open'); if (b) b.click(); }, 160);
           else if (a === 'updates') setTimeout(() => { const b = document.getElementById('upd-bell'); if (b) b.click(); }, 160);
           else if (a === 'theme' && window.mspToggleTheme) window.mspToggleTheme();
         } catch (err) {}
@@ -5994,6 +5996,8 @@ function relFuture(v) {
       var fresh = (updData.updates || []).filter(function (u) { return u.date > seen; });
       if (fresh.length) { dot.textContent = fresh.length > 9 ? '9+' : String(fresh.length); dot.hidden = false; }
       else dot.hidden = true;
+      var mdot = document.getElementById('nav-toggle-dot');
+      if (mdot) mdot.hidden = dot.hidden;
     }
     function updRowInner(u) {
       var ic = UPD_ICONS[u.service];
@@ -6850,6 +6854,20 @@ html[data-theme="light"] #panel-services .sv-card .sv-cat{opacity:1}
   .dash-footer .nav-logo{display:inline-flex;align-items:center;min-height:44px}
   .pw-eye{width:40px;height:40px;padding:0;right:4px}
   .mini{min-height:44px}
+  /* hybrid mobile bar: search left, avatar (opens the drawer) right */
+  #tour-open, #upd-bell, .acct-menu{display:none!important}
+  .top-nav .nav-toggle{margin-left:auto;width:44px;height:44px;min-height:44px;padding:3px;gap:0;
+    border-radius:50%;border:1px solid var(--border-primary);background:var(--card);position:relative;
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:border-color .25s ease,background .25s ease,transform .25s ease}
+  .top-nav .nav-toggle:hover,.top-nav .nav-toggle:active{border-color:var(--border-primary);background:var(--card)}
+  .top-nav .nav-toggle:active{transform:scale(.96)}
+  .top-nav .nav-toggle .nav-toggle-av{width:36px;height:36px;font-size:.82rem;line-height:1;flex:none;cursor:pointer}
+  .nav-toggle-dot{position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;
+    background:#F0B457;border:2px solid var(--bg);box-shadow:0 0 0 1px rgba(240,180,87,.35);pointer-events:none}
+  .nav-toggle-dot[hidden]{display:none}
+  html[data-theme="light"] .top-nav .nav-toggle{border-color:rgba(20,32,36,.22);background:rgba(255,255,255,.72)}
+  html[data-theme="light"] .nav-toggle-dot{border-color:var(--bg);background:#B45309;box-shadow:0 0 0 1px rgba(180,83,9,.2)}
 }
 @media(hover:none){#panel-services .sv-card .sv-pin{opacity:.7}}
 #panel-services .sv-card .sv-cat{color:var(--text-dim)}
