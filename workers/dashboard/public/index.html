@@ -559,7 +559,7 @@ a.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:cen
     --error:#A33B3B;
     --nav-bg:rgba(233,239,240,.6);
     --nav-bg-scrolled:rgba(233,239,240,.88);
-    --nav-pop:rgba(255,255,255,.97);
+    --nav-pop:#FBFCFC;
     color-scheme:light;
   }
 
@@ -5851,7 +5851,13 @@ function relFuture(v) {
   document.addEventListener('keydown', (e) => {
     if (!pal.classList.contains('open')) return;
     if (e.key === 'Escape') { e.preventDefault(); close(); }
-    else if (e.key === 'Tab') { e.preventDefault(); input.focus(); }
+    else if (e.key === 'Tab') {
+      e.preventDefault();
+      var focusables = [input, pal.querySelector('.pal-close')].filter(function (el) { return el && el.offsetParent !== null; });
+      var idx = focusables.indexOf(document.activeElement);
+      if (e.shiftKey) focusables[(idx <= 0 ? focusables.length : idx) - 1].focus();
+      else focusables[(idx + 1) % focusables.length].focus();
+    }
   });
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.classList.contains('open') ? close() : open(); }
@@ -6817,7 +6823,6 @@ html[data-theme="light"] #panel-services .sv-card .sv-cat{opacity:1}
 
 <style id="mobile-audit-fix">
 /* ===== MOBILE AUDIT FIXES (2026-12-16) ===== */
-:root[data-theme="light"]{--nav-pop:#FBFCFC}
 @media (max-width:760px){
   /* desktop horizontal-rail right-edge fade was washing out the right column
      of the 2-column mobile poster grids */
@@ -6850,7 +6855,6 @@ html[data-theme="light"] #panel-services .sv-card .sv-cat{opacity:1}
 #panel-services .sv-card .sv-cat{color:var(--text-dim)}
 html[data-theme="light"] #panel-services .sv-card .sv-cat{color:var(--text-faint)}
 html[data-theme="light"] .gp-jump{color:#1F5F66}
-html[data-theme="light"] .acct-pop{background:#FBFCFC}
 html[data-theme="light"] .dh-row.on{background:rgba(62,124,95,.14);box-shadow:inset 3px 0 0 var(--primary)}
 html[data-theme="light"] .dh-row.on svg{color:var(--primary)}
 html[data-theme="light"] .dh-chip{background:rgba(107,91,210,.12);border-color:rgba(107,91,210,.35)}
@@ -6869,10 +6873,11 @@ html[data-theme="light"] .pal-item.sel{background:rgba(62,124,95,.14);box-shadow
 }
 /* dark services header CTA: white on #8B7EF6 was 3.27:1; darker lavender */
 html:not([data-theme="light"]) #panel-services .svhead .sv-ghostbtn{background:linear-gradient(135deg,#6C5CE0,#5644C8)}
-/* light-mode generic mp-btn (Approve a TV) had white-alpha border/bg on white */
-html[data-theme="light"] .mp-btn{background:#FFFFFF;border-color:rgba(20,32,36,.22);color:#1B2B31}
-html[data-theme="light"] .mp-btn:hover{background:rgba(20,32,36,.05)}
-html[data-theme="light"] .mp-btn-primary{background:linear-gradient(135deg,var(--primary),var(--sage));color:#FFFFFF;border-color:transparent}
+/* light-mode mp-btn inside the light setup panels only — the dark #pw-gate /
+   #goh-dialog cards keep their own ghost button styling */
+html[data-theme="light"] .mp-panel .mp-btn{background:#FFFFFF;border-color:rgba(20,32,36,.22);color:#1B2B31}
+html[data-theme="light"] .mp-panel .mp-btn:hover{background:rgba(20,32,36,.05)}
+html[data-theme="light"] .mp-panel .mp-btn-primary{background:linear-gradient(135deg,var(--primary),var(--sage));color:#FFFFFF;border-color:transparent}
 html[data-theme="light"] .mp-panel .gpin-in::placeholder{color:#5E667E}
 
 </style>

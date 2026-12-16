@@ -800,7 +800,7 @@
         else if (e.key === 'Tab') {
             /* Minimal focus trap: the backdrop is aria-modal - keep Tab cycling
                inside the palette instead of leaking to the page behind. */
-            var f = backdrop.querySelectorAll('input, a.cmdk-item, button');
+            var f = Array.prototype.filter.call(backdrop.querySelectorAll('input, a.cmdk-item, button'), function (el) { return el.offsetParent !== null; });
             if (f.length) {
                 var first = f[0], last = f[f.length - 1];
                 if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
