@@ -9128,3 +9128,57 @@ body[data-page='services'] .so-core::after{content:'';position:absolute;inset:-8
 /* Mobile status latency label is dimmed to .85 opacity; on a light surface
    that pushed 11px text under 4.5:1. */
 [data-theme="light"] body[data-page='status'] .line-lat { opacity: 1; }
+
+
+/* ===== MOBILE AUDIT FIXES (2026-12-16) ===== */
+/* The top nav is sticky/in-flow on mobile now, so the old fixed-nav hero top
+   padding left 56-100px of dead space above every page's first element. */
+@media (max-width: 768px) {
+  body[data-page] .hero { padding-top: 28px; }
+  .top-nav .nav-logo { min-height: 44px; }
+  .hiw-included-link, .hiw-included-btn { min-height: 44px; display: inline-flex; align-items: center; }
+  .about-x-pill { min-height: 40px; display: inline-flex; align-items: center; }
+  .cmdk-hint { display: none; }
+  .cmdk-backdrop { padding-top: 8vh; }
+  .cmdk-input { padding-right: 56px; }
+  .cmdk-list { max-height: min(58dvh, 440px); padding-bottom: 14px; }
+  .cmdk-item { min-height: 44px; }
+  .filter-btn { min-height: 44px; }
+  body[data-page='form'] .hero.access-hero { padding-top: 28px; }
+  body[data-page='about'] .about-x-hero { padding-top: 24px; }
+}
+@media (max-width: 380px) {
+  body[data-page='support'] .dn-card-head { flex-wrap: wrap; }
+  body[data-page='support'] .dn-soon-pill { margin-left: 0; }
+}
+.cmdk { position: relative; }
+.cmdk-close {
+  display: none; position: absolute; top: 6px; right: 8px;
+  width: 44px; height: 44px; align-items: center; justify-content: center;
+  border: 0; border-radius: 10px; background: transparent;
+  color: var(--text-dim); cursor: pointer;
+}
+.cmdk-close:hover { color: var(--text); background: var(--primary-glow); }
+@media (max-width: 768px) { .cmdk-close { display: inline-flex; } }
+[data-theme="light"] .cmdk-item.active {
+  background: rgba(62, 124, 95, 0.16);
+  box-shadow: inset 2px 0 0 var(--primary);
+}
+/* Light shimmer mid-stop was #9FC5CD (1.58:1 on the light bg) — keep the
+   sweep dark enough to stay readable while still reading as a shimmer. */
+[data-theme='light'] .glass-text {
+  background: linear-gradient(135deg, #1B2B31 0%, #2F5F68 30%, #336A72 50%, #2F5F68 70%, #1B2B31 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-text, [data-theme='light'] .glass-text {
+    background: none !important;
+    -webkit-text-fill-color: var(--text, #1B2B31) !important;
+    color: var(--text, #1B2B31) !important;
+  }
+}
+[data-theme="light"] .form-input,
+[data-theme="light"] .form-select,
+[data-theme="light"] .form-textarea { border-color: rgba(46, 92, 70, 0.68); }
