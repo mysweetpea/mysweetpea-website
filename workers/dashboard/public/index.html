@@ -74,10 +74,6 @@ a.btn:hover{background:var(--primary-bright);transform:translateY(-2px)}
 .out{color:var(--gold);text-decoration:none;font-size:.9rem}
 .out:hover{text-decoration:underline}
 .nav-toggle{display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:38px;height:38px;padding:0;background:transparent;border:1px solid rgba(151,146,255,.25);border-radius:10px;cursor:pointer}
-.nav-toggle-bar{display:block;width:16px;height:2px;border-radius:2px;background:var(--text-dim);transition:transform .25s var(--ease-premium),opacity .2s}
-.top-nav.nav-open .nav-toggle-bar:nth-child(1){transform:translateY(6px) rotate(45deg)}
-.top-nav.nav-open .nav-toggle-bar:nth-child(2){opacity:0}
-.top-nav.nav-open .nav-toggle-bar:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
 .hero{display:flex;gap:22px;align-items:center;grid-column:1 / -1}
 .avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--sage));display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;color:var(--bg);flex:none}
@@ -974,10 +970,6 @@ body { overscroll-behavior-x: none; }
 }
 /* ---- aurora mobile 11: prettier hamburger + open menu ---- */
 .nav-toggle{width:42px;height:42px;border-radius:12px;background:rgba(151,146,255,.10);border:1px solid rgba(151,146,255,.32);gap:5px}
-.nav-toggle-bar{width:18px;height:2px}
-.top-nav.nav-open .nav-toggle-bar:nth-child(1){transform:translateY(7px) rotate(45deg)}
-.top-nav.nav-open .nav-toggle-bar:nth-child(2){opacity:0;transform:scaleX(.3)}
-.top-nav.nav-open .nav-toggle-bar:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 @media (max-width:760px){
   .nav-tabs{border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.5),0 4px 12px rgba(0,0,0,.3)}
   .nav-tabs .tab{padding-left:30px}
@@ -3384,6 +3376,8 @@ function mspSessionBanner() {
     if (nav) nav.innerHTML = avatarInner();
     const dh = document.getElementById('dh-avatar');
     if (dh) dh.innerHTML = avatarInner();
+    const mt = document.getElementById('nav-toggle-av');
+    if (mt) mt.innerHTML = avatarInner();
   };
   const TIER_COPY = {
     sweetpea: 'Full garden access — every service, all features.',
@@ -3471,7 +3465,7 @@ function mspSessionBanner() {
         '<a role="menuitem" href="/auth/logout" class="danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Sign out</a>' +
       '</div>' +
     '</div>' +
-    '<button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="dh-menu" aria-label="Open menu" title="Open menu"><span class="nav-avatar nav-toggle-av" aria-hidden="true">' + avatarInner() + '</span><span class="nav-toggle-dot" id="nav-toggle-dot" aria-hidden="true" hidden></span></button>' +
+    '<button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="dh-menu" aria-label="Open menu" title="Open menu"><span class="nav-avatar nav-toggle-av" id="nav-toggle-av" aria-hidden="true">' + avatarInner() + '</span><span class="nav-toggle-dot" id="nav-toggle-dot" aria-hidden="true" hidden></span></button>' +
     '</div></nav>' +
     '<div class="dh-menu" id="dh-menu" aria-label="Menu">' +
     '<div class="dh-scrim" id="dh-scrim"></div>' +
@@ -3783,9 +3777,13 @@ function mspSessionBanner() {
     const drawer = document.getElementById('dh-menu');
     if (!nav || !tg || (!links && !drawer)) return;
     let dhLastFocus = null;
+    const tgLabel = (open) => {
+      tg.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      tg.title = open ? 'Close menu' : 'Open menu';
+    };
     const close = () => {
       const wasOpen = !!(drawer && drawer.classList.contains('dh-open'));
-      nav.classList.remove('nav-open'); tg.setAttribute('aria-expanded', 'false');
+      nav.classList.remove('nav-open'); tg.setAttribute('aria-expanded', 'false'); tgLabel(false);
       if (drawer) { drawer.classList.remove('dh-open'); document.body.classList.remove('dh-lock'); }
       if (wasOpen) {
         const target = dhLastFocus && dhLastFocus.getClientRects().length ? dhLastFocus : tg;
@@ -3806,6 +3804,7 @@ function mspSessionBanner() {
       const open = !nav.classList.contains('nav-open');
       nav.classList.toggle('nav-open', open);
       tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+      tgLabel(open);
       if (open && drawer) {
         dhLastFocus = document.activeElement;
         drawer.classList.add('dh-open'); document.body.classList.add('dh-lock');
@@ -6862,6 +6861,8 @@ html[data-theme="light"] #panel-services .sv-card .sv-cat{opacity:1}
     backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:border-color .25s ease,background .25s ease,transform .25s ease}
   .top-nav .nav-toggle:hover,.top-nav .nav-toggle:active{border-color:var(--border-primary);background:var(--card)}
   .top-nav .nav-toggle:active{transform:scale(.96)}
+  .top-nav.nav-open .nav-toggle{border-color:var(--primary);box-shadow:0 0 0 2px rgba(139,126,246,.22)}
+  html[data-theme="light"] .top-nav.nav-open .nav-toggle{border-color:var(--primary);box-shadow:0 0 0 2px rgba(62,106,116,.18)}
   .top-nav .nav-toggle .nav-toggle-av{width:36px;height:36px;font-size:.82rem;line-height:1;flex:none;cursor:pointer}
   .nav-toggle-dot{position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;
     background:#F0B457;border:2px solid var(--bg);box-shadow:0 0 0 1px rgba(240,180,87,.35);pointer-events:none}
