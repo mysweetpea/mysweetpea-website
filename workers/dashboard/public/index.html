@@ -1735,7 +1735,7 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
 </style>
 <style id="mp-pin-css">
 /* Moonfin setup card (Media tab): server address + Quick Connect. */
-.gpin-qc-cap{margin-top:16px}
+.gpin .gpin-qc-cap{margin-top:16px}
 .mp-sub{font-size:.9rem;opacity:.9;margin:0 0 .9rem;line-height:1.6}
 .mp-row{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin:.5rem 0}
 .mp-row code{font-family:var(--mono,'JetBrains Mono',monospace);font-size:.82rem;
@@ -1954,8 +1954,9 @@ window.mspIsStoreUrl = mspIsStoreUrl;
 window.mspHandoff = function (url) {
   var el = document.getElementById('goh-dialog');
   if (!el) { window.open(url, '_blank', 'noopener'); return; }
+  var box = document.getElementById('gpin');
   var a = document.getElementById('gpin-addr');
-  var addr = a ? (a.textContent || '').trim() : '';
+  var addr = (box && box.dataset.ready === '1' && a) ? (a.textContent || '').trim() : '';
   var hasVals = !!(addr && addr !== '—');
   var vals = document.getElementById('goh-values');
   if (vals) vals.hidden = !hasVals;
@@ -3100,7 +3101,7 @@ function mspCfgUrl(u) {
 function qcApproveHtml(prefix) {
   const p = prefix || 'gpin';
   return '<div class="gpin-row gpin-qc-row"><span>Quick Connect code</span>' +
-    '<input id="' + p + '-qc-in" class="gpin-in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">' +
+    '<input id="' + p + '-qc-in" class="gpin-in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="Quick Connect code">' +
     '<button type="button" class="mp-btn" id="' + p + '-qc">Approve</button></div>';
 }
 function qcWireApprove(prefix) {
@@ -3150,6 +3151,7 @@ async function mspGuidePinFill(force) {
   if (!box || (gpinLoaded && !force && box.dataset.ready === '1')) return;
   const addr = document.getElementById('gpin-addr');
   if (!addr) return;
+  qcWireApprove('gpin');
   function paint(d) {
     addr.textContent = d.mount || '';
     box.dataset.ready = '1';
@@ -3160,8 +3162,6 @@ async function mspGuidePinFill(force) {
       catch (e) { b.textContent = 'Select and copy'; }
       setTimeout(() => { b.textContent = o; }, 1600);
     };
-    /* Quick Connect: Moonfin shows a code, the member approves it here. */
-    qcWireApprove('gpin');
   }
   /* On a hard refresh the guide can render before the app block has defined
      the loader (the comment above calls this out) — wait for it instead of
