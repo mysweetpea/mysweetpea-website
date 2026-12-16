@@ -1505,6 +1505,26 @@
        signed-in member never sees "Sign in" in the mobile menu. */
     var menu = document.getElementById('mn-menu');
     var menuIn = menu && menu.querySelector('.mn-signin');
+    var mchip = document.querySelector('.nav-dash-m');
+    var mimg = mchip && mchip.querySelector('.nav-dash-avatar');
+    var msvg = mchip && mchip.querySelector('svg');
+    var mavatarTried = false;
+
+    function loadMobileAvatar() {
+        if (!mimg || mavatarTried) return;
+        mavatarTried = true;
+        mimg.onload = function () {
+            mimg.hidden = false;
+            mimg.style.display = 'inline-block';
+            if (msvg) msvg.style.display = 'none';
+        };
+        mimg.onerror = function () {
+            mimg.style.display = 'none';
+            mimg.hidden = true;
+            if (msvg) msvg.style.display = '';
+        };
+        mimg.src = '/api/avatar?v=' + Date.now();
+    }
 
     function sync() {
         /* Signed-in signal = the chip's aria-label, flipped by the inline nav
@@ -1513,6 +1533,7 @@
         var signedIn = (label.closest('a') || label.parentElement).
             getAttribute('aria-label') === 'Open your dashboard';
         nav.classList.toggle('nav-signed-in', signedIn);
+        if (signedIn) loadMobileAvatar();
         if (!menu || !menuIn) return;
         menu.classList.toggle('is-signed-in', signedIn);
         menuIn.textContent = signedIn ? (label.textContent || 'Account') : 'Sign in';
