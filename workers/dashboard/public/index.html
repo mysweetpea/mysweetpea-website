@@ -1906,39 +1906,35 @@ html[data-theme="light"] #mf-dialog .mf-btn.primary{background:linear-gradient(1
  #mf-dialog .dlg-x{width:44px;height:44px}
 }
 @media(prefers-reduced-motion:reduce){#mf-dialog[open]{animation:none}#mf-dialog .dlg-x:hover{transform:none}}
-/* Edit profile modal: profile + password + username */
-.mcard.pf-wide{width:min(580px,94vw);max-height:88vh;max-height:88dvh;overflow-y:auto}
-.pf-tabs{display:flex;gap:18px;border-bottom:1px solid var(--border);margin:0 0 16px}
-.pf-tab{background:none;border:0;border-bottom:2px solid transparent;padding:8px 2px 10px;font:inherit;font-size:.86rem;font-weight:600;color:var(--text-dim);cursor:pointer;margin-bottom:-1px}
-.pf-tab:hover{color:var(--text)}
-.pf-tab.on{color:var(--text);border-bottom-color:var(--primary)}
-.pf-panel[hidden]{display:none}
-.pf-hint{color:var(--text-dim);font-size:.84rem;line-height:1.55;margin:0 0 14px}
+/* Edit profile modal (combined form) */
+.mcard.pf-wide{width:min(580px,94vw);display:flex;flex-direction:column;overflow:hidden;max-height:88vh;max-height:88dvh}
 .pf-field{margin-bottom:12px}
 .pf-field label{display:block;font-size:.8rem;font-weight:600;margin-bottom:6px}
 .mcard .pf-field input,.mcard .pf-field .pw-wrap input{margin-bottom:0}
-.pf-panel .pwf{margin:0}
-.pf-panel .pwf input{margin-bottom:0}
-.pf-one{grid-template-columns:1fr}
-.pf-static{display:block;background:rgba(10,11,16,.6);border:1px solid rgba(151,146,255,.16);border-radius:10px;padding:10px 12px;color:var(--text);font-size:.9rem}
+.pf-static{display:block;color:var(--text);font-size:1.02rem;font-weight:600;padding:2px 0 0}
 .pf-note{display:block;color:var(--text-dim);font-size:.76rem;line-height:1.45;margin-top:6px}
 .rc-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
 .rc-list code{background:rgba(10,11,16,.6);border:1px solid rgba(151,146,255,.18);border-radius:9px;padding:10px 8px;text-align:center;font-family:var(--mono);font-size:.96rem;letter-spacing:.04em;color:var(--text)}
 @media(max-width:520px){.rc-list{grid-template-columns:1fr}}
-.pf-panel .pwf-actions{margin-top:14px;gap:10px}
-.pf-panel .pwf-adv{margin-right:auto}
-.pf-panel .pwf-actions .b-cancel,.pf-panel .pwf-actions .b-go{padding:10px 18px;font-size:.88rem}
-.pf-panel .pwf-actions .b-cancel{border:1px solid rgba(151,146,255,.2)!important;background:transparent;color:var(--text-dim);border-radius:10px;cursor:pointer;font-weight:600}
-.pf-panel .pwf-actions .b-go{border:0;border-radius:10px;cursor:pointer;font-weight:600;background:var(--primary);color:var(--bg)}
-.pf-panel .pwf-actions .b-go:hover:not(:disabled){background:var(--primary-bright)}
-.pf-panel .pwf-actions .b-go:disabled{opacity:.55;cursor:wait}
+/* combined edit-profile form */
+.mcard.pf-wide .pf-form{display:flex;flex-direction:column;min-height:0;flex:1}
+.pf-scroll{overflow-y:auto;min-height:0;padding-right:4px;margin-right:-4px;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+.pf-lbl{display:block;font-size:.8rem;font-weight:600;margin-bottom:6px}
+.pf-sublabel{margin-top:8px}
+.pf-sec{font-size:.76rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--text-dim);margin:18px 0 10px;padding-top:14px;border-top:1px solid rgba(151,146,255,.12)}
+.pf-sec:first-of-type{margin-top:2px;padding-top:0;border-top:0}
+.pf-field .pf-static + label + input,.pf-field .pf-sublabel + input{margin-top:6px}
+.pwf.pf-pwgrid{grid-template-columns:1fr 1fr;gap:12px;margin:0}
+.pf-save-row{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+.pf-save-row .b-cancel,.pf-save-row .b-go{border-radius:10px;padding:10px 18px;font-size:.88rem;cursor:pointer;font-weight:600}
+.pf-save-row .b-cancel{border:1px solid rgba(151,146,255,.2)!important;background:transparent;color:var(--text-dim)}
+.pf-save-row .b-go{border:0;background:var(--primary);color:var(--bg)}
+.pf-save-row .b-go:hover:not(:disabled){background:var(--primary-bright)}
+.pf-save-row .b-go:disabled{opacity:.55;cursor:wait}
 @media(max-width:640px){
  .mcard.pf-wide{width:calc(100vw - 24px);padding:22px 18px}
- .pf-tabs{gap:12px}
- .pf-tab{padding:8px 1px 9px;font-size:.82rem}
- .pf-panel .pwf-actions{gap:8px}
- .pf-panel .pwf-actions .b-cancel,.pf-panel .pwf-actions .b-go{flex:1 1 0;min-width:0;padding:10px 12px}
- .pf-panel .pwf-adv{order:3;flex:1 1 100%;text-align:center;margin:4px 0 0}
+ .pwf.pf-pwgrid{grid-template-columns:1fr}
+ .pf-save-row .b-cancel,.pf-save-row .b-go{flex:1 1 0;min-width:0;padding:10px 12px}
 }
 </style>
 <div id="pw-gate" hidden>
@@ -4168,346 +4164,274 @@ function mspSessionBanner() {
       } catch (e) { rm.disabled = false; err.textContent = 'Could not remove avatar.'; }
     };
   };
-  // ===== PHASE 8: PROFILE EDIT MODAL (profile + password + username) =====
+  // ===== PHASE 8: EDIT PROFILE MODAL (one combined form) =====
   window.openProfileModal = (startTab) => {
     const eyeBtn = (id) => '<button type="button" class="pw-eye" data-eye="' + id + '" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>';
     modal(
       '<h3>Edit profile</h3>' +
-      '<p class="sub">Your profile, password and username — all in one place.</p>' +
-      '<div class="pf-tabs" role="tablist" aria-label="Edit profile sections">' +
-        '<button type="button" class="pf-tab" id="pf-tab-profile" role="tab" aria-selected="false" aria-controls="pf-panel-profile">Profile</button>' +
-        '<button type="button" class="pf-tab" id="pf-tab-password" role="tab" aria-selected="false" aria-controls="pf-panel-password">Password</button>' +
-        '<button type="button" class="pf-tab" id="pf-tab-username" role="tab" aria-selected="false" aria-controls="pf-panel-username">Username</button>' +
-      '</div>' +
-      // ---- profile ----
-      '<div class="pf-panel" id="pf-panel-profile" role="tabpanel" aria-labelledby="pf-tab-profile" tabindex="0" hidden>' +
-        '<p class="pf-hint">Your email is used by every MySweetPea service. Changing it here updates your account everywhere (media, files, photos, sign-in). Your password is required.</p>' +
-        '<div class="pf-field"><label for="pf-username">Username</label><output class="pf-static" id="pf-username">@' + esc(me.username || '') + '</output><span class="pf-note">Want a different username? Request a change from the Username tab.</span></div>' +
-        '<div class="pf-field"><label for="pf-email">Email address</label><input id="pf-email" type="email" maxlength="254" placeholder="Email address" value="' + esc(me.email || '') + '"/></div>' +
-        '<div class="pf-field"><label for="pf-pass">Current password</label><span class="pw-wrap pf-pass-wrap"><input id="pf-pass" type="password" placeholder="Current password" autocomplete="current-password"/>' + eyeBtn('pf-pass') + '</span></div>' +
+      '<p class="sub">Update your username, email, or password — change anything and save once.</p>' +
+      '<form id="pf-form" class="pf-form" novalidate>' +
+        '<div class="pf-scroll">' +
+          '<div class="pf-sec">Account</div>' +
+          '<div class="pf-field"><span class="pf-lbl">Current username</span>' +
+            '<div class="pf-static" id="pf-username-cur">@' + esc(me.username || '') + '</div>' +
+            '<div id="pf-un-new"><label for="pf-un-input" class="pf-sublabel">New username <span class="dim" style="font-weight:400">(optional)</span></label>' +
+            '<input id="pf-un-input" type="text" autocomplete="off" spellcheck="false" maxlength="30" placeholder="lowercase letters, digits, . - _"/></div>' +
+            '<span class="pf-note" id="pf-un-state">3-30 characters: lowercase letters, digits, dot, dash or underscore. Requests are approved by hand.</span>' +
+          '</div>' +
+          '<div class="pf-field"><label for="pf-email">Email address</label><input id="pf-email" type="email" maxlength="254" placeholder="Email address" value="' + esc(me.email || '') + '"/><span class="pf-note">Changing your email needs your current password below.</span></div>' +
+          '<div class="pf-sec">Password</div>' +
+          '<div class="pf-field"><label for="pf-pass">Current password</label><span class="pw-wrap pf-pass-wrap"><input id="pf-pass" type="password" placeholder="Current password" autocomplete="current-password"/>' + eyeBtn('pf-pass') + '</span></div>' +
+          '<div class="pwf pf-pwgrid">' +
+            '<div><label for="pw-new">New password <span class="dim" style="font-weight:400">(optional)</span></label><span class="pw-wrap"><input type="password" id="pw-new" autocomplete="new-password" minlength="12" aria-describedby="pw-req-t"/>' + eyeBtn('pw-new') + '</span><span class="pw-req" id="pw-req"><span id="pw-req-t">At least 12 characters</span><span id="pw-req-c"></span></span><span class="sr-only" id="pw-req-live" aria-live="polite"></span><span class="pw-meter" aria-hidden="true"><i id="pw-meter-bar"></i></span></div>' +
+            '<div><label for="pw-confirm">Confirm new password</label><span class="pw-wrap"><input type="password" id="pw-confirm" autocomplete="new-password"/>' + eyeBtn('pw-confirm') + '</span><span class="pw-req" id="pw-match" aria-live="polite">Must match new password</span></div>' +
+          '</div>' +
+        '</div>' +
         '<div class="merr" id="pf-err" aria-live="polite"></div>' +
-        '<div class="mrow"><button class="b-cancel" id="pf-cancel" type="button">Cancel</button><button class="b-go" id="pf-save" type="button" disabled>Save changes</button></div>' +
-      '</div>' +
-      // ---- password ----
-      '<div class="pf-panel" id="pf-panel-password" role="tabpanel" aria-labelledby="pf-tab-password" tabindex="0" hidden>' +
-        '<p class="pf-hint">At least 12 characters. This updates your sign-in password for every MySweetPea service.</p>' +
-        '<form id="pwf" class="pwf" novalidate>' +
-          '<div><label for="pw-current">Current password</label><span class="pw-wrap"><input type="password" id="pw-current" autocomplete="current-password"/>' + eyeBtn('pw-current') + '</span></div>' +
-          '<div><label for="pw-new">New password</label><span class="pw-wrap"><input type="password" id="pw-new" autocomplete="new-password" minlength="12" aria-describedby="pw-req-t"/>' + eyeBtn('pw-new') + '</span><span class="pw-req" id="pw-req"><span id="pw-req-t">At least 12 characters</span><span id="pw-req-c"></span></span><span class="sr-only" id="pw-req-live" aria-live="polite"></span><span class="pw-meter" aria-hidden="true"><i id="pw-meter-bar"></i></span></div>' +
-          '<div><label for="pw-confirm">Confirm new password</label><span class="pw-wrap"><input type="password" id="pw-confirm" autocomplete="new-password"/>' + eyeBtn('pw-confirm') + '</span><span class="pw-req" id="pw-match" aria-live="polite">Must match the password</span></div>' +
-        '</form>' +
-        '<div class="merr" id="pw-err" aria-live="polite" style="margin-top:8px"></div>' +
-        '<div class="pw-ok" id="pw-ok" aria-live="polite" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Password updated.</div>' +
-        '<div class="pwf-actions"><a class="pwf-adv" href="#" id="pw-adv">Advanced options</a><button type="button" class="b-cancel" id="pw-cancel">Cancel</button><button type="submit" form="pwf" class="b-go" id="pw-save">Update password</button></div>' +
-      '</div>' +
-      // ---- username ----
-      '<div class="pf-panel" id="pf-panel-username" role="tabpanel" aria-labelledby="pf-tab-username" tabindex="0" hidden>' +
-        '<p class="pf-hint">Your username is the name you sign in with everywhere. Send a request and it is approved by hand — you will get an email the moment it changes.</p>' +
-        '<form id="unf" class="pwf pf-one" novalidate><div class="pf-field"><label for="un-input">New username</label><input type="text" id="un-input" name="username" autocomplete="off" spellcheck="false" maxlength="30" placeholder="lowercase letters, digits, . - _"/></div></form>' +
-        '<div class="merr" id="un-err" aria-live="polite" style="margin-top:8px"></div>' +
-        '<div class="pw-ok" id="un-ok" aria-live="polite" hidden>Request sent — I will email you once it is approved.</div>' +
-        '<div class="pwf-actions"><span class="dim" id="un-state" style="margin-right:auto;font-size:13px"></span><button type="button" class="b-cancel" id="un-cancel">Cancel</button><button type="submit" form="unf" class="b-go" id="un-send">Request change</button></div>' +
-      '</div>'
+        '<div class="pf-save-row"><button class="b-cancel" id="pf-cancel" type="button">Cancel</button><button class="b-go" id="pf-save" type="submit" disabled>Save changes</button></div>' +
+      '</form>'
     );
     $('#mbody').classList.add('pf-wide');
-    const tabs = {
-      profile: document.getElementById('pf-tab-profile'),
-      password: document.getElementById('pf-tab-password'),
-      username: document.getElementById('pf-tab-username')
-    };
-    const panels = {
-      profile: document.getElementById('pf-panel-profile'),
-      password: document.getElementById('pf-panel-password'),
-      username: document.getElementById('pf-panel-username')
-    };
-    const focusIds = { profile: 'pf-email', password: 'pw-current', username: 'un-input' };
-    let activePfTab = 'profile';
-    const showTab = (key, focus) => {
-      if (!tabs[key]) return;
-      activePfTab = key;
-      Object.keys(tabs).forEach((k) => {
-        const on = k === key;
-        if (tabs[k]) { tabs[k].classList.toggle('on', on); tabs[k].setAttribute('aria-selected', on ? 'true' : 'false'); tabs[k].tabIndex = on ? 0 : -1; }
-        if (panels[k]) panels[k].hidden = !on;
-      });
-      if (focus) setTimeout(() => { const el = document.getElementById(focusIds[key]); if (el) { try { el.focus(); } catch (e) {} } }, 30);
-    };
-    Object.keys(tabs).forEach((k) => { if (tabs[k]) tabs[k].addEventListener('click', () => showTab(k, true)); });
-    const tabbar = document.querySelector('.pf-tabs');
-    if (tabbar) tabbar.addEventListener('keydown', (e) => {
-      const order = ['profile', 'password', 'username'];
-      const i = order.indexOf(activePfTab);
-      let next = -1;
-      if (e.key === 'ArrowRight') next = (i + 1) % order.length;
-      else if (e.key === 'ArrowLeft') next = (i + order.length - 1) % order.length;
-      else if (e.key === 'Home') next = 0;
-      else if (e.key === 'End') next = order.length - 1;
-      if (next < 0) return;
-      e.preventDefault();
-      showTab(order[next], true);
-    });
-    ['pf-cancel', 'pw-cancel', 'un-cancel'].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener('click', closeModal); });
-    const adv = document.getElementById('pw-adv');
-    if (adv) adv.addEventListener('click', (e) => { e.preventDefault(); closeModal(); ceremony('password', 'Password change'); });
 
-    // profile form
-    const err = $('#pf-err');
-    const btn = $('#pf-save');
-    const em = $('#pf-email'), pw = $('#pf-pass');
-    const orig = { email: (me.email || '') };
-    let posting = false;
-    const validate = () => {
-      const email = em.value.trim();
-      const emailOk = email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      const dirty = email !== orig.email;
-      em.classList.toggle('pf-bad', em.value.length > 0 && !emailOk);
-      err.textContent = '';
-      btn.disabled = posting || !(dirty && emailOk && pw.value.length > 0);
-      return dirty && emailOk;
-    };
-    [em, pw].forEach((el) => el.addEventListener('input', validate));
-    const eb = document.querySelector('.pw-eye[data-eye="pf-pass"]');
-    if (eb) eb.addEventListener('click', () => {
-      const inp = document.getElementById('pf-pass');
-      const show = inp.type === 'password';
-      inp.type = show ? 'text' : 'password';
-      eb.classList.toggle('on', show);
-      eb.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-    });
-    btn.onclick = async () => {
-      if (posting) return;
-      const email = em.value.trim(), password = pw.value;
-      if (!validate()) return;
-      if (!password) { err.textContent = 'Your password is required to save changes.'; return; }
-      posting = true; btn.disabled = true; btn.classList.add('loading'); btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Saving\u2026';
-      try {
-        const r = await fetch('/api/profile/update', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: email, password: password }) });
-        const d = await r.json().catch(() => ({}));
-        posting = false; btn.classList.remove('loading'); btn.removeAttribute('aria-busy'); btn.textContent = 'Save changes';
-        if (r.ok && d.ok) {
-          me.email = d.email || email;
-          window.applyProfile();
-          closeModal();
-          toast('Email updated — your account is changed everywhere');
-        } else {
-          btn.disabled = false;
-          err.textContent = d.error || 'Update failed.';
-        }
-      } catch (e) {
-        posting = false; btn.classList.remove('loading'); btn.removeAttribute('aria-busy'); btn.textContent = 'Save changes';
-        btn.disabled = false; err.textContent = 'Update failed.';
+    // Moonfin prompt wiring (kept here because password changes now only live in this modal)
+    try {
+      const mfDlg = document.getElementById('mf-dialog');
+      const mfYes = document.getElementById('mf-yes');
+      if (!window.mspMoonfinPrompt && mfDlg && mfYes) {
+        const mfClose = () => { try { if (mfDlg.open) mfDlg.close(); } catch (e) {} };
+        const mfOpen = () => {
+          try { if (!mfDlg.open) mfDlg.showModal(); } catch (e) {}
+          setTimeout(() => { try { mfYes.focus(); } catch (e) {} }, 60);
+        };
+        mfYes.addEventListener('click', () => {
+          mfClose();
+          try { if (typeof window.mspOpenGuide === 'function') window.mspOpenGuide('moonfin'); else setTab('guides'); } catch (e) {}
+        });
+        ['mf-no', 'mf-close'].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener('click', mfClose); });
+        let mfDown = null;
+        mfDlg.addEventListener('pointerdown', (e) => { mfDown = e.target; });
+        mfDlg.addEventListener('click', (e) => { if (e.target === mfDlg && mfDown === mfDlg) mfClose(); mfDown = null; });
+        window.mspMoonfinPrompt = mfOpen;
       }
-    };
-    try { if (typeof window.mspInitPasswordForm === 'function') window.mspInitPasswordForm(); } catch (e) {}
-    try { if (typeof window.mspInitUsernameForm === 'function') window.mspInitUsernameForm(); } catch (e) {}
-    showTab((startTab === 'password' || startTab === 'username') ? startTab : 'profile', true);
-  };
-  // ===== PHASE 14: PASSWORD CHANGE (inside Edit profile modal) =====
-  window.mspInitPasswordForm = function initPasswordForm() {
-    const cur = document.getElementById('pw-current');
+    } catch (e) {}
+
+    const form = document.getElementById('pf-form');
+    const un = document.getElementById('pf-un-input');
+    const unNew = document.getElementById('pf-un-new');
+    const unState = document.getElementById('pf-un-state');
+    const em = document.getElementById('pf-email');
+    const cur = document.getElementById('pf-pass');
     const nw = document.getElementById('pw-new');
     const cf = document.getElementById('pw-confirm');
-    const btn = document.getElementById('pw-save');
-    const err = document.getElementById('pw-err');
-    if (!cur || !nw || !cf || !btn) return;
+    const err = document.getElementById('pf-err');
+    const btn = document.getElementById('pf-save');
     const req = document.getElementById('pw-req');
     const reqT = document.getElementById('pw-req-t');
     const reqC = document.getElementById('pw-req-c');
     const liveReq = document.getElementById('pw-req-live');
     const match = document.getElementById('pw-match');
-    const okMsg = document.getElementById('pw-ok');
-    let posting = false;
-    const PW_MIN = 12;
-    let lenState = '';
-    if (reqT) reqT.textContent = 'At least ' + PW_MIN + ' characters';
     const meterBar = document.getElementById('pw-meter-bar');
+    const PW_MIN = 12;
+    const UN_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
+    const orig = { email: (me.email || ''), username: String(me.username || '').toLowerCase() };
+    let posting = false;
+    let unPending = null;
+    let lenState = '';
     const scorePw = (v) => {
-              if (!v) return 0;
-              let sc = 0;
-              if (v.length >= PW_MIN) sc++;
-              if (v.length >= PW_MIN + 4) sc++;
-              if (/[a-z]/.test(v) && /[A-Z]/.test(v)) sc++;
-              if (/\d/.test(v)) sc++;
-              if (/[^A-Za-z0-9]/.test(v)) sc++;
-              return Math.min(sc, 5);
-            };
-      const validate = () => {
+      if (!v) return 0;
+      let sc = 0;
+      if (v.length >= PW_MIN) sc++;
+      if (v.length >= PW_MIN + 4) sc++;
+      if (/[a-z]/.test(v) && /[A-Z]/.test(v)) sc++;
+      if (/\d/.test(v)) sc++;
+      if (/[^A-Za-z0-9]/.test(v)) sc++;
+      return Math.min(sc, 5);
+    };
+    const renderPending = () => {
+      if (unPending && unPending.desired) {
+        if (unNew) unNew.style.display = 'none';
+        un.disabled = true;
+        unState.textContent = 'Requested: @' + unPending.desired + ' — waiting for approval. You will get an email when it changes.';
+      } else {
+        if (unNew) unNew.style.display = '';
+        un.disabled = false;
+        unState.textContent = '3-30 characters: lowercase letters, digits, dot, dash or underscore. Requests are approved by hand.';
+      }
+    };
+    const validatePwHints = () => {
       const okLen = nw.value.length >= PW_MIN;
       const okMatch = cf.value.length > 0 && cf.value === nw.value;
-      btn.disabled = posting;
-      // live requirement chips (flip to sage + check as each rule is met)
       if (req) {
         req.classList.toggle('met', okLen);
         req.classList.toggle('short', nw.value.length > 0 && !okLen);
-        const left = PW_MIN - nw.value.length;
-        if (reqT) reqT.textContent = okLen ? (PW_MIN + '+ characters \u2713') : ('At least ' + PW_MIN + ' characters');
-        if (reqC) reqC.textContent = (!okLen && nw.value.length) ? (' \u2014 ' + nw.value.length + '/' + PW_MIN + ' (' + left + ' more)') : '';
+        const left = Math.max(0, PW_MIN - nw.value.length);
+        if (reqT) reqT.textContent = okLen ? (PW_MIN + '+ characters ✓') : ('At least ' + PW_MIN + ' characters');
+        if (reqC) reqC.textContent = (!okLen && nw.value.length) ? (' — ' + nw.value.length + '/' + PW_MIN + ' (' + left + ' more)') : '';
         const st = okLen ? 'met' : (nw.value.length ? 'short' : 'empty');
         if (liveReq && st !== lenState) {
           lenState = st;
           liveReq.textContent = st === 'met' ? ('New password meets the ' + PW_MIN + ' character minimum.')
-            : st === 'short' ? ('New password is too short. At least ' + PW_MIN + ' characters required.')
-            : '';
+            : st === 'short' ? ('New password is too short. At least ' + PW_MIN + ' characters required.') : '';
         }
       }
-      if (match) { match.classList.toggle('met', okMatch); match.textContent = okMatch ? 'Matches \u2713' : 'Must match the password'; }
-      // strength meter: width + hue by score (error -> gold -> sage)
+      if (match) { match.classList.toggle('met', okMatch); match.textContent = okMatch ? 'Matches ✓' : 'Must match new password'; }
       if (meterBar) {
         const v = nw.value || '';
         const sc = scorePw(v);
         meterBar.style.width = okLen ? (20 * sc) + '%' : (v.length ? Math.min(18, v.length * 1.5) + '%' : '0%');
         meterBar.style.background = sc < 2 ? 'var(--error)' : sc < 4 ? 'var(--gold)' : 'var(--sage)';
       }
-      return cur.value.length > 0 && okLen && okMatch;
     };
-    [cur, nw, cf].forEach((el) => el.addEventListener('input', () => { okMsg.hidden = true; err.textContent = ''; validate(); }));
-    // eye toggles: unhide any of the three fields
-    document.querySelectorAll('#pwf .pw-eye[data-eye]').forEach((b) => b.addEventListener('click', () => {
-      const inp = document.getElementById(b.dataset.eye);
-      if (!inp) return;
-      const show = inp.type === 'password';
-      inp.type = show ? 'text' : 'password';
-      b.classList.toggle('on', show);
-      b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-    }));
-    // After a successful password change, offer Moonfin setup; yes lands on Guides → Moonfin.
-    const mfDlg = document.getElementById('mf-dialog');
-    const mfClose = () => { try { if (mfDlg && mfDlg.open) mfDlg.close(); } catch (e) {} };
-    const mfYes = document.getElementById('mf-yes');
-    if (!window.mspMoonfinPrompt && mfDlg && mfYes) {
-      const mfOpen = () => {
-        try { if (!mfDlg.open) mfDlg.showModal(); } catch (e) {}
-        setTimeout(() => { try { mfYes.focus(); } catch (e) {} }, 60);
-      };
-      mfYes.addEventListener('click', () => {
-        mfClose();
-        try { if (typeof window.mspOpenGuide === 'function') window.mspOpenGuide('moonfin'); else setTab('guides'); } catch (e) {}
-      });
-      ['mf-no', 'mf-close'].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener('click', mfClose); });
-      let mfDown = null;
-      mfDlg.addEventListener('pointerdown', (e) => { mfDown = e.target; });
-      mfDlg.addEventListener('click', (e) => { if (e.target === mfDlg && mfDown === mfDlg) mfClose(); mfDown = null; });
-      window.mspMoonfinPrompt = mfOpen;
-    }
-    document.getElementById('pwf').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (posting) return;
-      err.textContent = '';
-      okMsg.hidden = true;
-      if (!validate()) {
-        if (!cur.value.length) {
-          err.textContent = 'Enter your current password.';
-          try { cur.focus(); } catch (e) {}
-        } else if (!nw.value.length) {
-          err.textContent = 'Enter a new password — at least ' + PW_MIN + ' characters.';
-          try { nw.focus(); } catch (e) {}
-        } else if (nw.value.length < PW_MIN) {
-          const left = PW_MIN - nw.value.length;
-          err.textContent = 'New password must be at least ' + PW_MIN + ' characters — you entered ' + nw.value.length + ' (add ' + left + ' more).';
-          try { nw.focus(); } catch (e) {}
-        } else if (!cf.value.length) {
-          err.textContent = 'Confirm your new password.';
-          try { cf.focus(); } catch (e) {}
-        } else {
-          err.textContent = 'Passwords do not match.';
-          try { cf.focus(); } catch (e) {}
-        }
-        return;
-      }
-      posting = true;
-      btn.disabled = true;
-      btn.classList.add('loading');
-      btn.setAttribute('aria-busy', 'true');
-      btn.textContent = 'Updating\u2026';
-      try {
-        const r = await fetch('/api/password/change', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ currentPassword: cur.value, newPassword: nw.value }) });
-        const d = await r.json().catch(() => ({}));
-        posting = false;
-        btn.classList.remove('loading');
-        btn.removeAttribute('aria-busy');
-        btn.textContent = 'Update password';
-        if (r.ok && d.ok) {
-          cur.value = ''; nw.value = ''; cf.value = '';
-          validate();
-          try { closeModal(); } catch (e) {}
-          try { setTab('account'); } catch (e) {}
-          toast('Password updated — use it everywhere you sign in.', { ok: true });
-          try { if (typeof window.mspMoonfinPrompt === 'function') window.mspMoonfinPrompt(); } catch (e) {}
-        } else {
-          err.textContent = d.error || 'Password change failed.';
-          btn.disabled = false;
-        }
-      } catch (e) {
-        posting = false;
-        btn.classList.remove('loading');
-        btn.removeAttribute('aria-busy');
-        btn.textContent = 'Update password';
-        err.textContent = 'Password change failed.';
-        btn.disabled = false;
-      }
-    });
-  };
-  // ===== username change request (the owner approves it from the Gardener bot) =====
-  window.mspInitUsernameForm = function initUsernameForm() {
-    const form = document.getElementById('unf');
-    if (!form) return;
-    const inp = document.getElementById('un-input');
-    const btn = document.getElementById('un-send');
-    const err = document.getElementById('un-err');
-    const ok = document.getElementById('un-ok');
-    const state = document.getElementById('un-state');
-    let posting = false;
-    const render = (req) => {
-      if (req && req.desired) {
-        state.textContent = 'Requested: @' + req.desired + ' — waiting for approval';
-        inp.disabled = true;
-        btn.disabled = true;
-      } else {
-        state.textContent = '';
-        inp.disabled = false;
-        btn.disabled = false;
-      }
+    const state = () => {
+      const email = em.value.trim();
+      const emailOk = email.length > 0 && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      const emailDirty = email !== orig.email;
+      const rawUn = (un.value || '').trim().toLowerCase();
+      const unWanted = !unPending && rawUn.length > 0;
+      const unOk = !unWanted || (UN_RE.test(rawUn) && rawUn !== orig.username);
+      const wantPw = !!(nw.value.length || cf.value.length);
+      em.classList.toggle('pf-bad', email.length > 0 && !emailOk);
+      un.classList.toggle('pf-bad', rawUn.length > 0 && !unOk);
+      validatePwHints();
+      const dirty = emailDirty || unWanted || wantPw;
+      btn.disabled = posting || !dirty;
+      return { email, emailOk, emailDirty, rawUn, unWanted, unOk, wantPw, dirty };
     };
-    fetch('/api/username/request').then((r) => r.json()).then((d) => render(d && d.request)).catch(() => {});
+    const setBusy = (on, label) => {
+      posting = on;
+      btn.classList.toggle('loading', on);
+      if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy');
+      btn.textContent = on ? (label || 'Saving…') : 'Save changes';
+      btn.disabled = on;
+    };
+    [un, em, cur, nw, cf].forEach((el) => el.addEventListener('input', () => { err.textContent = ''; state(); }));
+    try {
+      document.querySelectorAll('#mbody .pw-eye[data-eye]').forEach((b) => b.addEventListener('click', () => {
+        const inp = document.getElementById(b.dataset.eye);
+        if (!inp) return;
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        b.classList.toggle('on', show);
+        b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      }));
+    } catch (e) {}
+    const cancel = document.getElementById('pf-cancel');
+    if (cancel) cancel.onclick = closeModal;
+
+    fetch('/api/username/request').then((r) => r.ok ? r.json() : null).then((d) => {
+      if (unPending) return;
+      unPending = d && d.request ? d.request : null;
+      renderPending();
+      try { state(); } catch (e) {}
+    }).catch(() => {});
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (posting) return;
       err.textContent = '';
-      ok.hidden = true;
-      const desired = (inp.value || '').trim().toLowerCase();
-      if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(desired)) {
-        err.textContent = 'Use 3-30 characters: lowercase letters, digits, dot, dash or underscore.';
+      const st = state();
+      if (st.unWanted && !st.unOk) {
+        if (st.rawUn === orig.username) { err.textContent = 'That is already your username.'; }
+        else { err.textContent = 'Use 3-30 characters: lowercase letters, digits, dot, dash or underscore.'; }
+        try { un.focus(); } catch (e2) {}
         return;
       }
-      posting = true;
-      btn.disabled = true;
-      btn.classList.add('loading');
-      btn.setAttribute('aria-busy', 'true');
-      btn.textContent = 'Sending...';
-      try {
-        const r = await fetch('/api/username/request', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ desired }),
-        });
-        const d = await r.json().catch(() => ({}));
-        if (r.ok && d.ok) {
-          ok.hidden = false;
-          render({ desired: d.desired });
-          toast('Username change requested.', { ok: true });
-        } else {
-          err.textContent = d.error || 'Request failed.';
-          btn.disabled = false;
-        }
-      } catch {
-        err.textContent = 'Request failed.';
-        btn.disabled = false;
+      if (st.emailDirty && !st.emailOk) {
+        err.textContent = 'Enter a valid email address.';
+        try { em.focus(); } catch (e2) {}
+        return;
       }
-      posting = false;
-      btn.classList.remove('loading');
-      btn.removeAttribute('aria-busy');
-      btn.textContent = 'Request change';
+      if (st.wantPw) {
+        if (nw.value.length < PW_MIN) {
+          const left = PW_MIN - nw.value.length;
+          err.textContent = 'New password must be at least ' + PW_MIN + ' characters — you entered ' + nw.value.length + ' (add ' + left + ' more).';
+          try { nw.focus(); } catch (e2) {}
+          return;
+        }
+        if (!cf.value.length) { err.textContent = 'Confirm your new password.'; try { cf.focus(); } catch (e2) {} return; }
+        if (cf.value !== nw.value) { err.textContent = 'Passwords do not match.'; try { cf.focus(); } catch (e2) {} return; }
+      }
+      if ((st.emailDirty || st.wantPw) && !cur.value.length) {
+        err.textContent = 'Enter your current password to change your email or password.';
+        try { cur.focus(); } catch (e2) {}
+        return;
+      }
+      if (!st.dirty) { err.textContent = 'Nothing to change.'; return; }
+      setBusy(true);
+      let unRequested = '';
+      let emailSaved = false;
+      let pwChanged = false;
+      try {
+        if (st.unWanted) {
+          const r = await fetch('/api/username/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ desired: st.rawUn }) });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || !d.ok) {
+            setBusy(false); err.textContent = d.error || 'Username request failed.'; state();
+            return;
+          }
+          unRequested = d.desired || st.rawUn;
+          unPending = { desired: unRequested };
+          un.value = '';
+          renderPending();
+        }
+        if (st.emailDirty) {
+          const r = await fetch('/api/profile/update', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: st.email, password: cur.value }) });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || !d.ok) {
+            setBusy(false);
+            err.textContent = (unRequested ? 'Username change requested, but ' : '') + (d.error || 'Email update failed.');
+            state();
+            return;
+          }
+          me.email = d.email || st.email;
+          orig.email = me.email;
+          em.value = me.email;
+          window.applyProfile();
+          emailSaved = true;
+        }
+        if (st.wantPw) {
+          const r = await fetch('/api/password/change', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ currentPassword: cur.value, newPassword: nw.value }) });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || !d.ok) {
+            setBusy(false);
+            const done = [];
+            if (unRequested) done.push('Username change requested');
+            if (emailSaved) done.push('Email updated');
+            err.textContent = (done.length ? done.join(' and ') + ', but ' : '') + (d.error || 'Password change failed.');
+            state();
+            return;
+          }
+          pwChanged = true;
+        }
+        cur.value = ''; nw.value = ''; cf.value = '';
+        try { closeModal(); } catch (e2) {}
+        if (pwChanged) {
+          try { setTab('account'); } catch (e2) {}
+          toast('Profile updated — use your new password everywhere.', { ok: true });
+          try { if (typeof window.mspMoonfinPrompt === 'function') window.mspMoonfinPrompt(); } catch (e2) {}
+        } else if (unRequested && emailSaved) {
+          toast('Profile updated · Username change requested', { ok: true });
+        } else if (unRequested) {
+          toast('Username change requested — you will get an email when it is approved.', { ok: true });
+        } else if (emailSaved) {
+          toast('Email updated — your account is changed everywhere', { ok: true });
+        }
+      } catch (e2) {
+        setBusy(false);
+        err.textContent = 'Update failed.';
+        state();
+      }
     });
+
+    state();
+    renderPending();
+    const focusEl = startTab === 'password' ? cur : (startTab === 'username' ? un : em);
+    setTimeout(() => {
+      try {
+        if (startTab === 'password' && cur) cur.scrollIntoView({ block: 'center' });
+        if (focusEl) focusEl.focus();
+      } catch (e) {}
+    }, 40);
   };
   // ===== SERVICES LAUNCHER =====
   /* ===== SERVICE CATALOG — the single source of truth for every service
@@ -5400,7 +5324,7 @@ function mspSessionBanner() {
     const el = document.getElementById('sec-recovery');
     if (!el) return;
     el.innerHTML = '<p class="eyebrow">Security</p><h3>Recovery codes</h3>' +
-      '<p class="dim" style="margin:10px 0 4px">One-time codes that let you back in if you ever lose access to your authenticator. They are shown once — store them somewhere safe.</p>' +
+      '<p class="dim" style="margin:10px 0 4px">Backup codes for your account. Store them somewhere safe — each code works once if you ever need to recover access.</p>' +
       '<div class="row"><div class="left"><b>' + (hasStaticCodes ? 'Recovery codes are active' : 'No recovery codes yet') + '</b>' +
       '<span class="dim">' + (hasStaticCodes ? 'One-time codes are ready. Generating new codes replaces them.' : 'Create one-time recovery codes for your account.') + '</span></div>' +
       '<button type="button" class="mini primary" id="gen-recovery-btn">' + (hasStaticCodes ? 'Generate new codes' : 'Generate Recovery Code') + '</button></div>';
@@ -5757,7 +5681,7 @@ function relFuture(v) {
     });
     /* Account/security actions — no data structure exists for these */
     cmds.push(
-      { t: 'Change password', d: 'Account · Edit profile → Password', k: 'password change login credential', run: function () { setTab('account'); if (typeof openProfileModal === 'function') openProfileModal('password'); } },
+      { t: 'Change password', d: 'Account · Edit profile', k: 'password change login credential', run: function () { setTab('account'); if (typeof openProfileModal === 'function') openProfileModal('password'); } },
       { t: 'Generate recovery codes', d: 'Account & security', k: 'backup codes recovery 2fa', run: function () { setTab('account'); goSection('sec-recovery'); var b = document.getElementById('gen-recovery-btn'); if (b) b.click(); } },
       { t: 'Manage sessions', d: 'Authentik · sessions', k: 'devices logged in sign out revoke', run: function () { goSection('sec-sessions'); ceremony('sessions', 'Sessions'); } },
       { t: 'Sign out everywhere', d: 'Revoke all other sessions', k: 'logout all devices', run: function () { goSection('sec-sessions'); revokeAll(); } }
@@ -6843,7 +6767,6 @@ html[data-theme="light"] .mp-panel .mp-btn{background:#FFFFFF;border-color:rgba(
 html[data-theme="light"] .mp-panel .mp-btn:hover{background:rgba(20,32,36,.05)}
 html[data-theme="light"] .mp-panel .mp-btn-primary{background:linear-gradient(135deg,var(--primary),var(--sage));color:#FFFFFF;border-color:transparent}
 html[data-theme="light"] .mp-panel .gpin-in::placeholder{color:#5E667E}
-html[data-theme="light"] .pf-static,
 html[data-theme="light"] .rc-list code{background-color:rgba(255,255,255,.72);border-color:rgba(62,102,112,.25);color:#1B2B31}
 
 </style>
