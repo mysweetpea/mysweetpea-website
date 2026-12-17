@@ -472,6 +472,9 @@ async function handleConfig(env: Env): Promise<Response> {
     // media item/genre deep-link must use THIS, not `media` — that host is
     // Jellyfin, which has carried no library since Oct 2026.
     moonfin: cleanOrigin(AIOS_HOST) || 'https://aiostreams.mysweetpea.cc',
+    // Short address members paste into Moonfin; public-safe deployment info so
+    // the guides can paint it without waiting on persona provisioning.
+    moonfinAddr: fullMount(env) ? MOONFIN_ADDR : '',
   };
   const body = JSON.stringify(cfg);
   await cachePutJson('cache:spa-config', body, 3600).catch(() => {});
