@@ -3309,6 +3309,16 @@ function moonfinQcHtml() {
     '<p class="gpin-err" id="gpin-err" hidden>Could not load your setup just now. <button type="button" class="mp-btn pwg-ghost" id="gpin-retry" onclick="mspGuidePinFill(true)">Try again</button></p>' +
     '</div>';
 }
+function moonfinQuickCardHtml() {
+  return '<details class="sf-qc-strip" id="gqc">' +
+    '<summary class="sf-qc-sum"><span class="sf-qc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>' +
+    '<span class="sf-qc-text"><b>Add another device</b><span>Quick Connect — sign in a new device without redoing the guide.</span></span><span class="sf-qc-chev" aria-hidden="true">\u25BE</span></summary>' +
+    '<div class="sf-qc-body">' +
+      '<div class="sf-qc-field"><div class="sf-qc-lbl">Server address</div><div class="sf-qc-urlrow"><code id="gqc-addr">Loading\u2026</code><button type="button" class="sf-copy" id="gqc-copy-addr">Copy</button></div>' +
+      '<p class="gpin-err" id="gqc-err" hidden>Could not load your setup just now. <button type="button" class="mp-btn pwg-ghost" onclick="mspGuidePinFill(true,\'gqc\')">Try again</button></p></div>' +
+      '<div class="sf-qc-approve"><div class="sf-qc-lbl">Sign in with Quick Connect</div><p class="sf-qc-hint">Open Quick Connect in Moonfin on the new device — it shows a 6-digit code. Enter it here and tap Approve.</p>' + qcApproveHtml('gqc') + '</div>' +
+    '</div></details>';
+}
 function guidePinBlockHtml() {
   return '<div class="gpin" id="gpin">' +
     '<p class="gpin-cap">Your Moonfin setup</p>' +
@@ -3322,19 +3332,19 @@ function guidePinBlockHtml() {
     '<p class="gpin-err" id="gpin-err" hidden>Could not load your setup just now. <button type="button" class="mp-btn pwg-ghost" id="gpin-retry" onclick="mspGuidePinFill(true)">Try again</button></p>' +
     '</div>';
 }
-let gpinLoaded = false;
-async function mspGuidePinFill(force) {
-  const box = document.getElementById('gpin');
+async function mspGuidePinFill(force, prefix) {
+  const p = prefix || 'gpin';
+  const box = document.getElementById(p);
   /* Only skip when a previous run actually painted — an early bail (guide not
      rendered yet, endpoint not ready) must not freeze the block on "Loading…". */
-  if (!box || (gpinLoaded && !force && box.dataset.ready === '1')) return;
-  qcWireApprove('gpin');
-  const addr = document.getElementById('gpin-addr');
-  if (!addr) { box.dataset.ready = '1'; return; } /* Quick Connect-only step */
+  if (!box || (!force && box.dataset.ready === '1')) return;
+  qcWireApprove(p);
+  const addr = document.getElementById(p + '-addr');
+  if (!addr) { box.dataset.ready = '1'; return; } /* Quick Connect-only block */
   function paint(d) {
     addr.textContent = d.mount || '';
     box.dataset.ready = '1';
-    const b = document.getElementById('gpin-copy-addr');
+    const b = document.getElementById(p + '-copy-addr');
     if (b) b.onclick = async () => {
       const o = b.textContent;
       try { await navigator.clipboard.writeText(addr.textContent); b.textContent = 'Copied'; }
@@ -3350,14 +3360,13 @@ async function mspGuidePinFill(force) {
   }
   try {
     const d = await window.mpPinData(!!force);
-    gpinLoaded = true;
     if (!d || d.ok === false || !d.mount) throw new Error('no-setup');
     paint(d);
-    const err = document.getElementById('gpin-err'); if (err) err.hidden = true;
+    const err = document.getElementById(p + '-err'); if (err) err.hidden = true;
   } catch (e) {
-    gpinLoaded = true;
+    box.dataset.ready = 'err';
     if (addr) addr.textContent = '\u2014';
-    const err = document.getElementById('gpin-err'); if (err) err.hidden = false;
+    const err = document.getElementById(p + '-err'); if (err) err.hidden = false;
   }
 }
 window.mspGuidePinFill = mspGuidePinFill;   /* the guides wiring lives in a nested scope */
@@ -3446,6 +3455,7 @@ function guideDetailHtml(key) {
   }
   if (g.note) h += '<p class="gp-devnote"><span aria-hidden="true">\u24D8</span> ' + esc(g.note) + '</p>';
   if (key === 'vaultwarden') h += vaultCardHtml();
+  if (key === 'moonfin') h += moonfinQuickCardHtml();
   if (plats.length) {
     h += '<div class="sf-plat-row"><span class="gp-cap">Where will you use it?</span><div class="gp-row" role="tablist" aria-label="Choose your platform">' +
       plats.map((pl) => gpPillHtml(pl, pl.p === guidePlatSel[key])).join('') + '</div></div>';
@@ -5138,7 +5148,7 @@ function mspSessionBanner() {
     }
     function mspRefreshGuide() {
       guideBody.innerHTML = guideDetailHtml(guideSel);
-      if (guideSel === 'moonfin') { try { window.mspGuidePinFill(); } catch (e) {} try { hydrateDlLinks(); } catch (e) {} }
+      if (guideSel === 'moonfin') { try { window.mspGuidePinFill(); } catch (e) {} try { window.mspGuidePinFill(false, 'gqc'); } catch (e) {} try { hydrateDlLinks(); } catch (e) {} }
       if (guideSel === 'vaultwarden') vaultRefresh();
     }
     window.mspRefreshGuide = mspRefreshGuide;
@@ -6756,6 +6766,31 @@ body.st-top-absent .st3-hero{grid-column:1/-1}
 .sf-downloads .plat-cap{margin:0 0 8px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.58rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint)}
 .sf-focus .vw-card{margin:0 0 12px}
 .sf-focus .gpin-err{margin:10px 0 0;font-size:.8rem;color:var(--gold)}
+.sf-qc-strip{border:1px solid rgba(151,146,255,.24);border-radius:14px;background:linear-gradient(150deg,rgba(139,126,246,.16),rgba(20,22,38,.56));margin:0 0 12px;overflow:hidden}
+.sf-qc-sum{display:flex;align-items:center;gap:9px;min-height:48px;padding:9px 12px;cursor:pointer;list-style:none;user-select:none}
+.sf-qc-sum::-webkit-details-marker{display:none}
+.sf-qc-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;background:rgba(139,126,246,.2);border:1px solid rgba(151,146,255,.3);color:var(--primary-bright)}
+.sf-qc-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sf-qc-text b{font-size:.8rem;font-weight:600;color:var(--text);line-height:1.2}
+.sf-qc-text span{font-size:.7rem;color:var(--text-dim);line-height:1.35}
+.sf-qc-chev{margin-left:auto;flex:none;color:var(--text-dim);font-size:.8rem;transition:transform .2s}
+.sf-qc-strip[open] .sf-qc-chev{transform:rotate(180deg)}
+.sf-qc-body{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:11px 12px 12px;border-top:1px solid rgba(151,146,255,.16)}
+.sf-qc-field,.sf-qc-approve{min-width:0}
+.sf-qc-lbl{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.54rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--primary-bright);margin:0 0 6px}
+.sf-qc-urlrow{display:flex;align-items:center;gap:7px}
+.sf-qc-urlrow code{flex:1;min-width:0;height:38px;border:1px solid rgba(151,146,255,.22);background:rgba(8,9,15,.55);border-radius:9px;display:flex;align-items:center;padding:0 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.76rem;color:var(--text);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.sf-qc-urlrow .sf-copy{height:38px;padding:0 11px;font-size:.74rem}
+.sf-qc-approve .sf-qc-hint{font-size:.72rem;line-height:1.45;color:var(--text-dim);margin:0 0 7px}
+.sf-qc-approve .gpin-qc-row{margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sf-qc-approve .gpin-qc-row>span{flex:1 1 100%;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.54rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--primary-bright)}
+.sf-qc-approve .gpin-in{flex:1 1 130px;height:38px;border-radius:9px;font-size:.84rem;background:rgba(8,9,15,.55);border:1px solid rgba(151,146,255,.22);color:var(--text);padding:0 10px}
+.sf-qc-approve .mp-btn{height:38px;padding:0 14px;border-radius:9px;background:linear-gradient(135deg,var(--primary),var(--primary-dim,var(--primary)));color:#08090F;border:0;font:inherit;font-size:.76rem;font-weight:700;cursor:pointer}
+.sf-qc-approve .sf-qc-lbl{margin-bottom:5px}
+html[data-theme="light"] .sf-qc-strip{background:linear-gradient(150deg,rgba(62,102,112,.10),rgba(255,255,255,.78));border-color:rgba(20,32,36,.14)}
+html[data-theme="light"] .sf-qc-body{border-top-color:rgba(20,32,36,.10)}
+html[data-theme="light"] .sf-qc-urlrow code,html[data-theme="light"] .sf-qc-approve .gpin-in{background:#FFFFFF;border-color:rgba(20,32,36,.18);color:var(--text)}
+html[data-theme="light"] .sf-qc-approve .mp-btn{color:#fff}
 /* light mode */
 html[data-theme="light"] .sf-search{background:#FFFFFF;border-color:rgba(20,32,36,.18);color:var(--text)}
 html[data-theme="light"] .sf-list{background:rgba(255,255,255,.72);border-color:rgba(20,32,36,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
@@ -6791,9 +6826,8 @@ html[data-theme="light"] .sf-focus .gp-devnote{background:rgba(122,90,32,.06);bo
   .sf-guide-head h3{font-size:1.5rem}
   .sf-guide-head p{font-size:.76rem}
   .sf-step-count{font-size:.5rem;padding:4px 7px}
-  .sf-plat-row .gp-row{flex-wrap:nowrap;overflow-x:auto;padding-right:16px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,#000 90%,transparent 100%)}
-  .sf-plat-row .gp-row::-webkit-scrollbar{display:none}
-  .sf-plat-row .gp-pill{height:30px;font-size:.72rem;padding:0 10px;flex:none}
+  .sf-plat-row .gp-row{flex-wrap:wrap;overflow:visible;padding-right:0;gap:6px;-webkit-mask-image:none;mask-image:none}
+  .sf-plat-row .gp-pill{width:auto;height:34px;font-size:.75rem;padding:0 11px;flex:0 0 auto;justify-content:center}
   .sf-stepper{margin:6px 0 10px;justify-content:space-between}
   .sf-node .sf-node-l{display:none}
   .sf-line{margin:0 6px}
@@ -6803,9 +6837,15 @@ html[data-theme="light"] .sf-focus .gp-devnote{background:rgba(122,90,32,.06);bo
   .sf-action{padding:10px 11px;border-radius:12px}
   .sf-urlrow{flex-wrap:wrap}
   .sf-url{flex:1 1 100%;height:38px;font-size:.74rem}
-  .sf-copy{flex:1 1 auto;height:38px;width:100%}
+  .sf-urlrow .sf-copy{flex:1 1 auto;height:38px;width:100%}
+  .sf-qc-urlrow code{flex:1 1 auto;min-width:0}
+  .sf-qc-urlrow .sf-copy{flex:none;width:auto;height:38px;padding:0 11px}
   .sf-qcbox .gpin-in{height:40px}
   .sf-qcbox .mp-btn{height:40px;flex:1}
+  .sf-qc-body{grid-template-columns:1fr;gap:10px}
+  .sf-qc-sum{padding:9px 10px;gap:8px}
+  .sf-qc-text span{font-size:.66rem}
+  .sf-qc-urlrow code{font-size:.72rem}
   .sf-btns{gap:7px;margin-top:14px}
   .sf-btn-primary{flex:1;height:42px}
   .sf-btn-ghost{height:42px}
