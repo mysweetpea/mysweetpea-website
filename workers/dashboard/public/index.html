@@ -5715,7 +5715,7 @@ function relFuture(v) {
     el.innerHTML = '<p class="eyebrow">Sessions</p><h3>Your sessions</h3>' +
       '<p class="dim">These devices are currently signed in as you. Don\'t recognize one? Sign it out.</p>' +
       '<div class="sess-head"><span>Device</span><span>Last used</span><span>Location / IP</span><span>Action</span></div>' +
-      sorted.slice(0, 6).map(s => {
+      sorted.map(s => {
         const ua = uaString(s);
         const type = devType(ua);
         const label = s.current ? (uaDeviceLabel(s, ua, type) + ' (this device)') : uaDeviceLabel(s, ua, type);
