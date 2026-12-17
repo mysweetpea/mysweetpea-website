@@ -1926,80 +1926,105 @@ html[data-theme="light"] #mf-dialog .mf-btn.primary{background:linear-gradient(1
  #mf-dialog .dlg-x{width:44px;height:44px}
 }
 @media(prefers-reduced-motion:reduce){#mf-dialog[open]{animation:none}#mf-dialog .dlg-x:hover{transform:none}}
-/* Edit profile modal — Split Studio */
-.mcard.pf-wide{width:min(720px,95vw);padding:0;display:flex;flex-direction:column;overflow:hidden;max-height:88vh;max-height:88dvh;position:relative}
+/* Edit profile modal — Split Studio (polished) */
+.mcard.pf-wide{width:min(680px,95vw);padding:0;display:flex;flex-direction:column;overflow:hidden;max-height:88vh;max-height:88dvh;position:relative}
 .pf-shell{position:relative;display:flex;min-height:0;flex:1;overflow:hidden}
-.pf-rail{width:218px;flex:none;padding:22px 18px 18px;background:linear-gradient(170deg,rgba(139,126,246,.19),rgba(69,214,200,.06) 58%,rgba(20,22,38,.5));border-right:1px solid var(--border);display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
-.pf-rail::before{content:'';position:absolute;right:-30px;top:-38px;width:130px;height:130px;background:radial-gradient(circle,rgba(139,126,246,.24),transparent 68%);pointer-events:none}
-.pf-rail-id{display:flex;flex-direction:column;gap:8px;min-width:0;position:relative}
-.pf-rail-av{width:58px;height:58px;font-size:1.65rem;flex:none;box-shadow:0 0 0 2px rgba(139,126,246,.35),0 10px 26px -10px rgba(69,214,200,.45)}
-.pf-rail-copywrap{display:flex;flex-direction:column;gap:3px;min-width:0}
-.pf-rail-name{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.55rem;line-height:1.02;margin:0;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-rail{width:196px;flex:none;padding:24px 18px;background:linear-gradient(170deg,rgba(139,126,246,.18),rgba(69,214,200,.06) 58%,rgba(20,22,38,.5));border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;position:relative;overflow:hidden}
+.pf-rail::before{content:'';position:absolute;right:-36px;top:-42px;width:140px;height:140px;background:radial-gradient(circle,rgba(139,126,246,.24),transparent 68%);pointer-events:none}
+.pf-rail-id{display:flex;flex-direction:column;gap:10px;min-width:0;position:relative}
+.pf-rail-av{width:56px;height:56px;font-size:1.6rem;flex:none;box-shadow:0 0 0 2px rgba(139,126,246,.35),0 10px 26px -10px rgba(69,214,200,.45)}
+.pf-rail-copywrap{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pf-rail-name{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.55rem;line-height:1;margin:0;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-rail-tier{display:inline-flex;align-self:flex-start;min-width:0}
-.pf-rail-desc{font-size:.78rem;line-height:1.5;color:var(--text-dim);margin:4px 0 2px}
-.pf-rail-facts{display:flex;flex-direction:column;gap:10px;margin-top:8px;padding-top:12px;border-top:1px solid var(--border)}
-.pf-fact{display:flex;flex-direction:column;gap:2px;min-width:0}
-.pf-fact span{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint)}
-.pf-fact b{font-size:.76rem;font-weight:500;color:var(--text);overflow-wrap:anywhere;line-height:1.32}
-.pf-rail-note{margin-top:auto;padding-top:12px;border-top:1px solid var(--border);display:flex;align-items:flex-start;gap:7px;font-size:.72rem;line-height:1.45;color:var(--text-faint)}
-.pf-rail-note svg{width:13px;height:13px;flex:none;margin-top:2px;color:var(--sage)}
 .pf-main{flex:1;min-width:0;display:flex;flex-direction:column;padding:20px 22px 16px;overflow:hidden}
-.pf-main-head{flex:none}
-.pf-kicker{display:block;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.58rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--text-dim);margin-bottom:2px}
-.pf-main h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.55rem;line-height:1.03;margin:0 0 2px;color:var(--text)}
-.pf-main .sub{color:var(--text-dim);font-size:.8rem;line-height:1.45;margin:0 0 2px}
+.pf-main-head{flex:none;padding-right:34px;margin-bottom:11px}
+.pf-main h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.62rem;line-height:1.02;margin:0 0 3px;color:var(--text)}
+.pf-main .sub{color:var(--text-dim);font-size:.78rem;line-height:1.45;margin:0}
 .pf-close{position:absolute;top:14px;right:14px;z-index:4;width:36px;height:36px;border-radius:50%;border:1px solid var(--border-primary);background:rgba(139,126,246,.10);color:var(--text-dim);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .pf-close:hover{background:rgba(139,126,246,.18);color:var(--text);border-color:var(--primary)}
 .pf-close svg{width:14px;height:14px}
 .mcard.pf-wide .pf-form{display:flex;flex-direction:column;min-height:0;flex:1}
-.pf-scroll{overflow-y:auto;min-height:0;flex:1;padding:2px 4px 6px 0;margin-right:-4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.pf-scroll{overflow-y:auto;min-height:0;flex:1;padding:1px 4px 3px 0;margin-right:-4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.pf-group{border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.025);padding:12px 13px 2px;margin-bottom:9px}
+.pf-group-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.pf-gtitle{font-size:.84rem;font-weight:600;line-height:1.25;color:var(--text)}
+.pf-ghint{font-size:.72rem;line-height:1.4;color:var(--text-dim);margin:2px 0 0}
 .pf-field{margin-bottom:10px}
-.pf-field label,.pf-lbl{display:block;font-size:.78rem;font-weight:600;margin-bottom:5px;color:var(--text)}
+.pf-field label,.pf-lbl{display:block;font-size:.74rem;font-weight:600;margin-bottom:4px;color:var(--text)}
 .mcard .pf-field input,.mcard .pf-field .pw-wrap input{margin-bottom:0}
-.pf-main .pf-field input{padding:9px 12px;font-size:.88rem;border-radius:10px}
-.pf-static{display:block;color:var(--text);font-size:.95rem;font-weight:600;padding:6px 11px;border:1px dashed var(--border-primary);border-radius:10px;background:rgba(139,126,246,.07)}
-.pf-note{display:block;color:var(--text-dim);font-size:.72rem;line-height:1.42;margin-top:5px}
-.pf-sec{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.6rem;font-weight:600;letter-spacing:.17em;text-transform:uppercase;color:var(--text-dim);margin:12px 0 7px}
-.pf-sec::after{content:'';height:1px;flex:1;background:var(--border)}
-.pf-sec:first-child{margin-top:6px}
-.pf-sec .pf-opt{font-family:inherit;font-size:.54rem;font-weight:500;letter-spacing:.06em;color:var(--text-faint)}
-.pf-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pf-cur-m{display:none}
-.pf-sublabel{margin-top:6px}
+.pf-main .pf-field input{width:100%;padding:9px 12px;font-size:.88rem;border-radius:10px;background:var(--bg);border:1px solid rgba(151,146,255,.2);color:var(--text);outline:none;transition:border-color .25s}
+.pf-main .pf-field input:focus{border-color:var(--primary)}
+.pf-main .pf-field input.pf-bad{border-color:var(--error)}
+.pf-note{display:block;color:var(--text-dim);font-size:.72rem;line-height:1.4;margin-top:4px}
+.pf-confirm{border:1px solid var(--border-primary);border-radius:14px;background:linear-gradient(160deg,rgba(139,126,246,.10),rgba(20,22,38,.35));padding:10px 12px 0;margin-bottom:9px}
+.pf-confirm[hidden]{display:none}
+.pf-confirm-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.pf-confirm-head svg{width:15px;height:15px;flex:none;margin-top:1px;color:var(--sage)}
+.pf-confirm-head b{display:block;font-size:.8rem;font-weight:600;line-height:1.25;color:var(--text)}
+.pf-confirm-head span{display:block;font-size:.71rem;line-height:1.4;color:var(--text-dim);margin-top:1px}
+.pf-pwgroup{padding-bottom:12px}
+.pf-pw-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:0;flex-wrap:wrap}
+.pf-pw-head>div{min-width:0}
+.pf-pw-toggle{flex:none;height:30px;padding:0 11px;border-radius:9px;border:1px solid var(--border-primary);background:transparent;color:var(--text);font:inherit;font-size:.66rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.pf-pw-toggle:hover{background:rgba(139,126,246,.10)}
+.pf-pw-toggle[aria-expanded="true"]{border-color:var(--border);color:var(--text-dim)}
+.pf-pw-body[hidden]{display:none}
+.pf-pw-body{padding-top:10px;margin-top:10px;border-top:1px solid var(--border)}
 .pwf.pf-pwgrid{grid-template-columns:1fr 1fr;gap:12px;margin:0}
 .pf-pwgrid>div{min-width:0}
-.pf-pwgrid label{display:block;font-size:.78rem;font-weight:600;margin-bottom:5px;color:var(--text)}
+.pf-pwgrid label{display:block;font-size:.74rem;font-weight:600;margin-bottom:4px;color:var(--text)}
 .pf-pwgrid input{width:100%;background:var(--bg);border:1px solid rgba(151,146,255,.2);border-radius:10px;color:var(--text);padding:9px 12px;font:inherit;font-size:.88rem;outline:none;transition:border-color .25s}
 .pf-pwgrid input:focus{border-color:var(--primary)}
-.pf-save-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;flex:none}
-.pf-save-note{font-size:.72rem;color:var(--text-faint);line-height:1.35;margin-right:auto}
+.pf-save-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;flex:none}
+.pf-save-note{font-size:.7rem;color:var(--text-dim);line-height:1.35;margin-right:auto}
 .pf-btns{display:flex;gap:8px;margin-left:auto}
-.pf-save-row .b-cancel,.pf-save-row .b-go{border-radius:10px;padding:9px 16px;font-size:.82rem;cursor:pointer;font-weight:600}
+.pf-save-row .b-cancel,.pf-save-row .b-go{border-radius:10px;padding:9px 16px;font-size:.8rem;cursor:pointer;font-weight:600}
 .pf-save-row .b-cancel{border:1px solid rgba(151,146,255,.2)!important;background:transparent;color:var(--text-dim)}
 .pf-save-row .b-go{border:0;background:var(--primary);color:var(--bg)}
 .pf-save-row .b-go:hover:not(:disabled){background:var(--primary-bright)}
 .pf-save-row .b-go:disabled{opacity:.55;cursor:wait}
+html[data-theme="light"] .pf-rail{background:linear-gradient(170deg,rgba(62,102,112,.14),rgba(47,107,78,.06) 58%,rgba(255,255,255,.7));border-right-color:rgba(20,32,36,.1)}
+html[data-theme="light"] .pf-group{background:rgba(255,255,255,.6);border-color:rgba(20,32,36,.12)}
+html[data-theme="light"] .pf-confirm{background:linear-gradient(160deg,rgba(62,102,112,.10),rgba(255,255,255,.62));border-color:rgba(62,102,112,.24)}
+html[data-theme="light"] .pf-confirm-head svg{color:var(--sage)}
+html[data-theme="light"] .pf-pw-toggle:hover{background:rgba(62,102,112,.10)}
+html[data-theme="light"] .pf-save-row .b-cancel{border-color:rgba(20,32,36,.18)!important;color:var(--text-dim)}
+html[data-theme="light"] .pf-save-row .b-go{color:#fff}
 @media(max-width:700px){
-  .mcard.pf-wide{width:calc(100vw - 24px);max-height:88dvh}
+  .mcard.pf-wide{width:calc(100vw - 24px);max-height:90dvh}
   .pf-shell{flex-direction:column}
-  .pf-rail{width:auto;flex-direction:row;align-items:center;gap:10px;padding:14px 54px 12px 16px;border-right:0;border-bottom:1px solid var(--border);overflow:visible}
+  .pf-rail{width:auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:12px 58px 11px 16px;border-right:0;border-bottom:1px solid var(--border);overflow:visible}
   .pf-rail::before{height:140px}
   .pf-rail-id{flex-direction:row;align-items:center;gap:10px}
   .pf-rail-av{width:44px;height:44px;font-size:1.25rem}
-  .pf-rail-name{font-size:1.25rem}
-  .pf-rail-desc,.pf-rail-facts,.pf-rail-note{display:none}
-  .pf-main{padding:10px 16px}
-  .pf-main h3{font-size:1.35rem}
-  .pf-main .sub{display:none}
-  .pf-sec{margin:8px 0 5px}
-  .pf-field{margin-bottom:7px}
-  .pf-close{top:10px;right:10px;width:36px;height:36px}
-  .pf-grid2{grid-template-columns:1fr;gap:0}
-  .pf-cur-m{display:none}
+  .pf-rail-name{font-size:1.28rem}
+  .pf-main{padding:11px 14px max(12px, env(safe-area-inset-bottom))}
+  .pf-main-head{margin-bottom:8px;padding-right:30px}
+  .pf-main h3{font-size:1.42rem}
+  .pf-main .sub{font-size:.73rem}
+  .pf-close{top:8px;right:8px;width:44px;height:44px}
+  .pf-group{padding:11px 11px 1px;border-radius:13px;margin-bottom:8px}
+  .pf-group-head{margin-bottom:8px}
+  .pf-gtitle{font-size:.8rem}
+  .pf-ghint{font-size:.66rem}
+  .pf-field{margin-bottom:9px}
+  .pf-field label,.pf-pwgrid label{font-size:.72rem;margin-bottom:4px}
+  .pf-note{font-size:.65rem;margin-top:4px}
+  .pf-main .pf-field input,.pf-pwgrid input{padding:9px 11px;font-size:.88rem;border-radius:9px}
+  .pf-confirm{padding:9px 10px 0;border-radius:13px;margin-bottom:8px}
+  .pf-confirm-head{margin-bottom:7px}
+  .pf-confirm-head b{font-size:.78rem}
+  .pf-confirm-head span{font-size:.65rem}
+  .pf-pwgroup{padding-bottom:11px}
+  .pf-pw-head{gap:8px}
+  .pf-pw-toggle{height:36px;padding:0 11px;font-size:.66rem}
+  .pf-pw-body{padding-top:9px;margin-top:9px}
+  .pf-pwgrid{grid-template-columns:1fr;gap:10px}
   .pwf.pf-pwgrid{grid-template-columns:1fr}
+  .pf-save-row{gap:8px;margin-top:8px;padding-top:9px}
   .pf-save-note{display:none}
   .pf-btns{flex:1;margin-left:0;width:100%}
-  .pf-save-row .b-cancel,.pf-save-row .b-go{flex:1 1 0;min-width:0;padding:10px 12px}
+  .pf-save-row .b-cancel,.pf-save-row .b-go{flex:1 1 0;min-width:0;padding:10px 12px;min-height:42px}
 }
 .rc-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
 .rc-list code{background:rgba(10,11,16,.6);border:1px solid rgba(151,146,255,.18);border-radius:9px;padding:10px 8px;text-align:center;font-family:var(--mono);font-size:.96rem;letter-spacing:.04em;color:var(--text)}
@@ -4316,38 +4341,37 @@ function mspSessionBanner() {
     modal(
       '<div class="pf-shell">' +
         '<button type="button" class="pf-close" id="pf-x" aria-label="Close edit profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
-        '<aside class="pf-rail" aria-label="Account summary">' +
+        '<aside class="pf-rail" aria-label="Account identity">' +
           '<div class="pf-rail-id">' +
             '<span class="avatar noact pf-rail-av" aria-hidden="true">' + avatarInner() + '</span>' +
             '<div class="pf-rail-copywrap"><h3 class="pf-rail-name">' + esc(me.username || '') + '</h3><span class="pf-rail-tier">' + tierBadge(me.tier, false) + '</span></div>' +
           '</div>' +
-          '<p class="pf-rail-desc">Your profile, password and account identity in one calm place.</p>' +
-          '<div class="pf-rail-facts">' +
-            '<div class="pf-fact"><span>Username</span><b>@' + esc(me.username || '') + '</b></div>' +
-            '<div class="pf-fact"><span>Email</span><b>' + esc(me.email || '') + '</b></div>' +
-            '<div class="pf-fact"><span>Tier</span><b>' + esc(me.tier === 'sweetpea' ? 'Sweet Pea' : 'Seedling') + '</b></div>' +
-          '</div>' +
-          '<div class="pf-rail-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Changes save together. Nothing is changed until you press save.</span></div>' +
         '</aside>' +
         '<div class="pf-main">' +
-          '<div class="pf-main-head"><span class="pf-kicker">Account settings</span><h3>Edit profile</h3><p class="sub">Update your username, email or password — save once.</p></div>' +
+          '<div class="pf-main-head"><h3>Edit profile</h3><p class="sub">Update your details or password.</p></div>' +
           '<form id="pf-form" class="pf-form" novalidate>' +
             '<div class="pf-scroll">' +
-              '<div class="pf-sec">Account</div>' +
-              '<div class="pf-field pf-cur-m"><span class="pf-lbl">Current username</span><div class="pf-static" id="pf-username-cur">@' + esc(me.username || '') + '</div></div>' +
-              '<div class="pf-grid2">' +
-                '<div class="pf-field"><div id="pf-un-new"><label for="pf-un-input">New username <span class="dim" style="font-weight:400">(optional)</span></label><input id="pf-un-input" type="text" autocomplete="off" spellcheck="false" maxlength="30" placeholder="lowercase letters, digits, . - _"/></div><span class="pf-note" id="pf-un-state">3-30 characters: lowercase letters, digits, dot, dash or underscore. Requests are approved by hand.</span></div>' +
-                '<div class="pf-field"><label for="pf-email">Email address</label><input id="pf-email" type="email" maxlength="254" placeholder="Email address" value="' + esc(me.email || '') + '"/><span class="pf-note">Changing your email needs your current password below.</span></div>' +
+              '<div class="pf-group">' +
+                '<div class="pf-group-head"><div><div class="pf-gtitle">Your details</div><p class="pf-ghint">Used to sign in and reach you.</p></div></div>' +
+                '<div class="pf-field"><label for="pf-un-input">Username</label><div id="pf-un-new"><input id="pf-un-input" type="text" autocomplete="off" spellcheck="false" maxlength="30" value="' + esc(me.username || '') + '" aria-describedby="pf-un-state"/></div><span class="pf-note" id="pf-un-state">Your sign-in name. Changing it sends a request for approval.</span></div>' +
+                '<div class="pf-field"><label for="pf-email">Email</label><input id="pf-email" type="email" maxlength="254" placeholder="Email address" value="' + esc(me.email || '') + '"/><span class="pf-note">Used for sign-in and account emails.</span></div>' +
               '</div>' +
-              '<div class="pf-sec">Password <span class="pf-opt">optional</span></div>' +
-              '<div class="pf-field"><label for="pf-pass">Current password</label><span class="pw-wrap pf-pass-wrap"><input id="pf-pass" type="password" placeholder="Current password" autocomplete="current-password"/>' + eyeBtn('pf-pass') + '</span></div>' +
-              '<div class="pwf pf-pwgrid">' +
-                '<div><label for="pw-new">New password</label><span class="pw-wrap"><input type="password" id="pw-new" autocomplete="new-password" minlength="12" aria-describedby="pw-req-t"/>' + eyeBtn('pw-new') + '</span><span class="pw-req" id="pw-req"><span id="pw-req-t">At least 12 characters</span><span id="pw-req-c"></span></span><span class="sr-only" id="pw-req-live" aria-live="polite"></span><span class="pw-meter" aria-hidden="true"><i id="pw-meter-bar"></i></span></div>' +
-                '<div><label for="pw-confirm">Confirm new password</label><span class="pw-wrap"><input type="password" id="pw-confirm" autocomplete="new-password"/>' + eyeBtn('pw-confirm') + '</span><span class="pw-req" id="pw-match" aria-live="polite">Must match new password</span></div>' +
+              '<div class="pf-confirm" id="pf-confirm" hidden>' +
+                '<div class="pf-confirm-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><b>Confirm it is you</b><span>Enter your current password to save your changes.</span></div></div>' +
+                '<div class="pf-field"><label for="pf-pass">Current password</label><span class="pw-wrap pf-pass-wrap"><input id="pf-pass" type="password" placeholder="Current password" autocomplete="current-password"/>' + eyeBtn('pf-pass') + '</span></div>' +
+              '</div>' +
+              '<div class="pf-group pf-pwgroup">' +
+                '<div class="pf-pw-head"><div><div class="pf-gtitle">Password</div><p class="pf-ghint">Leave this alone unless you want a new password.</p></div><button type="button" class="pf-pw-toggle" id="pf-pw-toggle" aria-expanded="false" aria-controls="pf-pw-body">Change password</button></div>' +
+                '<div class="pf-pw-body" id="pf-pw-body" hidden>' +
+                  '<div class="pwf pf-pwgrid">' +
+                    '<div><label for="pw-new">New password</label><span class="pw-wrap"><input type="password" id="pw-new" autocomplete="new-password" minlength="12" aria-describedby="pw-req-t"/>' + eyeBtn('pw-new') + '</span><span class="pw-req" id="pw-req"><span id="pw-req-t">At least 12 characters</span><span id="pw-req-c"></span></span><span class="sr-only" id="pw-req-live" aria-live="polite"></span><span class="pw-meter" aria-hidden="true"><i id="pw-meter-bar"></i></span></div>' +
+                    '<div><label for="pw-confirm">Confirm new password</label><span class="pw-wrap"><input type="password" id="pw-confirm" autocomplete="new-password"/>' + eyeBtn('pw-confirm') + '</span><span class="pw-req" id="pw-match" aria-live="polite">Must match new password</span></div>' +
+                  '</div>' +
+                '</div>' +
               '</div>' +
             '</div>' +
             '<div class="merr" id="pf-err" aria-live="polite"></div>' +
-            '<div class="pf-save-row"><span class="pf-save-note">One save updates everything.</span><div class="pf-btns"><button class="b-cancel" id="pf-cancel" type="button">Cancel</button><button class="b-go" id="pf-save" type="submit" disabled>Save changes</button></div></div>' +
+            '<div class="pf-save-row"><span class="pf-save-note">Nothing changes until you save.</span><div class="pf-btns"><button class="b-cancel" id="pf-cancel" type="button">Cancel</button><button class="b-go" id="pf-save" type="submit" disabled>Save changes</button></div></div>' +
           '</form>' +
         '</div>' +
       '</div>'
@@ -4398,6 +4422,10 @@ function mspSessionBanner() {
     let posting = false;
     let unPending = null;
     let lenState = '';
+    let pwOpen = false;
+    const confirmWrap = document.getElementById('pf-confirm');
+    const pwBody = document.getElementById('pf-pw-body');
+    const pwToggle = document.getElementById('pf-pw-toggle');
     const scorePw = (v) => {
       if (!v) return 0;
       let sc = 0;
@@ -4410,13 +4438,14 @@ function mspSessionBanner() {
     };
     const renderPending = () => {
       if (unPending && unPending.desired) {
-        if (unNew) unNew.style.display = 'none';
+        if (unNew) unNew.style.display = '';
+        un.value = orig.username;
         un.disabled = true;
-        unState.textContent = 'Requested: @' + unPending.desired + ' — waiting for approval. You will get an email when it changes.';
+        unState.textContent = 'Requested change: @' + unPending.desired + ' — waiting for approval. You will get an email when it changes.';
       } else {
         if (unNew) unNew.style.display = '';
         un.disabled = false;
-        unState.textContent = '3-30 characters: lowercase letters, digits, dot, dash or underscore. Requests are approved by hand.';
+        unState.textContent = 'Your sign-in name. Changing it sends a request for approval.';
       }
     };
     const validatePwHints = () => {
@@ -4448,16 +4477,40 @@ function mspSessionBanner() {
       const emailOk = email.length > 0 && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
       const emailDirty = email !== orig.email;
       const rawUn = (un.value || '').trim().toLowerCase();
-      const unWanted = !unPending && rawUn.length > 0;
-      const unOk = !unWanted || (UN_RE.test(rawUn) && rawUn !== orig.username);
+      const unWanted = !unPending && rawUn.length > 0 && rawUn !== orig.username;
+      const unOk = !unWanted || UN_RE.test(rawUn);
       const wantPw = !!(nw.value.length || cf.value.length);
       em.classList.toggle('pf-bad', email.length > 0 && !emailOk);
-      un.classList.toggle('pf-bad', rawUn.length > 0 && !unOk);
+      un.classList.toggle('pf-bad', unWanted && !unOk);
+      const needCur = emailDirty || wantPw || pwOpen;
+      if (confirmWrap) confirmWrap.hidden = !needCur;
+      const curOk = !needCur || cur.value.length > 0;
+      if (!unPending) {
+        if (unWanted && UN_RE.test(rawUn)) unState.textContent = 'Requested name: @' + rawUn + ' — we will email you when it is approved.';
+        else if (unWanted) unState.textContent = 'Use 3-30 characters: lowercase letters, digits, dot, dash or underscore.';
+        else unState.textContent = 'Your sign-in name. Changing it sends a request for approval.';
+      }
       validatePwHints();
       const dirty = emailDirty || unWanted || wantPw;
-      btn.disabled = posting || !dirty;
+      btn.disabled = posting || !dirty || !curOk;
       return { email, emailOk, emailDirty, rawUn, unWanted, unOk, wantPw, dirty };
     };
+    const setPwOpen = (open) => {
+      pwOpen = !!open;
+      if (pwBody) pwBody.hidden = !pwOpen;
+      if (pwToggle) {
+        pwToggle.setAttribute('aria-expanded', pwOpen ? 'true' : 'false');
+        pwToggle.textContent = pwOpen ? 'Keep current' : 'Change password';
+        pwToggle.setAttribute('aria-label', pwOpen ? 'Cancel password change' : 'Change password');
+      }
+      if (!pwOpen) {
+        nw.value = ''; cf.value = '';
+        if (!(em.value.trim() !== orig.email)) cur.value = '';
+        validatePwHints();
+      }
+      state();
+    };
+    if (pwToggle) pwToggle.addEventListener('click', () => setPwOpen(!pwOpen));
     const setBusy = (on, label) => {
       posting = on;
       btn.classList.toggle('loading', on);
@@ -4534,7 +4587,7 @@ function mspSessionBanner() {
           }
           unRequested = d.desired || st.rawUn;
           unPending = { desired: unRequested };
-          un.value = '';
+          un.value = orig.username;
           renderPending();
         }
         if (st.emailDirty) {
@@ -4586,8 +4639,9 @@ function mspSessionBanner() {
       }
     });
 
-    state();
     renderPending();
+    if (startTab === 'password' || me.temp_password) setPwOpen(true);
+    state();
     const focusEl = startTab === 'password' ? cur : (startTab === 'username' ? un : em);
     setTimeout(() => {
       try {
