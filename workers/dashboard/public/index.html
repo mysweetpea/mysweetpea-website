@@ -1870,6 +1870,41 @@ body.pwg-lock{overflow:hidden}
 .gp-jump{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:#45D6C8;
   text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 </style>
+<style>
+#mf-dialog{margin:auto;border:1px solid var(--border-primary);border-radius:var(--radius);background:linear-gradient(150deg,var(--v-soft) 0%,transparent 45%),#12142A;color:var(--text);padding:0;max-width:460px;width:calc(100vw - 40px);box-shadow:0 24px 80px rgba(0,0,0,.55);overflow:hidden}
+#mf-dialog::before{content:'';position:absolute;inset:0 0 auto 0;height:1px;background:var(--card-edge);z-index:1}
+#mf-dialog::after{content:'';position:absolute;inset:0;background:radial-gradient(420px 200px at 85% -10%,var(--v-soft),transparent 60%),radial-gradient(320px 180px at -10% 110%,var(--c-soft),transparent 55%);pointer-events:none}
+#mf-dialog > *{position:relative;z-index:1}
+#mf-dialog::backdrop{background:rgba(8,9,15,.72);backdrop-filter:blur(4px)}
+#mf-dialog[open]{animation:sgDlgIn .32s cubic-bezier(.16,1,.3,1)}
+#mf-dialog .dlg-h{padding:22px 26px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+#mf-dialog .dlg-h h3{margin:0;font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.75rem;line-height:1}
+#mf-dialog .dlg-h h3::after{content:'';display:block;width:44px;height:2px;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--sage));margin-top:8px}
+#mf-dialog .dlg-x{width:36px;height:36px;flex:none;border-radius:11px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-size:.85rem;cursor:pointer;transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .2s,color .2s}
+#mf-dialog .dlg-x:hover{transform:rotate(90deg);color:var(--text);border-color:var(--border-primary)}
+#mf-dialog .mf-body{padding:15px 26px 22px}
+#mf-dialog .mf-eyebrow{margin:0 0 6px;font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;color:var(--sage)}
+#mf-dialog .mf-copy{margin:0 0 4px;font-size:.9rem;line-height:1.6;color:var(--text-dim)}
+#mf-dialog .mf-actions{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0 11px}
+#mf-dialog .mf-btn{flex:1 1 130px;min-height:42px;border-radius:12px;padding:0 16px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;border:1px solid var(--border-primary);background:transparent;color:var(--text);transition:border-color .2s,transform .2s,box-shadow .2s}
+#mf-dialog .mf-btn:hover{border-color:var(--primary)}
+#mf-dialog .mf-btn.primary{border-color:transparent;background:linear-gradient(135deg,var(--primary),var(--primary-dim));color:#fff;box-shadow:0 6px 22px rgba(139,126,246,.35)}
+#mf-dialog .mf-btn.primary:hover{transform:translateY(-1px);box-shadow:0 9px 28px rgba(139,126,246,.45)}
+#mf-dialog .mf-btn:active{transform:translateY(0) scale(.98)}
+#mf-dialog .mf-note{margin:0;font-size:.75rem;line-height:1.5;color:var(--text-faint)}
+#mf-dialog .mf-note b{color:var(--text-dim);font-weight:600}
+html[data-theme="light"] #mf-dialog{background:linear-gradient(150deg,rgba(107,91,210,.08) 0%,transparent 45%),#FBFCFC}
+html[data-theme="light"] #mf-dialog .mf-btn{background:#FFFFFF;border-color:rgba(20,32,36,.2);color:var(--text)}
+html[data-theme="light"] #mf-dialog .mf-btn.primary{background:linear-gradient(135deg,var(--primary),var(--sage));color:#FFFFFF;border-color:transparent}
+@media(max-width:640px){
+ #mf-dialog{width:calc(100vw - 32px);max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);border-radius:18px;border:1px solid var(--border-primary);overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
+ #mf-dialog .dlg-h{padding:18px 18px 12px}
+ #mf-dialog .mf-body{padding:14px 18px 18px}
+ #mf-dialog .mf-actions .mf-btn{flex:1 1 100%;min-height:44px}
+ #mf-dialog .dlg-x{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){#mf-dialog[open]{animation:none}#mf-dialog .dlg-x:hover{transform:none}}
+</style>
 <div id="pw-gate" hidden>
   <div class="pwg-card" role="dialog" aria-modal="true" aria-labelledby="pwg-h" tabindex="-1">
     <p class="pwg-eyebrow">One thing first</p>
@@ -1899,6 +1934,18 @@ body.pwg-lock{overflow:hidden}
     </div>
   </div>
 </div>
+<dialog id="mf-dialog" aria-labelledby="mf-h">
+  <div class="dlg-h"><h3 id="mf-h">Set up Moonfin?</h3><button type="button" class="dlg-x" id="mf-close" aria-label="Close">&#10005;</button></div>
+  <div class="mf-body">
+    <p class="mf-eyebrow">Password updated</p>
+    <p class="mf-copy">Your password is live. Want to set up Moonfin now? It takes about a minute — we&rsquo;ll take you to the Moonfin guide in Guides.</p>
+    <div class="mf-actions">
+      <button type="button" class="mf-btn primary" id="mf-yes">Set up Moonfin</button>
+      <button type="button" class="mf-btn" id="mf-no">Not now</button>
+    </div>
+    <p class="mf-note">You can always find this later under <b>Guides &rarr; Moonfin</b>.</p>
+  </div>
+</dialog>
 <script>
 /* First-run gate. Sits above the page and cannot be dismissed for 8 seconds, so
    the one instruction that matters (change the temp password) is actually read.
@@ -4225,6 +4272,25 @@ function mspSessionBanner() {
       b.classList.toggle('on', show);
       b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
     }));
+    // After a successful password change, offer Moonfin setup; yes lands on Guides → Moonfin.
+    const mfDlg = document.getElementById('mf-dialog');
+    const mfClose = () => { try { if (mfDlg && mfDlg.open) mfDlg.close(); } catch (e) {} };
+    const mfYes = document.getElementById('mf-yes');
+    if (mfDlg && mfYes) {
+      const mfOpen = () => {
+        try { if (!mfDlg.open) mfDlg.showModal(); } catch (e) {}
+        setTimeout(() => { try { mfYes.focus(); } catch (e) {} }, 60);
+      };
+      mfYes.addEventListener('click', () => {
+        mfClose();
+        try { if (typeof window.mspOpenGuide === 'function') window.mspOpenGuide('moonfin'); else setTab('guides'); } catch (e) {}
+      });
+      ['mf-no', 'mf-close'].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener('click', mfClose); });
+      let mfDown = null;
+      mfDlg.addEventListener('pointerdown', (e) => { mfDown = e.target; });
+      mfDlg.addEventListener('click', (e) => { if (e.target === mfDlg && mfDown === mfDlg) mfClose(); mfDown = null; });
+      window.mspMoonfinPrompt = mfOpen;
+    }
     document.getElementById('pwf').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (posting) return;
@@ -4251,6 +4317,7 @@ function mspSessionBanner() {
           validate();
           okMsg.hidden = false; // inline success right under the form
           toast('Password updated — use it everywhere you sign in.', { ok: true });
+          try { if (typeof window.mspMoonfinPrompt === 'function') window.mspMoonfinPrompt(); } catch (e) {}
         } else {
           err.textContent = d.error || 'Password change failed.';
           btn.disabled = false;

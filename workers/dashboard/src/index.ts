@@ -105,6 +105,15 @@ interface VaultRequest {
 }
 
 const COOKIE = 'msp_dash_session';
+/* Production shares the session cookie across *.mysweetpea.cc; preview versions
+   are served from *.workers.dev (uploaded with APP_URL=<preview URL>) and cannot
+   set that Domain, so the cookie stays host-only there. */
+function cookieDomain(request: Request): string {
+  try {
+    const host = new URL(request.url).hostname;
+    return host === 'mysweetpea.cc' || host.endsWith('.mysweetpea.cc') ? '; Domain=.mysweetpea.cc' : '';
+  } catch { return ''; }
+}
 const REFERRAL_STATUSES_OK = new Set(['pending', 'approved', 'declined', 'created']);
 const SCOPES = 'openid profile email offline_access goauthentik.io/api';
 
@@ -1319,7 +1328,7 @@ export default {
       if (!sid) return json({ ok: false, error: 'token expired' }, 401);
       await env.SESSIONS.delete('land:' + token);
       const headers = new Headers({ 'content-type': 'application/json', 'cache-control': 'no-store' });
-      headers.append('set-cookie', `${COOKIE}=${sid}; Domain=.mysweetpea.cc; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=23328000`);
+      headers.append('set-cookie', `${COOKIE}=${sid}${cookieDomain(request)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=23328000`);
       return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
     }
 
@@ -1328,7 +1337,7 @@ export default {
       const m = cookie.match(new RegExp(`${COOKIE}=([a-zA-Z0-9_-]+)`));
       if (m) await env.SESSIONS.delete(`sess:${m[1]}`);
       const headers = new Headers({ location: '/' });
-      headers.append('set-cookie', `${COOKIE}=; Domain=.mysweetpea.cc; Path=/; HttpOnly; Secure; Max-Age=0`);
+      headers.append('set-cookie', `${COOKIE}=${cookieDomain(request)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
       return new Response(null, { status: 302, headers });
     }
 
