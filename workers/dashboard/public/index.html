@@ -413,6 +413,8 @@ html[data-theme="light"] .aurora::before{opacity:.14}html[data-theme="light"] .a
 .pw-eye.on{color:var(--c)}
 .pw-req{display:block;margin-top:6px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.62rem;letter-spacing:.06em;color:var(--text-faint);transition:color .25s}
 .pw-req.met{color:var(--sage)}
+.pw-req.short{color:var(--gold)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .pw-ok{display:flex;align-items:center;gap:8px;color:var(--sage);font-size:.86rem;margin-top:8px;flex-wrap:wrap}
 .pw-ok[hidden]{display:none}
 .pw-ok .pw-next{margin-left:auto}
@@ -3604,13 +3606,13 @@ function mspSessionBanner() {
     '<p class="dim" style="margin-bottom:14px">At least 12 characters. This updates your sign-in password for every MySweetPea service.</p>' +
     '<form id="pwf" class="pwf" novalidate>' +
     '<div><label for="pw-current">Current password</label><span class="pw-wrap"><input type="password" id="pw-current" autocomplete="current-password"/><button type="button" class="pw-eye" data-eye="pw-current" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></span></div>' +
-    '<div><label for="pw-new">New password</label><span class="pw-wrap"><input type="password" id="pw-new" autocomplete="new-password" minlength="12"/><button type="button" class="pw-eye" data-eye="pw-new" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></span><span class="pw-req" id="pw-req" aria-live="polite">At least 12 characters</span><span class="pw-meter" aria-hidden="true"><i id="pw-meter-bar"></i></span></div>' +
+    '<div><label for="pw-new">New password</label><span class="pw-wrap"><input type="password" id="pw-new" autocomplete="new-password" minlength="12" aria-describedby="pw-req-t"/><button type="button" class="pw-eye" data-eye="pw-new" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></span><span class="pw-req" id="pw-req"><span id="pw-req-t">At least 12 characters</span><span id="pw-req-c"></span></span><span class="sr-only" id="pw-req-live" aria-live="polite"></span><span class="pw-meter" aria-hidden="true"><i id="pw-meter-bar"></i></span></div>' +
     '<div><label for="pw-confirm">Confirm new password</label><span class="pw-wrap"><input type="password" id="pw-confirm" autocomplete="new-password"/><button type="button" class="pw-eye" data-eye="pw-confirm" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></span><span class="pw-req" id="pw-match" aria-live="polite">Must match the new password</span></div>' +
     '</form>' +
     '<div class="merr" id="pw-err" aria-live="polite" style="margin-top:8px"></div>' +
     '<div class="pw-ok" id="pw-ok" aria-live="polite" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Password updated &mdash; use it next time you sign in.<button type="button" class="mini primary pw-next" onclick="setTab(\'services\')">Open your services</button></div>' +
     '<div class="pwf-actions"><a class="pwf-adv" href="#" onclick="ceremony(\'password\',\'Password change\');return false">Advanced options</a>' +
-    '<button type="submit" form="pwf" class="sgf-submit" id="pw-save" disabled>Update password</button></div></section>' +
+    '<button type="submit" form="pwf" class="sgf-submit" id="pw-save">Update password</button></div></section>' +
     '<section class="card" id="sec-username" style="--i:2"><p class="eyebrow">Username</p><h3>Change username</h3>' +
     '<p class="dim" style="margin-bottom:14px">Your username is the name you sign in with everywhere. Send a request and it is approved by hand — you will get an email the moment it changes.</p>' +
     '<form id="unf" class="pwf" novalidate>' +
@@ -4232,26 +4234,45 @@ function mspSessionBanner() {
     const err = document.getElementById('pw-err');
     if (!cur || !nw || !cf || !btn) return;
     const req = document.getElementById('pw-req');
+    const reqT = document.getElementById('pw-req-t');
+    const reqC = document.getElementById('pw-req-c');
+    const liveReq = document.getElementById('pw-req-live');
     const match = document.getElementById('pw-match');
     const okMsg = document.getElementById('pw-ok');
     let posting = false;
+    const PW_MIN = 12;
+    let lenState = '';
+    if (reqT) reqT.textContent = 'At least ' + PW_MIN + ' characters';
     const meterBar = document.getElementById('pw-meter-bar');
     const scorePw = (v) => {
               if (!v) return 0;
               let sc = 0;
-              if (v.length >= 12) sc++;
-              if (v.length >= 16) sc++;
+              if (v.length >= PW_MIN) sc++;
+              if (v.length >= PW_MIN + 4) sc++;
               if (/[a-z]/.test(v) && /[A-Z]/.test(v)) sc++;
               if (/\d/.test(v)) sc++;
               if (/[^A-Za-z0-9]/.test(v)) sc++;
               return Math.min(sc, 5);
             };
       const validate = () => {
-      const okLen = nw.value.length >= 12;
+      const okLen = nw.value.length >= PW_MIN;
       const okMatch = cf.value.length > 0 && cf.value === nw.value;
-      btn.disabled = posting || !(cur.value.length > 0 && okLen && okMatch);
+      btn.disabled = posting;
       // live requirement chips (flip to sage + check as each rule is met)
-      if (req) { req.classList.toggle('met', okLen); req.textContent = okLen ? '12+ characters \u2713' : 'At least 12 characters'; }
+      if (req) {
+        req.classList.toggle('met', okLen);
+        req.classList.toggle('short', nw.value.length > 0 && !okLen);
+        const left = PW_MIN - nw.value.length;
+        if (reqT) reqT.textContent = okLen ? (PW_MIN + '+ characters \u2713') : ('At least ' + PW_MIN + ' characters');
+        if (reqC) reqC.textContent = (!okLen && nw.value.length) ? (' \u2014 ' + nw.value.length + '/' + PW_MIN + ' (' + left + ' more)') : '';
+        const st = okLen ? 'met' : (nw.value.length ? 'short' : 'empty');
+        if (liveReq && st !== lenState) {
+          lenState = st;
+          liveReq.textContent = st === 'met' ? ('New password meets the ' + PW_MIN + ' character minimum.')
+            : st === 'short' ? ('New password is too short. At least ' + PW_MIN + ' characters required.')
+            : '';
+        }
+      }
       if (match) { match.classList.toggle('met', okMatch); match.textContent = okMatch ? 'Matches \u2713' : 'Must match the new password'; }
       // strength meter: width + hue by score (error -> gold -> sage)
       if (meterBar) {
@@ -4260,9 +4281,9 @@ function mspSessionBanner() {
         meterBar.style.width = okLen ? (20 * sc) + '%' : (v.length ? Math.min(18, v.length * 1.5) + '%' : '0%');
         meterBar.style.background = sc < 2 ? 'var(--error)' : sc < 4 ? 'var(--gold)' : 'var(--sage)';
       }
-      return okLen && okMatch;
+      return cur.value.length > 0 && okLen && okMatch;
     };
-    [cur, nw, cf].forEach((el) => el.addEventListener('input', () => { okMsg.hidden = true; validate(); }));
+    [cur, nw, cf].forEach((el) => el.addEventListener('input', () => { okMsg.hidden = true; err.textContent = ''; validate(); }));
     // eye toggles: unhide any of the three fields
     document.querySelectorAll('.pw-eye[data-eye]').forEach((b) => b.addEventListener('click', () => {
       const inp = document.getElementById(b.dataset.eye);
@@ -4297,7 +4318,23 @@ function mspSessionBanner() {
       err.textContent = '';
       okMsg.hidden = true;
       if (!validate()) {
-        err.textContent = nw.value.length < 12 ? 'New password must be at least 12 characters.' : 'Passwords do not match.';
+        if (!cur.value.length) {
+          err.textContent = 'Enter your current password.';
+          try { cur.focus(); } catch (e) {}
+        } else if (!nw.value.length) {
+          err.textContent = 'Enter a new password — at least ' + PW_MIN + ' characters.';
+          try { nw.focus(); } catch (e) {}
+        } else if (nw.value.length < PW_MIN) {
+          const left = PW_MIN - nw.value.length;
+          err.textContent = 'New password must be at least ' + PW_MIN + ' characters — you entered ' + nw.value.length + ' (add ' + left + ' more).';
+          try { nw.focus(); } catch (e) {}
+        } else if (!cf.value.length) {
+          err.textContent = 'Confirm your new password.';
+          try { cf.focus(); } catch (e) {}
+        } else {
+          err.textContent = 'Passwords do not match.';
+          try { cf.focus(); } catch (e) {}
+        }
         return;
       }
       posting = true;
