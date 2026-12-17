@@ -4655,7 +4655,7 @@ function mspSessionBanner() {
   let svRecent = svLS('msp-recent-svcs', []);
   const svIsUp = (name) => svState.monmap[name] === true;
   const svStatus = (s) => {
-    if (s.dev) return '<span class="sv-live dev"><span class="sv-livedot dev"></span>IN DEVELOPMENT</span>';
+    if (s.dev) return '<span class="sv-live dev"><span class="sv-livedot dev"></span>SOON</span>';
     const v = svState.monmap[s.name], cls = v === true ? '' : v === false ? ' down' : ' unknown';
     const label = v === true ? 'LIVE' : v === false ? 'DEGRADED' : (svState.statusError ? 'UNKNOWN' : 'CHECKING');
     return '<span class="sv-live' + cls + '" title="' + (v === undefined ? 'Status not available yet' : '') + '"><span class="sv-livedot' + cls + '"></span>' + label + '</span>' + (svUp24(s.name) ? '<span class="sv-uppill">' + svUp24(s.name) + '</span>' : '');
@@ -4690,7 +4690,7 @@ function mspSessionBanner() {
       const orb = s.dev
         ? '<span class="sv-orb isdev" title="' + esc(s.name + ' — in development') + '">' + inner + '</span>'
         : '<a class="sv-orb" ' + svcLinkAttrs(s) + ' title="' + esc(s.name) + '" onclick="window.svTrack(\'' + esc(s.name) + '\')">' + inner + '</a>';
-      return '<span class="sv-orb-shell">' + orb + '<button type="button" class="unpin" aria-label="Unpin ' + esc(s.name) + '" onclick="window.svTogglePin(\'' + esc(s.name) + '\', event)">✕</button></span>';
+      return '<span class="sv-orb-shell">' + orb + '<span class="sv-orb-nm">' + esc(s.name) + '</span><button type="button" class="unpin" aria-label="Unpin ' + esc(s.name) + '" onclick="window.svTogglePin(\'' + esc(s.name) + '\', event)">✕</button></span>';
     }).join('') || '<span class="sv-chip sv-hint">Hover a service below and hit ★ to pin it here</span>';
   };
   window.svRenderRecent = function () {
@@ -4723,11 +4723,18 @@ function mspSessionBanner() {
       /* An in-development service is a promise, not a door: no href, no
          click tracking, and the status pill says what it actually is. */
       const state = svStatus(s);
+      const catLabel = (SV_CAT_LABELS.find((c) => c[0] === SV_CATS[s.name]) || ['',''])[1] || '';
+      const bookSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+      const arrowSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
+      const guideBtn = GUIDES[s.key] ? '<button type="button" class="sv-guide-btn' + (s.dev || s.noWeb ? ' sv-guide-main' : '') + '" data-gguide="' + esc(s.key) + '" aria-label="Open the ' + esc(s.name) + ' guide">' + bookSvg + (s.dev ? 'Peek at guide' : s.noWeb ? 'Open guide' : 'Guide') + '</button>' : '';
+      const cta = s.dev || (s.noWeb && GUIDES[s.key])
+        ? (guideBtn ? '<div class="sv-guide-cta">' + guideBtn + '</div>' : '')
+        : ('<div class="sv-guide-cta"><a class="sv-open-btn" ' + svcLinkAttrs(s) + ' aria-label="Open ' + esc(s.name) + '" onclick="window.svTrack(\'' + esc(s.name) + '\')">Open ' + arrowSvg + '</a>' + guideBtn + '</div>');
       const inner =
         svStar(s.name, pinned) +
         '<div class="top">' + svIcon(s, 'svc-ico') + '<div><div class="nm">' + esc(s.name) + '</div><div class="bl">' + esc(s.blurb) + '</div></div></div>' +
-        '<div class="meta">' + state + '<span class="sv-cat">' + esc((SV_CAT_LABELS.find((c) => c[0] === SV_CATS[s.name]) || ['',''])[1] || '') + '</span></div>' +
-        (GUIDES[s.key] ? '<div class="sv-guide-cta"><button type="button" class="sv-guide-btn" data-gguide="' + esc(s.key) + '" aria-label="Open the ' + esc(s.name) + ' guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Setup guide</button></div>' : '');
+        '<div class="meta">' + state + '<span class="sv-cat">' + esc(catLabel) + '</span></div>' +
+        cta;
       return '<div class="sv-card' + (s.dev ? ' isdev' : svState.monmap[s.name] === false ? ' isdown' : '') + '">' +
         (s.dev ? '' : '<a class="sv-card-hit" ' + svcLinkAttrs(s) + ' aria-label="' + ((s.noWeb && GUIDES[s.key]) ? 'Open the ' + esc(s.name) + ' setup guide' : 'Open ' + esc(s.name)) + '" onclick="window.svTrack(\'' + esc(s.name) + '\')"></a>') + inner + '</div>';
     }).join('');
@@ -4778,14 +4785,17 @@ function mspSessionBanner() {
       setTimeout(() => host.classList.remove('spot-swap'), 300);
     }
     host.dataset.spotInit = '1';
+    const spotCat = (SV_CAT_LABELS.find((c) => c[0] === SV_CATS[s.name]) || ['',''])[1] || '';
     host.innerHTML = '<div class="sv-spot-ico">' + svIcon(s, 'spotimg') + '</div>' +
-      '<div class="sv-spot-main"><div class="sv-cat">Featured</div><div class="sv-spot-name">' + esc(s.name) + '</div>' +
+      '<div class="sv-spot-main"><div class="sv-cat">Featured' + (spotCat ? ' \u00b7 ' + esc(spotCat) : '') + '</div><div class="sv-spot-name">' + esc(s.name) + '</div>' +
       '<div class="sv-spot-blurb">' + esc(s.blurb) + '</div>' +
       '<div class="sv-spot-meta">' + svStatus(s) + '</div>' +
       '<div class="sv-dots">' + SV_FEATURED.map((n, di) => '<button type="button" class="sv-dot' + (di === svState.featured % SV_FEATURED.length ? ' on' : '') + '" aria-label="Show ' + esc(n) + '" onclick="svState.featured=' + di + ';window.svRenderSpot();window.svSpotTimerReset()"></button>').join('') + '</div></div>' +
       (s.noWeb && GUIDES[s.key]
-        ? '<a class="btn" href="#guides/' + esc(s.key) + '">Setup guide</a>'
-        : s.dev ? '' : '<a class="btn" href="' + mspCfgUrl(s.url) + '" target="_blank" rel="noopener noreferrer" onclick="window.svTrack(\'' + esc(s.name) + '\')">Open ' + esc(s.name) + '</a>') +
+        ? '<a class="btn" href="#guides/' + esc(s.key) + '">Open guide</a>'
+        : s.dev
+          ? (GUIDES[s.key] ? '<a class="btn" href="#guides/' + esc(s.key) + '">Peek at guide</a>' : '')
+          : '<a class="btn" href="' + mspCfgUrl(s.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + esc(s.name) + '" onclick="window.svTrack(\'' + esc(s.name) + '\')">Open</a>') +
       '<button type="button" class="sv-refresh" title="Next featured" aria-label="Next featured service" onclick="svState.featured++;window.svRenderSpot();window.svSpotTimerReset()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>' +
       '<span class="sv-spot-timer" aria-hidden="true"><i></i></span>';
   };
@@ -4924,13 +4934,12 @@ function mspSessionBanner() {
     const pill = document.getElementById('sv-upsum'); const txt = document.getElementById('sv-upsum-txt');
     if (!pill || !txt) return;
     if (!Object.keys(svState.monmap).length) return; /* no status data yet: keep hidden, never fake 'N/N LIVE' */
-    const total = SERVICES.length;
-    const up = SERVICES.filter(function (s) { return svIsUp(s.name); }).length;
+    const live = SERVICES.filter(function (s) { return !s.dev; });
+    const up = live.filter(function (s) { return svIsUp(s.name); }).length;
+    const soon = SERVICES.length - live.length;
     const nums = SERVICES.map(function (s) { return parseFloat(svUp24(s.name)); }).filter(function (n) { return !isNaN(n); });
     const avg = nums.length ? (nums.reduce(function (a, b) { return a + b; }, 0) / nums.length).toFixed(1) : null;
-    /* 'UP' not 'LIVE': five of these are in development, so the count is
-       monitoring coverage, not a claim that everything is open to members. */
-    txt.textContent = up + '/' + total + ' UP' + (avg ? ' \u00b7 ' + avg + '% \u00b7 24H' : '');
+    txt.innerHTML = up + ' live' + (soon ? ' \u00b7 ' + soon + ' soon' : '') + (avg ? '<span class="sv-us-avg"> \u00b7 ' + avg + '% 24h</span>' : '');
     pill.hidden = false;
   };
   window.svUpsum();
@@ -7068,5 +7077,215 @@ html[data-theme="light"] .pf-close{background:rgba(255,255,255,.72);border-color
 html[data-theme="light"] .pf-static{background:rgba(62,102,112,.06);border-color:rgba(20,32,36,.16)}
 html[data-theme="light"] .pf-main .pf-field input{background:#FFFFFF;border-color:rgba(20,32,36,.16);color:var(--text)}
 html[data-theme="light"] .pf-main .pf-save-row .b-go{background:var(--primary-dim);color:#FFFFFF}
+</style>
+<style id="services-refined-bento">
+/* ===== Services tab — Refined Bento polish ===== */
+#sec-services{padding:18px 20px 18px;border-radius:20px}
+#sec-services .svhead{align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+#sec-services .svhead .eyebrow{flex:0 0 100%;font-size:.5rem;letter-spacing:.18em;color:var(--sage);margin:0 0 1px}
+#sec-services .svhead h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.9rem;line-height:1;letter-spacing:.005em;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#sec-services .svhead h3 .tier-echo{display:inline-flex;align-items:center}
+#sec-services .svhead .tier-badge{font-family:'Instrument Serif',Georgia,serif;font-size:.68rem;font-weight:400;color:var(--gold);background:var(--gold-bg);border:1px solid var(--gold-line);border-radius:99px;padding:2px 9px;display:inline-flex;align-items:center;gap:4px;line-height:1.2}
+#sec-services .svhead .tier-badge svg{width:11px;height:11px}
+#sec-services .svhead .sv-upsum{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(69,214,200,.26);background:rgba(69,214,200,.06);border-radius:99px;padding:4px 9px;font-family:'JetBrains Mono',monospace;font-size:.5rem;font-weight:600;letter-spacing:.03em;color:var(--sage);white-space:nowrap}
+#sec-services .svhead .sv-upsum .sdot{width:6px;height:6px}
+#sec-services .svhead .sv-ghostbtn{background:none;border:0;color:var(--text-dim);font:inherit;font-size:.64rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer;padding:0;white-space:nowrap}
+#sec-services .svhead .sv-ghostbtn:hover{color:var(--text)}
+
+/* featured + glance row */
+#panel-services .bento1{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+#sv-spot{position:relative;overflow:hidden;border:1px solid var(--border-primary);border-radius:16px;background:linear-gradient(118deg,rgba(69,214,200,.14),rgba(139,126,246,.12) 48%,rgba(19,21,36,.7));padding:14px 16px;display:flex;align-items:center;gap:13px;min-height:142px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+#sv-spot::before{content:'';position:absolute;right:-46px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(69,214,200,.28),transparent 68%);pointer-events:none}
+#sv-spot .sv-spot-ico{width:72px;height:72px;border-radius:21px;padding:14px;flex:none;background:linear-gradient(145deg,rgba(139,126,246,.16),rgba(69,214,200,.08));border:1px solid var(--border);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 12px 28px -14px rgba(0,0,0,.6);position:relative;z-index:1}
+#sv-spot .sv-spot-ico .spotimg{width:100%;height:100%;object-fit:contain;display:block}
+#sv-spot .sv-spot-main{flex:1;min-width:0;position:relative;z-index:1}
+#sv-spot .sv-cat{font-family:'JetBrains Mono',monospace;font-size:.46rem;font-weight:600;letter-spacing:.17em;text-transform:uppercase;color:var(--sage)}
+#sv-spot .sv-spot-name{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.95rem;line-height:1.02;margin:1px 0 2px;letter-spacing:.005em;color:var(--text)}
+#sv-spot .sv-spot-blurb{font-size:.7rem;color:var(--text-dim);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sv-spot .sv-spot-meta{display:flex;align-items:center;gap:5px;margin-top:9px;flex-wrap:wrap}
+#sv-spot .sv-dots{display:flex;gap:5px;align-items:center;margin-top:9px}
+#sv-spot .sv-dot{width:16px;height:4px;border-radius:99px;border:0;padding:0;background:rgba(151,146,255,.22);cursor:pointer;transition:width .2s,background .2s}
+#sv-spot .sv-dot.on{width:28px;background:linear-gradient(90deg,var(--primary),var(--sage))}
+#sv-spot > .btn{flex:none;height:31px;padding:0 13px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--primary));color:#08090F;font:inherit;font-size:.62rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap;position:relative;z-index:1;box-shadow:0 8px 20px -12px rgba(139,126,246,.7)}
+#sv-spot .sv-refresh{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text-dim);display:grid;place-items:center;cursor:pointer;z-index:2;padding:0}
+#sv-spot .sv-refresh:hover{color:var(--text);border-color:var(--border-primary)}
+#sv-spot .sv-spot-timer{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.05);z-index:1}
+#sv-spot .sv-spot-timer i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--sage));opacity:.9;border-radius:0 99px 99px 0}
+
+/* status pills */
+#panel-services .sv-live{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:.5rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--up);background:rgba(74,222,156,.08);border:1px solid rgba(74,222,156,.26);border-radius:99px;padding:2px 7px;line-height:1.25;white-space:nowrap}
+#panel-services .sv-livedot{width:6px;height:6px;border-radius:50%;background:var(--up);box-shadow:0 0 6px rgba(69,214,200,.65);flex:none;display:inline-block}
+#panel-services .sv-live.dev{color:var(--gold);background:var(--gold-bg);border-color:var(--gold-line)}
+#panel-services .sv-live.dev .sv-livedot{background:var(--gold);box-shadow:none}
+#panel-services .sv-live.down{color:var(--down);background:rgba(217,140,140,.08);border-color:rgba(217,140,140,.3)}
+#panel-services .sv-live.down .sv-livedot{background:var(--down);box-shadow:none}
+#panel-services .sv-live.unknown{color:var(--text-dim);background:var(--card);border-color:var(--border)}
+#panel-services .sv-live.unknown .sv-livedot{background:var(--text-faint);box-shadow:none}
+#panel-services .sv-uppill{font-family:'JetBrains Mono',monospace;font-size:.5rem;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-dim);background:var(--card);border:1px solid var(--border);border-radius:99px;padding:2px 7px;line-height:1.25;white-space:nowrap}
+
+/* glance panel */
+#panel-services .sv-glance{border:1px solid var(--border);border-radius:16px;background:var(--card);padding:11px 12px 10px;display:flex;flex-direction:column;gap:6px;min-width:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+#panel-services .sv-glance .sv-glbl{display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:.44rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint);margin:0}
+#panel-services .sv-glance .sv-glbl::after{content:'';height:1px;flex:1;background:var(--border);opacity:.75}
+#panel-services .sv-orbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;overflow:visible;padding:0}
+#panel-services .sv-orb-shell{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+#panel-services .sv-orb-shell .sv-orb{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(139,126,246,.16),rgba(69,214,200,.08));border:1px solid var(--border);padding:7px;position:relative;text-decoration:none;flex:none}
+#panel-services .sv-orb-shell .sv-orb .orbico{width:22px;height:22px;object-fit:contain;display:block}
+#panel-services .sv-orb-shell .sv-orb .sdot{position:absolute;right:4px;bottom:4px;width:5px;height:5px}
+#panel-services .sv-orb-nm{font-size:.54rem;font-weight:600;line-height:1.2;color:var(--text-dim);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#panel-services .sv-orb-shell .unpin{top:-4px;right:-2px}
+#panel-services .sv-chiprow{display:flex;flex-wrap:wrap;gap:5px}
+#panel-services .sv-chip{display:inline-flex;align-items:center;gap:4px;height:25px;padding:0 8px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:.56rem;font-weight:600;color:var(--text-dim);white-space:nowrap;text-decoration:none}
+#panel-services .sv-chip img{width:13px;height:13px;object-fit:contain}
+#panel-services .sv-chip .sdot{width:4px;height:4px}
+#panel-services .sv-glance .sv-toolbar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:2px 0 0;padding-top:7px;border-top:1px solid var(--border)}
+#panel-services .sv-fchip{height:25px;padding:0 8px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font:inherit;font-size:.54rem;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer;min-height:0}
+#panel-services .sv-fchip.on{background:rgba(139,126,246,.2);border-color:var(--border-primary);color:var(--text)}
+#panel-services .sv-fchip.on::before{display:none}
+#panel-services .sv-fchip.sv-sort{margin-left:auto;border-radius:99px;font-size:.54rem;padding:0 8px}
+#panel-services .sv-sort-lbl{display:none}
+#panel-services .sv-sort-val{font-size:.54rem;font-weight:600}
+#panel-services .sv-sort-car{font-size:.48rem;opacity:.7}
+#panel-services .sv-sort-ico{display:inline-flex;align-items:center}
+#panel-services .sv-sort-ico svg{width:10px;height:10px}
+
+/* service cards */
+#panel-services .sv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0}
+#panel-services .sv-card{position:relative;display:flex;flex-direction:column;gap:4px;padding:11px 11px 10px;border:1px solid var(--border);border-radius:14px;background:var(--card);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);min-width:0;overflow:hidden;transition:transform .25s cubic-bezier(.16,1,.3,1),border-color .25s,box-shadow .25s;min-height:0}
+#panel-services .sv-card:hover{transform:translateY(-2px);border-color:var(--border-primary);box-shadow:0 14px 28px -20px rgba(0,0,0,.65)}
+#panel-services .sv-card.isdev{border-style:dashed;background:rgba(19,21,36,.32)}
+#panel-services .sv-card .top{display:flex;align-items:center;gap:8px;min-width:0;padding-right:24px}
+#panel-services .sv-card .top > div{min-width:0;flex:1}
+#panel-services .sv-card .svc-ico{width:38px;height:38px;border-radius:12px;padding:7px;object-fit:contain;border:1px solid var(--border);background:linear-gradient(145deg,rgba(139,126,246,.16),rgba(69,214,200,.08));flex:none;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+#panel-services .sv-card:hover .svc-ico{transform:scale(1.05)}
+#panel-services .sv-card .nm{font-size:.76rem;font-weight:700;line-height:1.2;letter-spacing:-.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+#panel-services .sv-card .bl{display:block;font-size:.56rem;line-height:1.35;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#panel-services .sv-card .meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;border-top:0;padding-top:3px;margin-top:1px;position:relative}
+#panel-services .sv-card .sv-cat{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.44rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%;flex:none}
+#panel-services .sv-card .sv-pin{position:absolute;top:7px;right:7px;width:22px;height:22px;padding:0;display:grid;place-items:center;background:none;border:0;color:var(--text-faint);font-size:12px;line-height:1;opacity:.62;z-index:3;cursor:pointer}
+#panel-services .sv-card:hover .sv-pin{opacity:.95}
+#panel-services .sv-card .sv-guide-cta{display:flex;align-items:center;gap:5px;margin-top:5px;padding-top:7px;border-top:1px solid var(--border)}
+#panel-services .sv-card .sv-open-btn{flex:1;height:26px;padding:0 8px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--primary));color:#08090F;font:inherit;font-size:.56rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;white-space:nowrap;position:relative;z-index:2;cursor:pointer;border:0}
+#panel-services .sv-card .sv-open-btn svg{width:10px;height:10px}
+#panel-services .sv-card .sv-guide-btn{height:26px;padding:0 8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font:inherit;font-size:.55rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;position:relative;z-index:2;cursor:pointer}
+#panel-services .sv-card .sv-guide-btn svg{width:11px;height:11px}
+#panel-services .sv-card .sv-guide-btn:hover{color:var(--text);border-color:var(--border-primary)}
+#panel-services .sv-card .sv-guide-btn.sv-guide-main{flex:1;background:linear-gradient(135deg,var(--primary),var(--primary));border-color:transparent;color:#08090F;font-weight:700}
+#panel-services .sv-card .sv-guide-btn.sv-guide-main:hover{color:#08090F}
+#panel-services .sv-card.isdev .sv-guide-btn.sv-guide-main{background:transparent;border-color:var(--border-primary);color:var(--text-dim);font-weight:600}
+#panel-services .sv-card.isdev .sv-guide-btn.sv-guide-main:hover{color:var(--text)}
+#panel-services .sv-card-hit{position:absolute;inset:0;z-index:1;border-radius:inherit}
+#panel-services .sv-card.isdev .sv-card-hit{display:none}
+#panel-services .sv-card::before{display:none}
+#panel-services .sv-card::after{opacity:0}
+#panel-services .sv-card:hover::after{opacity:1}
+#panel-services .sv-foot-note{text-align:center;font-size:.53rem;color:var(--text-faint);margin:8px 0 0}
+#panel-services .sv-foot-note a{color:var(--text-dim);font-weight:600}
+
+/* light mode */
+html[data-theme="light"] #sv-spot{background:linear-gradient(118deg,rgba(62,107,75,.13),rgba(62,102,112,.10) 48%,rgba(255,255,255,.82));box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+html[data-theme="light"] #sv-spot .sv-spot-ico{background:rgba(255,255,255,.78);border-color:rgba(20,32,36,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 24px -16px rgba(16,25,28,.3)}
+html[data-theme="light"] #sv-spot > .btn{color:#fff}
+html[data-theme="light"] #sv-spot .sv-refresh{background:rgba(255,255,255,.86)}
+html[data-theme="light"] #panel-services .sv-card{background:rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+html[data-theme="light"] #panel-services .sv-card.isdev{background:rgba(255,255,255,.42)}
+html[data-theme="light"] #panel-services .sv-card .svc-ico{background:rgba(255,255,255,.8);border-color:rgba(20,32,36,.13)}
+html[data-theme="light"] #panel-services .sv-orb-shell .sv-orb{background:rgba(255,255,255,.8);border-color:rgba(20,32,36,.13)}
+html[data-theme="light"] #panel-services .sv-card .sv-open-btn,
+html[data-theme="light"] #panel-services .sv-card .sv-guide-btn.sv-guide-main{color:#fff}
+html[data-theme="light"] #panel-services .sv-card.isdev .sv-guide-btn.sv-guide-main{color:var(--text-dim)}
+html[data-theme="light"] #panel-services .sv-fchip.on{background:rgba(62,102,112,.14);border-color:rgba(62,112,112,.24)}
+html[data-theme="light"] #panel-services .sv-live{color:var(--up);background:rgba(47,107,78,.08);border-color:rgba(47,107,78,.26)}
+html[data-theme="light"] #panel-services .sv-livedot{background:var(--up);box-shadow:none}
+html[data-theme="light"] #panel-services .sv-live.dev{color:var(--gold);background:var(--gold-bg);border-color:var(--gold-line)}
+html[data-theme="light"] #panel-services .sv-live.dev .sv-livedot{background:var(--gold)}
+html[data-theme="light"] #sec-services .svhead .sv-upsum{color:var(--sage);border-color:rgba(47,107,78,.26);background:rgba(47,107,78,.06)}
+html[data-theme="light"] #sec-services .svhead .sv-upsum .sdot{background:var(--sage);box-shadow:none}
+
+@media(max-width:760px){
+  #sec-services{padding:13px 11px 13px;border-radius:18px}
+  #sec-services .svhead{gap:6px;margin-bottom:9px}
+  #sec-services .svhead .eyebrow{font-size:.44rem;margin-bottom:0}
+  #sec-services .svhead h3{font-size:1.58rem;gap:6px}
+  #sec-services .svhead .tier-badge{font-size:.58rem;padding:1px 7px}
+  #sec-services .svhead .sv-upsum{font-size:.44rem;padding:3px 7px;margin-left:auto}
+  #sec-services .svhead .sv-us-avg{display:none}
+  #sec-services .svhead .sv-ghostbtn{display:none}
+  #sec-services .svhead .spacer{display:none}
+  #panel-services .bento1{display:flex;flex-direction:column;gap:8px;margin-bottom:9px}
+  #sv-spot{min-height:0;padding:10px 11px;border-radius:16px;gap:9px;align-items:center}
+  #sv-spot .sv-spot-ico{width:46px;height:46px;border-radius:14px;padding:9px}
+  #sv-spot .sv-spot-name{font-size:1.4rem}
+  #sv-spot .sv-cat{font-size:.4rem}
+  #sv-spot .sv-spot-blurb{font-size:.54rem}
+  #sv-spot .sv-spot-meta{margin-top:4px;gap:4px}
+  #sv-spot .sv-spot-meta .sv-live,#sv-spot .sv-spot-meta .sv-uppill{font-size:.4rem;padding:1px 5px}
+  #sv-spot .sv-spot-meta .sv-livedot{width:5px;height:5px}
+  #sv-spot > .btn{height:27px;padding:0 9px;font-size:.54rem;border-radius:8px}
+  #sv-spot .sv-refresh{width:24px;height:24px;top:7px;right:7px}
+  #sv-spot .sv-dots{margin-top:5px;gap:3px}
+  #sv-spot .sv-dot{width:10px;height:3px}
+  #sv-spot .sv-dot.on{width:20px}
+  #panel-services .sv-glance{padding:9px 10px;gap:5px;border-radius:15px}
+  #panel-services .sv-glance .sv-glbl{font-size:.4rem}
+  #panel-services .sv-orbs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #panel-services .sv-orb-shell .sv-orb{width:34px;height:34px;border-radius:10px;padding:6px}
+  #panel-services .sv-orb-shell .sv-orb .orbico{width:20px;height:20px}
+  #panel-services .sv-orb-nm{font-size:.47rem}
+  #panel-services .sv-chiprow{gap:4px}
+  #panel-services .sv-chip{height:23px;padding:0 7px;font-size:.5rem;border-radius:7px}
+  #panel-services .sv-glance .sv-toolbar{padding-top:6px;gap:4px}
+  #panel-services .sv-fchip{height:24px;padding:0 7px;font-size:.5rem}
+  #panel-services .sv-fchip.sv-sort{height:24px;padding:0 7px;font-size:.5rem}
+  #panel-services .sv-sort-val{font-size:.5rem}
+  #panel-services .sv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #panel-services .sv-card{padding:8px 8px 7px;border-radius:12px;gap:3px}
+  #panel-services .sv-card .top{gap:6px;padding-right:19px}
+  #panel-services .sv-card .svc-ico{width:32px;height:32px;border-radius:9px;padding:6px}
+  #panel-services .sv-card .nm{font-size:.66rem}
+  #panel-services .sv-card .bl{font-size:.48rem;margin-top:1px}
+  #panel-services .sv-card .meta{gap:4px;padding-top:2px}
+  #panel-services .sv-card .sv-live,#panel-services .sv-card .sv-uppill{font-size:.38rem;padding:1px 5px}
+  #panel-services .sv-card .sv-livedot{width:4px;height:4px}
+  #panel-services .sv-card .sv-cat{font-size:.37rem}
+  #panel-services .sv-card .sv-pin{width:19px;height:19px;top:5px;right:5px;font-size:10px}
+  #panel-services .sv-card .sv-guide-cta{gap:4px;margin-top:3px;padding-top:6px}
+  #panel-services .sv-card .sv-open-btn{height:25px;font-size:.5rem;padding:0 7px;border-radius:7px}
+  #panel-services .sv-card .sv-open-btn svg{width:9px;height:9px}
+  #panel-services .sv-card .sv-guide-btn{height:25px;font-size:.5rem;padding:0 6px;border-radius:7px}
+  #panel-services .sv-card .sv-guide-btn svg{display:none}
+  #panel-services .sv-foot-note{font-size:.47rem;margin-top:7px}
+  #sec-uptime{padding:13px 12px;border-radius:16px}
+}
+</style>
+<style id="services-refined-bento-fixes">
+#panel-services .sv-orb-shell{width:100%;height:auto}
+#panel-services .sv-glance{padding:10px 11px 9px;gap:4px}
+#panel-services .sv-orbs{gap:4px}
+#panel-services .sv-orb-shell .sv-orb{width:36px;height:36px;border-radius:11px;padding:7px}
+#panel-services .sv-orb-nm{font-size:.5rem}
+#panel-services .sv-glance .sv-glbl{font-size:.42rem}
+#panel-services .sv-chip{height:24px}
+#panel-services .sv-glance .sv-toolbar{padding-top:6px;gap:4px}
+#panel-services .sv-glance .sv-fchip.sv-sort{width:auto!important;min-width:0;flex:none;order:0;height:25px;padding:0 8px;border-radius:99px;gap:4px;background:var(--card)!important;box-shadow:none!important;margin-left:auto;transform:none!important}
+#panel-services .sv-glance .sv-fchip.sv-sort:hover{transform:none!important;border-color:var(--border-primary);box-shadow:none!important}
+#panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-ico{width:auto;height:24px;border-radius:0;background:none;color:var(--text-dim)}
+#panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-ico svg{width:10px;height:10px}
+#panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-val{font-size:.54rem!important;font-weight:600!important;min-width:0!important;flex:none!important;text-align:left!important;background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--text-dim)}
+#panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-car{width:auto;height:auto;border-radius:0;background:none;font-size:.48rem;color:var(--text-dim)}
+#panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-car::before{content:none}
+#sv-spot{min-height:150px}
+#sv-spot > .btn{align-self:flex-end}
+@media (max-width:768px){
+  #panel-services .sv-glance .sv-toolbar .sv-sort{order:0!important;width:auto!important;margin-left:auto!important;padding:0 8px!important}
+  #panel-services .sv-sort-val{display:none}
+  #panel-services .sv-card .sv-cat{display:none}
+  #panel-services .sv-card .meta{gap:4px}
+  #panel-services .sv-glance{padding:9px 10px 8px;gap:4px}
+  #panel-services .sv-orb-shell .sv-orb{width:34px;height:34px;padding:6px}
+  #panel-services .sv-orb-nm{font-size:.47rem}
+  #panel-services .sv-chip{height:23px}
+  #panel-services .sv-glance .sv-fchip.sv-sort{height:24px;padding:0 7px}
+}
 </style>
 </body></html>
