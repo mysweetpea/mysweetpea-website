@@ -1983,13 +1983,11 @@ html[data-theme="light"] #mf-dialog .mf-btn.primary{background:linear-gradient(1
 .pf-save-row .b-go{border:0;background:var(--primary);color:var(--bg)}
 .pf-save-row .b-go:hover:not(:disabled){background:var(--primary-bright)}
 .pf-save-row .b-go:disabled{opacity:.55;cursor:wait}
-html[data-theme="light"] .pf-rail{background:linear-gradient(170deg,rgba(62,102,112,.14),rgba(47,107,78,.06) 58%,rgba(255,255,255,.7));border-right-color:rgba(20,32,36,.1)}
 html[data-theme="light"] .pf-group{background:rgba(255,255,255,.6);border-color:rgba(20,32,36,.12)}
 html[data-theme="light"] .pf-confirm{background:linear-gradient(160deg,rgba(62,102,112,.10),rgba(255,255,255,.62));border-color:rgba(62,102,112,.24)}
 html[data-theme="light"] .pf-confirm-head svg{color:var(--sage)}
 html[data-theme="light"] .pf-pw-toggle:hover{background:rgba(62,102,112,.10)}
 html[data-theme="light"] .pf-save-row .b-cancel{border-color:rgba(20,32,36,.18)!important;color:var(--text-dim)}
-html[data-theme="light"] .pf-save-row .b-go{color:#fff}
 @media(max-width:700px){
   .mcard.pf-wide{width:calc(100vw - 24px);max-height:90dvh}
   .pf-shell{flex-direction:column}
@@ -4353,12 +4351,8 @@ function mspSessionBanner() {
             '<div class="pf-scroll">' +
               '<div class="pf-group">' +
                 '<div class="pf-group-head"><div><div class="pf-gtitle">Your details</div><p class="pf-ghint">Used to sign in and reach you.</p></div></div>' +
-                '<div class="pf-field"><label for="pf-un-input">Username</label><div id="pf-un-new"><input id="pf-un-input" type="text" autocomplete="off" spellcheck="false" maxlength="30" value="' + esc(me.username || '') + '" aria-describedby="pf-un-state"/></div><span class="pf-note" id="pf-un-state">Your sign-in name. Changing it sends a request for approval.</span></div>' +
+                '<div class="pf-field"><label for="pf-un-input">Username</label><input id="pf-un-input" type="text" autocomplete="off" spellcheck="false" maxlength="30" value="' + esc(String(me.username || '').toLowerCase()) + '" aria-describedby="pf-un-state"/><span class="pf-note" id="pf-un-state">Your sign-in name. Changing it sends a request for approval.</span></div>' +
                 '<div class="pf-field"><label for="pf-email">Email</label><input id="pf-email" type="email" maxlength="254" placeholder="Email address" value="' + esc(me.email || '') + '"/><span class="pf-note">Used for sign-in and account emails.</span></div>' +
-              '</div>' +
-              '<div class="pf-confirm" id="pf-confirm" hidden>' +
-                '<div class="pf-confirm-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><b>Confirm it is you</b><span>Enter your current password to save your changes.</span></div></div>' +
-                '<div class="pf-field"><label for="pf-pass">Current password</label><span class="pw-wrap pf-pass-wrap"><input id="pf-pass" type="password" placeholder="Current password" autocomplete="current-password"/>' + eyeBtn('pf-pass') + '</span></div>' +
               '</div>' +
               '<div class="pf-group pf-pwgroup">' +
                 '<div class="pf-pw-head"><div><div class="pf-gtitle">Password</div><p class="pf-ghint">Leave this alone unless you want a new password.</p></div><button type="button" class="pf-pw-toggle" id="pf-pw-toggle" aria-expanded="false" aria-controls="pf-pw-body">Change password</button></div>' +
@@ -4368,6 +4362,10 @@ function mspSessionBanner() {
                     '<div><label for="pw-confirm">Confirm new password</label><span class="pw-wrap"><input type="password" id="pw-confirm" autocomplete="new-password"/>' + eyeBtn('pw-confirm') + '</span><span class="pw-req" id="pw-match" aria-live="polite">Must match new password</span></div>' +
                   '</div>' +
                 '</div>' +
+              '</div>' +
+              '<div class="pf-confirm" id="pf-confirm" hidden>' +
+                '<div class="pf-confirm-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><b>Confirm it is you</b><span>Enter your current password to save your changes.</span></div></div>' +
+                '<div class="pf-field"><label for="pf-pass">Current password</label><span class="pw-wrap pf-pass-wrap"><input id="pf-pass" type="password" placeholder="Current password" autocomplete="current-password"/>' + eyeBtn('pf-pass') + '</span></div>' +
               '</div>' +
             '</div>' +
             '<div class="merr" id="pf-err" aria-live="polite"></div>' +
@@ -4402,7 +4400,6 @@ function mspSessionBanner() {
 
     const form = document.getElementById('pf-form');
     const un = document.getElementById('pf-un-input');
-    const unNew = document.getElementById('pf-un-new');
     const unState = document.getElementById('pf-un-state');
     const em = document.getElementById('pf-email');
     const cur = document.getElementById('pf-pass');
@@ -4438,12 +4435,10 @@ function mspSessionBanner() {
     };
     const renderPending = () => {
       if (unPending && unPending.desired) {
-        if (unNew) unNew.style.display = '';
         un.value = orig.username;
         un.disabled = true;
         unState.textContent = 'Requested change: @' + unPending.desired + ' — waiting for approval. You will get an email when it changes.';
       } else {
-        if (unNew) unNew.style.display = '';
         un.disabled = false;
         unState.textContent = 'Your sign-in name. Changing it sends a request for approval.';
       }
@@ -4482,8 +4477,9 @@ function mspSessionBanner() {
       const wantPw = !!(nw.value.length || cf.value.length);
       em.classList.toggle('pf-bad', email.length > 0 && !emailOk);
       un.classList.toggle('pf-bad', unWanted && !unOk);
-      const needCur = emailDirty || wantPw || pwOpen;
+      const needCur = emailDirty || wantPw;
       if (confirmWrap) confirmWrap.hidden = !needCur;
+      if (!needCur) cur.value = '';
       const curOk = !needCur || cur.value.length > 0;
       if (!unPending) {
         if (unWanted && UN_RE.test(rawUn)) unState.textContent = 'Requested name: @' + rawUn + ' — we will email you when it is approved.';
@@ -4505,7 +4501,6 @@ function mspSessionBanner() {
       }
       if (!pwOpen) {
         nw.value = ''; cf.value = '';
-        if (!(em.value.trim() !== orig.email)) cur.value = '';
         validatePwHints();
       }
       state();
@@ -4547,8 +4542,7 @@ function mspSessionBanner() {
       err.textContent = '';
       const st = state();
       if (st.unWanted && !st.unOk) {
-        if (st.rawUn === orig.username) { err.textContent = 'That is already your username.'; }
-        else { err.textContent = 'Use 3-30 characters: lowercase letters, digits, dot, dash or underscore.'; }
+        err.textContent = 'Use 3-30 characters: lowercase letters, digits, dot, dash or underscore.';
         try { un.focus(); } catch (e2) {}
         return;
       }
@@ -4641,11 +4635,11 @@ function mspSessionBanner() {
 
     renderPending();
     if (startTab === 'password' || me.temp_password) setPwOpen(true);
-    state();
-    const focusEl = startTab === 'password' ? cur : (startTab === 'username' ? un : em);
+    else state();
+    const focusEl = startTab === 'password' ? nw : (startTab === 'username' ? un : em);
     setTimeout(() => {
       try {
-        if (startTab === 'password' && cur) cur.scrollIntoView({ block: 'center' });
+        if (startTab === 'password' && nw) nw.scrollIntoView({ block: 'center' });
         if (focusEl) focusEl.focus();
       } catch (e) {}
     }, 40);
@@ -7125,9 +7119,8 @@ html[data-theme="light"] .dh-out:hover{background:rgba(122,90,32,.16)}
 html[data-theme="light"] .dh-gl::after{background:rgba(20,32,36,.10)}
 html[data-theme="light"] .dh-badge{background:rgba(122,90,32,.12);border-color:rgba(122,90,32,.3);color:var(--gold)}
 
-html[data-theme="light"] .pf-rail{background:linear-gradient(170deg,rgba(62,102,112,.13),rgba(62,107,75,.05) 58%,rgba(255,255,255,.5));border-right-color:var(--border)}
+html[data-theme="light"] .pf-rail{background:linear-gradient(170deg,rgba(62,102,112,.14),rgba(47,107,78,.06) 58%,rgba(255,255,255,.7));border-right-color:rgba(20,32,36,.1)}
 html[data-theme="light"] .pf-close{background:rgba(255,255,255,.72);border-color:rgba(20,32,36,.14);color:var(--text-dim)}
-html[data-theme="light"] .pf-static{background:rgba(62,102,112,.06);border-color:rgba(20,32,36,.16)}
 html[data-theme="light"] .pf-main .pf-field input{background:#FFFFFF;border-color:rgba(20,32,36,.16);color:var(--text)}
 html[data-theme="light"] .pf-main .pf-save-row .b-go{background:var(--primary-dim);color:#FFFFFF}
 </style>
