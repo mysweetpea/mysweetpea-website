@@ -52,6 +52,20 @@ try {
   assert.equal(staleBody.totals.features, 1);
   console.log('PASS RSS completeness + last-good changelog during GitHub outage');
 
+  // Workers cross-request promise law: a shared promise whose creating request
+  // ended can never settle, and awaiting it from the next request throws
+  // (error 1101). The route must drop the dead entry and refetch in THIS request.
+  nowOffset += 40000;
+  calls = 0;
+  globalThis.fetch = healthyFetch;
+  worker.__flights.set('commits', Promise.reject(new Error('This promise was created by a request that has since ended, so it can never settle.')));
+  const revived = await worker.fetch(request(), env);
+  assert.equal(revived.status, 200, 'a dead shared promise must not 500 the route');
+  const revivedBody = await revived.json();
+  assert.equal(revivedBody.totals.fixes, 1, 'the retry must return real data');
+  assert.equal(calls, 1, 'the retry must refetch upstream in the calling request');
+  console.log('PASS dead cross-request promise is dropped and retried in-request');
+
   let suggested;
   globalThis.fetch = async (url, options) => {
     if (String(url).endsWith('/api/me')) return Response.json({ username: 'member', name: 'Member' });
