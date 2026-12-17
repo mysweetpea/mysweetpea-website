@@ -50,7 +50,7 @@
 
     { target: '.dh-panel', drawer: true,
       title: 'Everything lives in this menu',
-      body: 'Home, Media, Services, Statistics, Guides and Contact. Tap any one to jump straight there.' },
+      body: 'Home, Services, Statistics, Guides and Contact. Tap any one to jump straight there.' },
 
     { target: '.dh-chips', drawer: true,
       title: 'Your account and shortcuts',
@@ -63,14 +63,6 @@
     { target: '#hm-services-sec',
       title: 'Your services',
       body: 'Tap any card to open that service. Think of this as your shortcut shelf.' },
-
-    { tab: 'media',
-      title: 'Media — Moonfin setup',
-      body: 'Set up Moonfin on any device here; everything you watch lives in Moonfin itself.' },
-
-    { target: '#sec-pin h3',
-      title: 'Your Moonfin setup, ready to go',
-      body: 'Your server address and Moonfin Quick Connect live here. Copy the address to add the server, then approve the 6-digit code from Quick Connect \u2014 nothing to type on the remote.' },
 
     { tab: 'services',
       title: 'Services — your shortcuts',
@@ -128,7 +120,7 @@
 
     { target: '#tabs',
       title: 'Your sections',
-      body: 'Home, Media, Services, Stats, Guides and Contact. Click any one to jump straight there.' },
+      body: 'Home, Services, Stats, Guides and Contact. Click any one to jump straight there.' },
 
     { target: '.hm-banner', tab: 'home',
       title: 'This is Home',
@@ -137,14 +129,6 @@
     { target: '#hm-services-sec',
       title: 'Your services',
       body: 'Click any card to open that service. Think of this as your shortcut shelf.' },
-
-    { tab: 'media',
-      title: 'Media — Moonfin setup',
-      body: 'Set up Moonfin on any device here; everything you watch lives in Moonfin itself.' },
-
-    { target: '#sec-pin h3',
-      title: 'Your Moonfin setup, ready to go',
-      body: 'Your server address and Moonfin Quick Connect live here. Copy the address to add the server, then approve the 6-digit code from Quick Connect \u2014 nothing to type on the remote.' },
 
     { tab: 'services',
       title: 'Services — your shortcuts',
@@ -573,7 +557,7 @@
   }
 
   var TAB_LABELS = {
-    home: 'Home', media: 'Media', services: 'Services',
+    home: 'Home', services: 'Services',
     stats: 'Stats', guides: 'Guides', contact: 'Contact',
   };
 
