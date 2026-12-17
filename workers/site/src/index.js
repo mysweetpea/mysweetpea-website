@@ -22,8 +22,28 @@ const dashUrl = (env) => (env && env.DASHBOARD_URL) || 'https://dashboard.myswee
 
 // In-memory cache for /api/commits (survives across requests within an isolate)
 let commitsCache = { data: null, ts: 0 };
-let commitsInflight = null; // shared fan-out: concurrent cold misses get the same promise
 const COMMITS_TTL = 300_000; // 5 minutes in ms
+
+/* Single-flight promise dedupe that is safe under the Workers
+   handle_cross_request_promise_resolution compat flag (compat date >= 2024-10-14):
+   a promise created by one request can only settle in that request. If the
+   creator ends first (client abort), a later request awaiting it throws
+   "This promise was created by a request that has since ended" — a permanent
+   error-1101 for that isolate, because the dead promise stays cached. flight()
+   drops the dead entry and redoes the work in the calling request. */
+const flights = new Map();
+function flight(key, produce) {
+  const existing = flights.get(key);
+  if (existing) {
+    return existing.catch(() => {
+      if (flights.get(key) === existing) flights.delete(key);
+      return flight(key, produce);
+    });
+  }
+  const pending = produce().finally(() => { if (flights.get(key) === pending) flights.delete(key); });
+  flights.set(key, pending);
+  return pending;
+}
 
 const worker = {
   async fetch(request, env) {
@@ -43,10 +63,10 @@ const worker = {
           }
         });
       }
-      // In-flight dedup: concurrent cold misses share one GitHub fan-out;
-      // the handler RETURNS the shared promise so the route resolves the response.
-      if (commitsInflight) return (await commitsInflight).clone();
-      commitsInflight = (async () => {
+      // In-flight dedup: concurrent cold misses share one GitHub fan-out.
+      // flight() retries in THIS request if the shared promise died with its
+      // creator request (see the note on flights above).
+      const inflight = flight('commits', () => (async () => {
       const token = env.GITHUB_TOKEN || '';
       /* repos come from the environment (vars) so a future repo rename is a
          config change, not a code change; the literal below is the fallback. */
@@ -229,13 +249,8 @@ const worker = {
           'X-Cache': 'MISS'
         }
       });
-      })();
-      const inflight = commitsInflight;
-      try {
-        return (await inflight).clone();
-      } finally {
-        if (commitsInflight === inflight) commitsInflight = null;
-      }
+      })());
+      return (await inflight).clone();
     }
 
     // --- Suggest-a-Service: authenticated proxy to the n8n webhook ---
@@ -420,4 +435,5 @@ const worker = {
   }
 };
 
+worker.__flights = flights; // test hook: simulate a dead cross-request promise
 export default worker;

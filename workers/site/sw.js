@@ -4,10 +4,10 @@
    without this the SW dropped every response header and pages served through it
    ran WITHOUT a Content-Security-Policy. */
 
-const CACHE = 'mysweetpea-h21715a63';
+const CACHE = 'mysweetpea-h033af83e';
 const CORE = [
         '/assets/js/services-page.js?v=hcced9488',
-        '/assets/js/site-data.js?v=h571226e8',
+        '/assets/js/site-data.js?v=hdc6eff34',
         '/assets/site-data.json',
         '/assets/js/redeem-page.js?v=h38267321',
         '/assets/js/status-page.js?v=ha11d1f26',
@@ -16,13 +16,13 @@ const CORE = [
         '/assets/js/changelog-page.js?v=hffd54142',
         '/assets/js/support-page.js?v=h32bcd4cc',
         '/assets/css/type-tokens.css?v=h6e396228',
-        '/assets/css/hermes-type.css?v=hea1914d2',
+        '/assets/css/hermes-type.css?v=h9e87acdd',
   '/',
   '/index.html',
   '/assets/css/fonts.css?v=h6b17b99d',
   '/assets/css/site.css?v=h72f28212',
   '/assets/css/premium.css?v=hcda732c0',
-  '/assets/css/home.css?v=h2749b26c',
+  '/assets/css/home.css?v=h9eb357b0',
   '/assets/css/changelog.css?v=hcbf30dfb',
   '/assets/css/donate.css?v=h6ad33ac1',
   '/assets/js/site.js?v=h58a832b0',

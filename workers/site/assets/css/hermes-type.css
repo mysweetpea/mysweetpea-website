@@ -154,8 +154,13 @@ body[data-page='form'] .uc-item { font-size: 11px !important; }
    target-size; these are standalone pill/action links that measured 20-24px
    tall on a phone. Padding only — no visual weight change on desktop. */
 @media (max-width: 767.98px) {
-  .gh-link { padding: 7px 11px; }
+  .gh-link { padding: 9px 11px; }
   .about-x-mf-link { display: inline-block; padding: 7px 2px; }
+  /* standalone pill/link actions measured 33-38px tall on a phone: raise to 40px
+     (inline prose links stay exempt — see the WCAG note above). */
+  body[data-page='home'] .gk-links a { padding-top: 10px; padding-bottom: 10px; }
+  body[data-page='changelog'] .cl2-chip { min-height: 40px; }
+  body[data-page='redeem'] .redeem-callout .btn { min-height: 40px; }
 }
 
 /* --- 4. changelog activity graph: 30 bars shared ~350px, so each button was

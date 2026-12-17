@@ -4187,9 +4187,20 @@ function mspSessionBanner() {
     const wrap = document.getElementById('st-fleet');
     const host = document.getElementById('st-fleet-rows');
     if (!wrap || !host) return;
-    const list = (Array.isArray(monitors) ? monitors : []).filter((m) => m && m.name);
-    if (!list.length) { wrap.hidden = true; host.innerHTML = ''; return; }
-    host.innerHTML = list.map((m) => {
+    const raw = (Array.isArray(monitors) ? monitors : []).filter((m) => m && m.name);
+    if (!raw.length) { wrap.hidden = true; host.innerHTML = ''; return; }
+    /* Kuma monitor names are internal keys ('photos', 'openwebui', 'mysweetpea.cc').
+       Label each row with the member-facing service name when one matches. */
+    const fleetLabel = (name) => {
+      const n = String(name).toLowerCase();
+      if (n === 'mysweetpea.cc') return 'Website';
+      const svcs = (window.SERVICES || []);
+      for (let i = 0; i < svcs.length; i++) {
+        if ((svcs[i].mon || []).some((k) => n.indexOf(String(k).toLowerCase()) >= 0)) return svcs[i].name;
+      }
+      return name;
+    };
+    host.innerHTML = raw.map((m) => {
       const pct = (typeof m.up24 === 'number' && isFinite(m.up24)) ? Math.max(0, Math.min(100, m.up24)) : null;
       const down = m.current === false;
       const col = down || (pct != null && pct < 97) ? 'var(--down)'
@@ -4197,7 +4208,7 @@ function mspSessionBanner() {
       const label = pct == null ? '—' : (pct >= 99.95 ? '100%' : pct.toFixed(pct >= 99.5 ? 1 : 2).replace(/\.?0+$/, '') + '%');
       return '<span class="st-fleet-row' + (down ? ' down' : '') + '" title="' + esc(m.name) + ': ' + (pct == null ? 'no data' : pct + '% uptime, last 24h') + '">' +
         '<i class="st-fleet-dot" style="background:' + col + '"></i>' +
-        '<span class="st-fleet-name">' + esc(m.name) + '</span>' +
+        '<span class="st-fleet-name">' + esc(fleetLabel(m.name)) + '</span>' +
         '<span class="st-fleet-pct">' + label + '</span></span>';
     }).join('');
     wrap.hidden = false;
@@ -5809,7 +5820,7 @@ function relFuture(v) {
   var MSP_SVC_KW = {
     'Jellyfin':    'netflix media server movies tv shows streaming plex watch',
     'Nextcloud':   'google drive files storage documents calendar contacts sync dropbox',
-    'Immich':      'google photos photos pictures videos immich library memories',
+    'Immich':      'google photos photos pictures videos immich library memories backup backups',
     'Vaultwarden': '1password lastpass passwords vault credentials bitwarden',
     'Element':     'matrix chat messaging discord slack element call rooms',
     'AFFiNE':      'notion evernote notes docs documents wiki knowledge whiteboard',
@@ -7359,6 +7370,29 @@ html[data-theme="light"] #sec-services .svhead .sv-upsum .sdot{background:var(--
 }
 
 #panel-services .sv-orb-shell .unpin{top:-4px;right:calc(50% - 21px)}
+</style>
+
+<style id="audit-fixes-20261217">
+/* ===== Audit fixes 2026-12-17 ===== */
+/* 1. Dark-mode logos: vaultwarden + affine are black art, openwebui is a black disc —
+   invisible on the dark card (every renderer: card, home rail, chips, guide nav).
+   Invert only when the theme is dark; light keeps the originals. */
+html:not([data-theme="light"]) img[src$="/vaultwarden.svg"],
+html:not([data-theme="light"]) img[src$="/affine.svg"],
+html:not([data-theme="light"]) img[src$="/openwebui.svg"]{filter:invert(1) brightness(1.2)}
+html:not([data-theme="light"]) #panel-services .sv-card.isdev img[src$="/affine.svg"]{filter:grayscale(.55) opacity(.8) invert(1) brightness(1.2)}
+html:not([data-theme="light"]) #guide-nav .svc-guide-chip.isdev img[src$="/affine.svg"]{filter:grayscale(1) opacity(.55) invert(1) brightness(1.2)}
+/* 2. 761-1099px nav band: the tab row scrolls when it cannot fit; the v2 restyle hid
+   the scrollbar cue, so Contact sat clipped with no affordance. Restore the thin bar. */
+@media(min-width:761px) and (max-width:1099px){
+  .nav-tabs{scrollbar-width:thin;scrollbar-color:rgba(151,146,255,.35) transparent}
+  .nav-tabs::-webkit-scrollbar{height:4px;display:block}
+  .nav-tabs::-webkit-scrollbar-thumb{background:rgba(151,146,255,.35);border-radius:2px}
+}
+/* 3. Pointer targets: desktop footer links and the inline ob-link measured 19-21px tall. */
+.dash-footer .footer-col a{display:inline-flex;align-items:center;min-height:24px}
+.ob-link{padding:3px 0}
+.ct3-mail{display:inline-flex;align-items:center;min-height:24px}
 </style>
 
 </body></html>
