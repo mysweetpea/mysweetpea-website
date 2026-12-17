@@ -4736,7 +4736,7 @@ function mspSessionBanner() {
         '<div class="meta">' + state + '<span class="sv-cat">' + esc(catLabel) + '</span></div>' +
         cta;
       return '<div class="sv-card' + (s.dev ? ' isdev' : svState.monmap[s.name] === false ? ' isdown' : '') + '">' +
-        (s.dev ? '' : '<a class="sv-card-hit" ' + svcLinkAttrs(s) + ' aria-label="' + ((s.noWeb && GUIDES[s.key]) ? 'Open the ' + esc(s.name) + ' setup guide' : 'Open ' + esc(s.name)) + '" onclick="window.svTrack(\'' + esc(s.name) + '\')"></a>') + inner + '</div>';
+        (s.dev ? '' : '<a class="sv-card-hit" ' + svcLinkAttrs(s) + ' tabindex="-1" aria-hidden="true" onclick="window.svTrack(\'' + esc(s.name) + '\')"></a>') + inner + '</div>';
     }).join('');
   };
   if (!window.__svGuideWire) {
@@ -4937,7 +4937,7 @@ function mspSessionBanner() {
     const live = SERVICES.filter(function (s) { return !s.dev; });
     const up = live.filter(function (s) { return svIsUp(s.name); }).length;
     const soon = SERVICES.length - live.length;
-    const nums = SERVICES.map(function (s) { return parseFloat(svUp24(s.name)); }).filter(function (n) { return !isNaN(n); });
+    const nums = live.map(function (s) { return parseFloat(svUp24(s.name)); }).filter(function (n) { return !isNaN(n); });
     const avg = nums.length ? (nums.reduce(function (a, b) { return a + b; }, 0) / nums.length).toFixed(1) : null;
     txt.innerHTML = up + ' live' + (soon ? ' \u00b7 ' + soon + ' soon' : '') + (avg ? '<span class="sv-us-avg"> \u00b7 ' + avg + '% 24h</span>' : '');
     pill.hidden = false;
@@ -7088,6 +7088,7 @@ html[data-theme="light"] .pf-main .pf-save-row .b-go{background:var(--primary-di
 #sec-services .svhead .tier-badge{font-family:'Instrument Serif',Georgia,serif;font-size:.68rem;font-weight:400;color:var(--gold);background:var(--gold-bg);border:1px solid var(--gold-line);border-radius:99px;padding:2px 9px;display:inline-flex;align-items:center;gap:4px;line-height:1.2}
 #sec-services .svhead .tier-badge svg{width:11px;height:11px}
 #sec-services .svhead .sv-upsum{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(69,214,200,.26);background:rgba(69,214,200,.06);border-radius:99px;padding:4px 9px;font-family:'JetBrains Mono',monospace;font-size:.5rem;font-weight:600;letter-spacing:.03em;color:var(--sage);white-space:nowrap}
+#sec-services .svhead .sv-upsum[hidden]{display:none}
 #sec-services .svhead .sv-upsum .sdot{width:6px;height:6px}
 #sec-services .svhead .sv-ghostbtn{background:none;border:0;color:var(--text-dim);font:inherit;font-size:.64rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer;padding:0;white-space:nowrap}
 #sec-services .svhead .sv-ghostbtn:hover{color:var(--text)}
@@ -7257,8 +7258,7 @@ html[data-theme="light"] #sec-services .svhead .sv-upsum .sdot{background:var(--
   #panel-services .sv-foot-note{font-size:.47rem;margin-top:7px}
   #sec-uptime{padding:13px 12px;border-radius:16px}
 }
-</style>
-<style id="services-refined-bento-fixes">
+
 #panel-services .sv-orb-shell{width:100%;height:auto}
 #panel-services .sv-glance{padding:10px 11px 9px;gap:4px}
 #panel-services .sv-orbs{gap:4px}
@@ -7267,18 +7267,18 @@ html[data-theme="light"] #sec-services .svhead .sv-upsum .sdot{background:var(--
 #panel-services .sv-glance .sv-glbl{font-size:.42rem}
 #panel-services .sv-chip{height:24px}
 #panel-services .sv-glance .sv-toolbar{padding-top:6px;gap:4px}
-#panel-services .sv-glance .sv-fchip.sv-sort{width:auto!important;min-width:0;flex:none;order:0;height:25px;padding:0 8px;border-radius:99px;gap:4px;background:var(--card)!important;box-shadow:none!important;margin-left:auto;transform:none!important}
-#panel-services .sv-glance .sv-fchip.sv-sort:hover{transform:none!important;border-color:var(--border-primary);box-shadow:none!important}
+#panel-services .sv-glance .sv-fchip.sv-sort{width:auto;min-width:0;flex:none;order:0;height:25px;padding:0 8px;border-radius:99px;gap:4px;background:var(--card);box-shadow:none;margin-left:auto;transform:none}
+#panel-services .sv-glance .sv-fchip.sv-sort:hover{transform:none;border-color:var(--border-primary);box-shadow:none}
 #panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-ico{width:auto;height:24px;border-radius:0;background:none;color:var(--text-dim)}
 #panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-ico svg{width:10px;height:10px}
-#panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-val{font-size:.54rem!important;font-weight:600!important;min-width:0!important;flex:none!important;text-align:left!important;background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--text-dim)}
+#panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-val{font-size:.54rem;font-weight:600;min-width:0;flex:none;text-align:left;background:none;-webkit-text-fill-color:currentColor;color:var(--text-dim)}
 #panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-car{width:auto;height:auto;border-radius:0;background:none;font-size:.48rem;color:var(--text-dim)}
 #panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-car::before{content:none}
 #sv-spot{min-height:150px}
 #sv-spot > .btn{align-self:flex-end}
-@media (max-width:768px){
-  #panel-services .sv-glance .sv-toolbar .sv-sort{order:0!important;width:auto!important;margin-left:auto!important;padding:0 8px!important}
-  #panel-services .sv-sort-val{display:none}
+@media (max-width:760px){
+  #panel-services .sv-glance .sv-toolbar .sv-sort{order:0;width:auto;margin-left:auto;padding:0 8px}
+  #panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-val{display:none}
   #panel-services .sv-card .sv-cat{display:none}
   #panel-services .sv-card .meta{gap:4px}
   #panel-services .sv-glance{padding:9px 10px 8px;gap:4px}
@@ -7287,5 +7287,8 @@ html[data-theme="light"] #sec-services .svhead .sv-upsum .sdot{background:var(--
   #panel-services .sv-chip{height:23px}
   #panel-services .sv-glance .sv-fchip.sv-sort{height:24px;padding:0 7px}
 }
+
+#panel-services .sv-orb-shell .unpin{top:-4px;right:calc(50% - 21px)}
 </style>
+
 </body></html>
