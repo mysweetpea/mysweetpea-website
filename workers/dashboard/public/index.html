@@ -2101,7 +2101,7 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('.gp-jump');
   if (!b) return;
   e.preventDefault();
-  var tab = b.getAttribute('data-jump') || 'media';
+  var tab = b.getAttribute('data-jump') || 'guides';
   try { setTab(tab); } catch (err) { location.hash = '#' + tab; }
 });
 </script>
@@ -2471,7 +2471,7 @@ function ceremony(flowSlug, label) {
   toast(label + ' opened — complete it in the popup');
 }
 // ===== PHASE 9: TABS + shared pure helpers (top-level: palette block reuses them) =====
-const TABS = ['home', 'media', 'services', 'stats', 'guides', 'contact'];
+const TABS = ['home', 'services', 'stats', 'guides', 'contact'];
 // API lists are untrusted: drop null/scalar entries once, before any renderer.
 const validObjects = (v) => Array.isArray(v) ? v.filter((x) => x && typeof x === 'object' && !Array.isArray(x)) : [];
 const safeHttpUrl = (v) => { try { const u = new URL(String(v || '')); return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : ''; } catch (e) { return ''; } };
@@ -2479,7 +2479,7 @@ const safeHttpUrl = (v) => { try { const u = new URL(String(v || '')); return (u
 // module scope — the hashchange handler needs it too (was function-scoped
 // inside setTab, so hash navigation threw ReferenceError. Fixed Sep 14.)
 const EXTRA_TABS = ['account'];
-const TAB_LABELS = { home: 'Home', stats: 'Statistics', media: 'Media', services: 'Services', guides: 'Guides', contact: 'Contact', account: 'Account' };
+const TAB_LABELS = { home: 'Home', stats: 'Statistics', services: 'Services', guides: 'Guides', contact: 'Contact', account: 'Account' };
 let currentTab = 'home';
 // Mirror onto window for observability/tests (the module-scoped let is otherwise
 // invisible to devtools probes). Kept in sync by setTab.
@@ -2532,6 +2532,7 @@ function retireBootAnim() {
 function setTab(name, opts) {
   opts = opts || {};
   if (name === 'security') name = 'account';
+  if (name === 'media') name = 'guides';
   if (TABS.indexOf(name) < 0 && EXTRA_TABS.indexOf(name) < 0) name = 'home';
   const prev = currentTab;
   currentTab = name;
@@ -2542,14 +2543,6 @@ function setTab(name, opts) {
     if (b) { b.classList.toggle('active', t === name); b.setAttribute('aria-selected', t === name ? 'true' : 'false'); }
     if (p) p.hidden = t !== name;
   });
-  // The Moonfin setup card loads on the first Media visit — deferred from boot so a
-  // home-only session never provisions anything. It sits OUTSIDE the change
-  // check below: a session that restores straight into Media (or a link that
-  // lands there) never fires a tab CHANGE, so the card sat on its skeleton
-  // forever. mpLoadPin guards itself, so calling it on every sync is free.
-  if (name === 'media') {
-    try { if (typeof window.mpLoadPin === 'function') window.mpLoadPin(); } catch (e) {}
-  }
   if (prev !== name) {
     // BLINK FIX (Sep 15): the moment a switch happens, retire the boot entrance
     // animation so that when .tp-enter is removed 750ms later, control can never
@@ -2613,7 +2606,7 @@ window.setTab = setTab;
   };
   window.updateFooterStatus();
 function goSection(id) {
-  const map = { 'sec-media': 'media', 'sec-services': 'services', 'sec-uptime': 'services', 'sec-recovery': 'account', 'sec-sessions': 'account', 'sec-apps': 'account', 'sec-activity': 'account', 'sec-account': 'account', 'sec-status': 'home', 'stats': 'stats', 'sec-spirit': 'account' };
+  const map = { 'sec-media': 'guides', 'sec-services': 'services', 'sec-uptime': 'services', 'sec-recovery': 'account', 'sec-sessions': 'account', 'sec-apps': 'account', 'sec-activity': 'account', 'sec-account': 'account', 'sec-status': 'home', 'stats': 'stats', 'sec-spirit': 'account' };
   if (map[id]) setTab(map[id]);
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3222,7 +3215,7 @@ function guidePinBlockHtml() {
     '<p class="gpin-cap gpin-qc-cap">Moonfin Quick Connect</p>' +
     '<p class="gpin-hint">Open Quick Connect in Moonfin on your device \u2014 it shows a 6-digit code. Enter that code here and tap Approve; the device signs in by itself.</p>' +
     qcApproveHtml('gpin') +
-    '<p class="gpin-err" id="gpin-err" hidden>Could not load your setup just now. <button type="button" class="gp-jump" data-jump="media">Open the Media tab</button></p>' +
+    '<p class="gpin-err" id="gpin-err" hidden>Could not load your setup just now. <button type="button" class="mp-btn pwg-ghost" id="gpin-retry" onclick="mspGuidePinFill(true)">Try again</button></p>' +
     '</div>';
 }
 let gpinLoaded = false;
@@ -3266,7 +3259,7 @@ async function mspGuidePinFill(force) {
 window.mspGuidePinFill = mspGuidePinFill;   /* the guides wiring lives in a nested scope */
 function guideStepHtml(s, i) {
   return '<div class="svc-guide-step"><span class="svc-guide-num">' + (i + 1) + '</span><div class="svc-guide-body"><h4>' + esc(s.title) + '</h4><p>' +
-      esc(s.text).replace(/\[\[from here\]\]/g, '<button type="button" class="gp-jump" data-jump="media">from here</button>') + '</p>' +
+      esc(s.text).replace(/\[\[from here\]\]/g, '<button type="button" class="gp-jump" data-jump="guides">from here</button>') + '</p>' +
     (s.url && s.btn ? '<a class="svc-guide-btn" href="' + esc(mspCfgUrl(s.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(s.btn) + '</a>' : '') +
     '</div></div>';
 }
@@ -3512,13 +3505,12 @@ function mspSessionBanner() {
     '<button type="button" class="dh-chip" data-dh-act="bug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/></svg>Bug</button>' +
     '<button type="button" class="dh-chip" data-dh-act="suggest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Suggest</button>' +
     '</div>' +
-    '<div class="dh-grp"><div class="dh-gl dh-i" style="--i:2"><span>Navigate</span><span>6</span></div>' +
+    '<div class="dh-grp"><div class="dh-gl dh-i" style="--i:2"><span>Navigate</span><span>5</span></div>' +
     '<a class="dh-row dh-i" style="--i:3" href="#home" data-dh-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a>' +
-    '<a class="dh-row dh-i" style="--i:4" href="#media" data-dh-tab="media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg><span>Media</span></a>' +
-    '<a class="dh-row dh-i" style="--i:5" href="#services" data-dh-tab="services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Services</span></a>' +
-    '<a class="dh-row dh-i" style="--i:6" href="#stats" data-dh-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Statistics</span></a>' +
-    '<a class="dh-row dh-i" style="--i:7" href="#guides" data-dh-tab="guides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Guides</span></a>' +
-    '<a class="dh-row dh-i" style="--i:8" href="#contact" data-dh-tab="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 6L22 7"/></svg><span>Contact</span></a>' +
+    '<a class="dh-row dh-i" style="--i:4" href="#services" data-dh-tab="services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Services</span></a>' +
+    '<a class="dh-row dh-i" style="--i:5" href="#stats" data-dh-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Statistics</span></a>' +
+    '<a class="dh-row dh-i" style="--i:6" href="#guides" data-dh-tab="guides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Guides</span></a>' +
+    '<a class="dh-row dh-i" style="--i:7" href="#contact" data-dh-tab="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 6L22 7"/></svg><span>Contact</span></a>' +
     '</div>' +
     '<div class="dh-grp"><div class="dh-gl dh-i" style="--i:9"><span>Your account</span><span>3</span></div>' +
     '<a class="dh-row dh-i" style="--i:10" href="#account" data-dh-tab="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Account &amp; security</span></a>' +
@@ -3569,10 +3561,6 @@ function mspSessionBanner() {
     '<section id="sec-stats-charts" hidden aria-label="Library charts"><p class="eyebrow">By the numbers</p><div id="stats-charts" aria-live="polite"></div><noscript><p class="dim">Charts need JavaScript — the totals above still show.</p></noscript></section>' +
     '<div id="stats-services" aria-live="polite"></div></section>' +
     '</div>' +
-    '</div>' +
-    '<div class="tabpanel" id="panel-media" role="tabpanel" aria-labelledby="tab-media">' +
-    '<div class="md-head"><p class="eyebrow">Media</p><h2 class="md-title">Watch in Moonfin<span class="md-dot">.</span></h2></div>' +
-    '<section class="card mp-card" id="sec-pin"><p class="eyebrow">Watch on your devices</p><h3>Your Moonfin setup</h3><div id="pin-body"><div class="skel"></div></div></section>' +
     '</div>' +
     '<div class="tabpanel" id="panel-services" role="tabpanel" aria-labelledby="tab-services">' +
     '<section class="card" id="sec-services"><div class="svhead"><p class="eyebrow">Services</p><h3>Services<span class="tier-echo" id="tier-echo-services"></span></h3><span class="spacer"></span><span class="sv-upsum" id="sv-upsum" hidden><span class="sdot ok"></span><span id="sv-upsum-txt"></span></span><button type="button" class="sv-ghostbtn" onclick="window.openSuggestDialog()">+ Suggest a service</button></div>' +
@@ -3661,7 +3649,7 @@ function mspSessionBanner() {
     '<dialog id="bug-dialog"><div class="dlg-h"><h3>Report a bug</h3><button type="button" class="dlg-x" id="bug-close" aria-label="Close">&#10005;</button></div>' +
     '<p class="dim sgf-note">Something broken? Tell me what happened — it lands straight on my desk.</p>' +
     '<form id="bug-form" class="sgf">' +
-    '<div><label for="bug-where">Where did it happen?<span class="req">required</span></label><input type="text" id="bug-where" name="where" maxlength="80" placeholder="e.g. Media tab, search box"/></div>' +
+    '<div><label for="bug-where">Where did it happen?<span class="req">required</span></label><input type="text" id="bug-where" name="where" maxlength="80" placeholder="e.g. Services tab, search box"/></div>' +
     '<div><label for="bug-what">What went wrong?<span class="req">required</span></label><textarea id="bug-what" name="what" rows="5" maxlength="2000" placeholder="What you did, what you expected, what happened instead"></textarea></div>' +
     '<div class="rf-actions"><button type="submit" class="sgf-submit" id="bug-send" disabled>Send report</button></div>' +
     '</form></dialog></div>';
@@ -4082,11 +4070,12 @@ function mspSessionBanner() {
     const hAll = (location.hash || '').replace(/^#/, '');
     let h = hAll.split('/')[0];   /* #guides/<key> selects the tab too */
     if (h === 'security') h = 'account';
+    if (h === 'media') h = 'guides';
     const ALL_TABS = TABS.concat(EXTRA_TABS);
     if (ALL_TABS.indexOf(h) >= 0) initialTab = h;
     else {
       const rawSaved = localStorage.getItem('msp-tab');
-      const saved = rawSaved === 'security' ? 'account' : rawSaved;
+      const saved = rawSaved === 'security' ? 'account' : (rawSaved === 'media' ? 'guides' : rawSaved);
       if (saved && ALL_TABS.indexOf(saved) >= 0) initialTab = saved;
     }
   } catch (e) {}
@@ -4095,6 +4084,7 @@ function mspSessionBanner() {
     const hAll = (location.hash || '').replace(/^#/, '');
     let h = hAll.split('/')[0];
     if (h === 'security') h = 'account';
+    if (h === 'media') h = 'guides';
     if ((TABS.concat(EXTRA_TABS)).indexOf(h) >= 0 && h !== currentTab) setTab(h, { fromHash: true });
     /* #guides/<key> = land on that service's setup guide */
     const gk = hAll.split('/')[1];
@@ -4847,47 +4837,7 @@ function mspSessionBanner() {
       apiGet('/api/status').then((d) => hmApplyDots((d && d.monitors) || [])).catch(() => {});
     } catch (e) {}
   }
-  /* ── Moonfin setup card ──────────────────────────────────────────────
-     Shows the member's server address and the Quick Connect approver.
-     /api/media/pin is IDEMPOTENT — the shim hands back the same persona
-     setup — so this is safe to call on every visit. */
-  let mpPinLoaded = false;
-  let mpPinGen = 0; // bumped when the cached card is invalidated
-
-  function mpPinRender(body, d) {
-    const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
-    body.innerHTML =
-      '<div class="mp-main">' +
-      '<div class="mp-panel"><p class="mp-label">Server address</p>' +
-      '<div class="mp-row"><code id="mp-server">' + esc(d.mount || '') + '</code></div>' +
-      '<button type="button" class="mp-btn mp-copybtn" id="mp-copy">' + COPY_ICON + ' Copy address</button></div>' +
-      '<div class="mp-panel"><p class="mp-label">Moonfin Quick Connect</p>' +
-      '<p class="mp-sub">Open Quick Connect in Moonfin on your TV, phone or computer \u2014 it shows a 6-digit code. Enter it here and that device signs in by itself \u2014 nothing to type on the remote.</p>' +
-      qcApproveHtml('mp') + '</div>' +
-      '<p class="mp-sub"><b>Not your MySweetPea password.</b> Quick Connect only signs you in to Moonfin. Brand-new accounts can take a minute &mdash; if Moonfin says the code is wrong, wait a moment and try again.</p>' +
-      '<ol class="mp-steps">' +
-      '<li>Open <strong>Moonfin</strong> and choose <strong>Add Server</strong> \u2192 <strong>Server Address</strong>.</li>' +
-      '<li>Paste the address above, tap <strong>Connect</strong>, then <strong>Continue</strong>.</li>' +
-      '<li>Choose <strong>Quick Connect</strong> in Moonfin \u2014 it shows a 6-digit code. Enter that code in <strong>Moonfin Quick Connect</strong> above and tap <strong>Approve</strong>.</li>' +
-      '</ol></div>';
-    const CHECK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-    function mpCopy(btn, getText, label) {
-      if (!btn) return;
-      btn.addEventListener('click', async () => {
-        const orig = btn.innerHTML;
-        try { await navigator.clipboard.writeText(getText()); btn.innerHTML = CHECK_ICON + ' Copied'; }
-        catch (e) { btn.innerHTML = CHECK_ICON + ' Select and copy'; }
-        btn.classList.add('is-copied');
-        setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('is-copied'); }, 1800);
-      });
-    }
-    mpCopy(document.getElementById('mp-copy'), () => {
-      const t = document.getElementById('mp-server');
-      return t ? t.textContent : '';
-    }, 'Copy address');
-    qcWireApprove('mp');
-  }
-
+  /* ── Moonfin setup values (Guides → Moonfin; /api/media/pin is idempotent) ── */
   const MP_CACHE_KEY = 'msp_setup_v4:' + String(me.username).toLowerCase();
   /* The cached card is a paint-in-place hint ONLY. It used to live forever in
      one tab's sessionStorage, so a changed address or a rotated code kept
@@ -4903,11 +4853,7 @@ function mspSessionBanner() {
     } catch (e) { return null; }
   }
   window.mpPinInvalidate = function () {
-    // Name changed elsewhere: drop the cached card so the next Media visit
-    // re-provisions instead of repainting a stale persona name. The generation
-    // bump makes an in-flight response unable to re-cache the old card.
-    mpPinGen++;
-    mpPinLoaded = false;
+    // Name changed elsewhere: drop the cached values so the guide re-provisions.
     try { sessionStorage.removeItem(MP_CACHE_KEY); } catch (e) { /* private mode */ }
   };
   /* One loader for the setup values — the Media card and the Moonfin guide read
@@ -4928,35 +4874,6 @@ function mspSessionBanner() {
     }
     return d;
   };
-  window.mpLoadPin = async function (force) {
-    const body = document.getElementById('pin-body');
-    if (!body || (mpPinLoaded && !force)) return;
-    mpPinLoaded = true;
-    const gen = mpPinGen;
-    // Paint the card from this session's last response before the network
-    // answers — the fetch stays authoritative and overwrites it a moment later.
-    const cached = mpCacheRead();
-    if (cached && cached.mount) mpPinRender(body, cached); // key is already scoped to this member
-    else body.innerHTML = '<div class="skel"></div>';
-    let d = {};
-    try {
-      d = await window.mpPinData(true);
-      if (gen !== mpPinGen) return; // invalidated while this request was in flight
-      if (d.ok === false) {
-        body.innerHTML = '<p class="mp-sub">' + esc(d.message || 'Media access is not part of your tier.') + '</p>';
-        return;
-      }
-      mpPinRender(body, d);
-    } catch (e) {
-      if (gen !== mpPinGen) return; // a newer load owns the card now
-      mpPinLoaded = false; // allow a retry
-      body.innerHTML = '<p class="mp-sub">' + esc(e.message || 'Something went wrong.') +
-        '</p><button type="button" class="mp-btn" id="mp-retry">Try again</button>';
-      const b = document.getElementById('mp-retry');
-      if (b) b.addEventListener('click', () => window.mpLoadPin(true));
-    }
-  };
-
   /* ONE continue-watching fetch for the hero and the rail. Two independent
      calls could disagree (SWR hands the first caller a stale entry and
      refreshes in the background), which left the rail hidden under a hero
@@ -5658,7 +5575,6 @@ function relFuture(v) {
   /* Per-tab descriptions (restores the info the old hardcoded list had) */
   var MSP_TAB_DESC = {
     home: 'Overview, updates & quick actions',
-    media: 'Jellyfin library',
     services: 'Service launcher & status',
     stats: 'Watch time & what you watched',
     guides: 'Step-by-step setup guides',
