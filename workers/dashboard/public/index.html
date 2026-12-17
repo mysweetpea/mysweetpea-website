@@ -1926,36 +1926,84 @@ html[data-theme="light"] #mf-dialog .mf-btn.primary{background:linear-gradient(1
  #mf-dialog .dlg-x{width:44px;height:44px}
 }
 @media(prefers-reduced-motion:reduce){#mf-dialog[open]{animation:none}#mf-dialog .dlg-x:hover{transform:none}}
-/* Edit profile modal (combined form) */
-.mcard.pf-wide{width:min(580px,94vw);display:flex;flex-direction:column;overflow:hidden;max-height:88vh;max-height:88dvh}
-.pf-field{margin-bottom:12px}
-.pf-field label{display:block;font-size:.8rem;font-weight:600;margin-bottom:6px}
-.mcard .pf-field input,.mcard .pf-field .pw-wrap input{margin-bottom:0}
-.pf-static{display:block;color:var(--text);font-size:1.02rem;font-weight:600;padding:2px 0 0}
-.pf-note{display:block;color:var(--text-dim);font-size:.76rem;line-height:1.45;margin-top:6px}
-.rc-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-.rc-list code{background:rgba(10,11,16,.6);border:1px solid rgba(151,146,255,.18);border-radius:9px;padding:10px 8px;text-align:center;font-family:var(--mono);font-size:.96rem;letter-spacing:.04em;color:var(--text)}
-@media(max-width:520px){.rc-list{grid-template-columns:1fr}}
-/* combined edit-profile form */
+/* Edit profile modal — Split Studio */
+.mcard.pf-wide{width:min(720px,95vw);padding:0;display:flex;flex-direction:column;overflow:hidden;max-height:88vh;max-height:88dvh;position:relative}
+.pf-shell{position:relative;display:flex;min-height:0;flex:1;overflow:hidden}
+.pf-rail{width:218px;flex:none;padding:22px 18px 18px;background:linear-gradient(170deg,rgba(139,126,246,.19),rgba(69,214,200,.06) 58%,rgba(20,22,38,.5));border-right:1px solid var(--border);display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+.pf-rail::before{content:'';position:absolute;right:-30px;top:-38px;width:130px;height:130px;background:radial-gradient(circle,rgba(139,126,246,.24),transparent 68%);pointer-events:none}
+.pf-rail-id{display:flex;flex-direction:column;gap:8px;min-width:0;position:relative}
+.pf-rail-av{width:58px;height:58px;font-size:1.65rem;flex:none;box-shadow:0 0 0 2px rgba(139,126,246,.35),0 10px 26px -10px rgba(69,214,200,.45)}
+.pf-rail-copywrap{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pf-rail-name{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.55rem;line-height:1.02;margin:0;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-rail-tier{display:inline-flex;align-self:flex-start;min-width:0}
+.pf-rail-desc{font-size:.78rem;line-height:1.5;color:var(--text-dim);margin:4px 0 2px}
+.pf-rail-facts{display:flex;flex-direction:column;gap:10px;margin-top:8px;padding-top:12px;border-top:1px solid var(--border)}
+.pf-fact{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pf-fact span{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint)}
+.pf-fact b{font-size:.76rem;font-weight:500;color:var(--text);overflow-wrap:anywhere;line-height:1.32}
+.pf-rail-note{margin-top:auto;padding-top:12px;border-top:1px solid var(--border);display:flex;align-items:flex-start;gap:7px;font-size:.72rem;line-height:1.45;color:var(--text-faint)}
+.pf-rail-note svg{width:13px;height:13px;flex:none;margin-top:2px;color:var(--sage)}
+.pf-main{flex:1;min-width:0;display:flex;flex-direction:column;padding:20px 22px 16px;overflow:hidden}
+.pf-main-head{flex:none}
+.pf-kicker{display:block;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.58rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--text-dim);margin-bottom:2px}
+.pf-main h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.55rem;line-height:1.03;margin:0 0 2px;color:var(--text)}
+.pf-main .sub{color:var(--text-dim);font-size:.8rem;line-height:1.45;margin:0 0 2px}
+.pf-close{position:absolute;top:14px;right:14px;z-index:4;width:36px;height:36px;border-radius:50%;border:1px solid var(--border-primary);background:rgba(139,126,246,.10);color:var(--text-dim);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.pf-close:hover{background:rgba(139,126,246,.18);color:var(--text);border-color:var(--primary)}
+.pf-close svg{width:14px;height:14px}
 .mcard.pf-wide .pf-form{display:flex;flex-direction:column;min-height:0;flex:1}
-.pf-scroll{overflow-y:auto;min-height:0;padding-right:4px;margin-right:-4px;padding-bottom:8px;-webkit-overflow-scrolling:touch}
-.pf-lbl{display:block;font-size:.8rem;font-weight:600;margin-bottom:6px}
-.pf-sublabel{margin-top:8px}
-.pf-sec{font-size:.76rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--text-dim);margin:18px 0 10px;padding-top:14px;border-top:1px solid rgba(151,146,255,.12)}
-.pf-sec:first-of-type{margin-top:2px;padding-top:0;border-top:0}
-.pf-field .pf-static + label + input,.pf-field .pf-sublabel + input{margin-top:6px}
+.pf-scroll{overflow-y:auto;min-height:0;flex:1;padding:2px 4px 6px 0;margin-right:-4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.pf-field{margin-bottom:10px}
+.pf-field label,.pf-lbl{display:block;font-size:.78rem;font-weight:600;margin-bottom:5px;color:var(--text)}
+.mcard .pf-field input,.mcard .pf-field .pw-wrap input{margin-bottom:0}
+.pf-main .pf-field input{padding:9px 12px;font-size:.88rem;border-radius:10px}
+.pf-static{display:block;color:var(--text);font-size:.95rem;font-weight:600;padding:6px 11px;border:1px dashed var(--border-primary);border-radius:10px;background:rgba(139,126,246,.07)}
+.pf-note{display:block;color:var(--text-dim);font-size:.72rem;line-height:1.42;margin-top:5px}
+.pf-sec{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.6rem;font-weight:600;letter-spacing:.17em;text-transform:uppercase;color:var(--text-dim);margin:12px 0 7px}
+.pf-sec::after{content:'';height:1px;flex:1;background:var(--border)}
+.pf-sec:first-child{margin-top:6px}
+.pf-sec .pf-opt{font-family:inherit;font-size:.54rem;font-weight:500;letter-spacing:.06em;color:var(--text-faint)}
+.pf-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pf-cur-m{display:none}
+.pf-sublabel{margin-top:6px}
 .pwf.pf-pwgrid{grid-template-columns:1fr 1fr;gap:12px;margin:0}
-.pf-save-row{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
-.pf-save-row .b-cancel,.pf-save-row .b-go{border-radius:10px;padding:10px 18px;font-size:.88rem;cursor:pointer;font-weight:600}
+.pf-pwgrid>div{min-width:0}
+.pf-pwgrid label{display:block;font-size:.78rem;font-weight:600;margin-bottom:5px;color:var(--text)}
+.pf-pwgrid input{width:100%;background:var(--bg);border:1px solid rgba(151,146,255,.2);border-radius:10px;color:var(--text);padding:9px 12px;font:inherit;font-size:.88rem;outline:none;transition:border-color .25s}
+.pf-pwgrid input:focus{border-color:var(--primary)}
+.pf-save-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;flex:none}
+.pf-save-note{font-size:.72rem;color:var(--text-faint);line-height:1.35;margin-right:auto}
+.pf-btns{display:flex;gap:8px;margin-left:auto}
+.pf-save-row .b-cancel,.pf-save-row .b-go{border-radius:10px;padding:9px 16px;font-size:.82rem;cursor:pointer;font-weight:600}
 .pf-save-row .b-cancel{border:1px solid rgba(151,146,255,.2)!important;background:transparent;color:var(--text-dim)}
 .pf-save-row .b-go{border:0;background:var(--primary);color:var(--bg)}
 .pf-save-row .b-go:hover:not(:disabled){background:var(--primary-bright)}
 .pf-save-row .b-go:disabled{opacity:.55;cursor:wait}
-@media(max-width:640px){
- .mcard.pf-wide{width:calc(100vw - 24px);padding:22px 18px}
- .pwf.pf-pwgrid{grid-template-columns:1fr}
- .pf-save-row .b-cancel,.pf-save-row .b-go{flex:1 1 0;min-width:0;padding:10px 12px}
+@media(max-width:700px){
+  .mcard.pf-wide{width:calc(100vw - 24px);max-height:88dvh}
+  .pf-shell{flex-direction:column}
+  .pf-rail{width:auto;flex-direction:row;align-items:center;gap:10px;padding:14px 54px 12px 16px;border-right:0;border-bottom:1px solid var(--border);overflow:visible}
+  .pf-rail::before{height:140px}
+  .pf-rail-id{flex-direction:row;align-items:center;gap:10px}
+  .pf-rail-av{width:44px;height:44px;font-size:1.25rem}
+  .pf-rail-name{font-size:1.25rem}
+  .pf-rail-desc,.pf-rail-facts,.pf-rail-note{display:none}
+  .pf-main{padding:10px 16px}
+  .pf-main h3{font-size:1.35rem}
+  .pf-main .sub{display:none}
+  .pf-sec{margin:8px 0 5px}
+  .pf-field{margin-bottom:7px}
+  .pf-close{top:10px;right:10px;width:36px;height:36px}
+  .pf-grid2{grid-template-columns:1fr;gap:0}
+  .pf-cur-m{display:none}
+  .pwf.pf-pwgrid{grid-template-columns:1fr}
+  .pf-save-note{display:none}
+  .pf-btns{flex:1;margin-left:0;width:100%}
+  .pf-save-row .b-cancel,.pf-save-row .b-go{flex:1 1 0;min-width:0;padding:10px 12px}
 }
+.rc-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.rc-list code{background:rgba(10,11,16,.6);border:1px solid rgba(151,146,255,.18);border-radius:9px;padding:10px 8px;text-align:center;font-family:var(--mono);font-size:.96rem;letter-spacing:.04em;color:var(--text)}
+@media(max-width:520px){.rc-list{grid-template-columns:1fr}}
 </style>
 <div id="pw-gate" hidden>
   <div class="pwg-card" role="dialog" aria-modal="true" aria-labelledby="pwg-h" tabindex="-1">
@@ -4185,28 +4233,43 @@ function mspSessionBanner() {
   window.openProfileModal = (startTab) => {
     const eyeBtn = (id) => '<button type="button" class="pw-eye" data-eye="' + id + '" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>';
     modal(
-      '<h3>Edit profile</h3>' +
-      '<p class="sub">Update your username, email, or password — change anything and save once.</p>' +
-      '<form id="pf-form" class="pf-form" novalidate>' +
-        '<div class="pf-scroll">' +
-          '<div class="pf-sec">Account</div>' +
-          '<div class="pf-field"><span class="pf-lbl">Current username</span>' +
-            '<div class="pf-static" id="pf-username-cur">@' + esc(me.username || '') + '</div>' +
-            '<div id="pf-un-new"><label for="pf-un-input" class="pf-sublabel">New username <span class="dim" style="font-weight:400">(optional)</span></label>' +
-            '<input id="pf-un-input" type="text" autocomplete="off" spellcheck="false" maxlength="30" placeholder="lowercase letters, digits, . - _"/></div>' +
-            '<span class="pf-note" id="pf-un-state">3-30 characters: lowercase letters, digits, dot, dash or underscore. Requests are approved by hand.</span>' +
+      '<div class="pf-shell">' +
+        '<button type="button" class="pf-close" id="pf-x" aria-label="Close edit profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+        '<aside class="pf-rail" aria-label="Account summary">' +
+          '<div class="pf-rail-id">' +
+            '<span class="avatar noact pf-rail-av" aria-hidden="true">' + avatarInner() + '</span>' +
+            '<div class="pf-rail-copywrap"><h3 class="pf-rail-name">' + esc(me.username || '') + '</h3><span class="pf-rail-tier">' + tierBadge(me.tier, false) + '</span></div>' +
           '</div>' +
-          '<div class="pf-field"><label for="pf-email">Email address</label><input id="pf-email" type="email" maxlength="254" placeholder="Email address" value="' + esc(me.email || '') + '"/><span class="pf-note">Changing your email needs your current password below.</span></div>' +
-          '<div class="pf-sec">Password</div>' +
-          '<div class="pf-field"><label for="pf-pass">Current password</label><span class="pw-wrap pf-pass-wrap"><input id="pf-pass" type="password" placeholder="Current password" autocomplete="current-password"/>' + eyeBtn('pf-pass') + '</span></div>' +
-          '<div class="pwf pf-pwgrid">' +
-            '<div><label for="pw-new">New password <span class="dim" style="font-weight:400">(optional)</span></label><span class="pw-wrap"><input type="password" id="pw-new" autocomplete="new-password" minlength="12" aria-describedby="pw-req-t"/>' + eyeBtn('pw-new') + '</span><span class="pw-req" id="pw-req"><span id="pw-req-t">At least 12 characters</span><span id="pw-req-c"></span></span><span class="sr-only" id="pw-req-live" aria-live="polite"></span><span class="pw-meter" aria-hidden="true"><i id="pw-meter-bar"></i></span></div>' +
-            '<div><label for="pw-confirm">Confirm new password</label><span class="pw-wrap"><input type="password" id="pw-confirm" autocomplete="new-password"/>' + eyeBtn('pw-confirm') + '</span><span class="pw-req" id="pw-match" aria-live="polite">Must match new password</span></div>' +
+          '<p class="pf-rail-desc">Your profile, password and account identity in one calm place.</p>' +
+          '<div class="pf-rail-facts">' +
+            '<div class="pf-fact"><span>Username</span><b>@' + esc(me.username || '') + '</b></div>' +
+            '<div class="pf-fact"><span>Email</span><b>' + esc(me.email || '') + '</b></div>' +
+            '<div class="pf-fact"><span>Tier</span><b>' + esc(me.tier === 'sweetpea' ? 'Sweet Pea' : 'Seedling') + '</b></div>' +
           '</div>' +
+          '<div class="pf-rail-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Changes save together. Nothing is changed until you press save.</span></div>' +
+        '</aside>' +
+        '<div class="pf-main">' +
+          '<div class="pf-main-head"><span class="pf-kicker">Account settings</span><h3>Edit profile</h3><p class="sub">Update your username, email or password — save once.</p></div>' +
+          '<form id="pf-form" class="pf-form" novalidate>' +
+            '<div class="pf-scroll">' +
+              '<div class="pf-sec">Account</div>' +
+              '<div class="pf-field pf-cur-m"><span class="pf-lbl">Current username</span><div class="pf-static" id="pf-username-cur">@' + esc(me.username || '') + '</div></div>' +
+              '<div class="pf-grid2">' +
+                '<div class="pf-field"><div id="pf-un-new"><label for="pf-un-input">New username <span class="dim" style="font-weight:400">(optional)</span></label><input id="pf-un-input" type="text" autocomplete="off" spellcheck="false" maxlength="30" placeholder="lowercase letters, digits, . - _"/></div><span class="pf-note" id="pf-un-state">3-30 characters: lowercase letters, digits, dot, dash or underscore. Requests are approved by hand.</span></div>' +
+                '<div class="pf-field"><label for="pf-email">Email address</label><input id="pf-email" type="email" maxlength="254" placeholder="Email address" value="' + esc(me.email || '') + '"/><span class="pf-note">Changing your email needs your current password below.</span></div>' +
+              '</div>' +
+              '<div class="pf-sec">Password <span class="pf-opt">optional</span></div>' +
+              '<div class="pf-field"><label for="pf-pass">Current password</label><span class="pw-wrap pf-pass-wrap"><input id="pf-pass" type="password" placeholder="Current password" autocomplete="current-password"/>' + eyeBtn('pf-pass') + '</span></div>' +
+              '<div class="pwf pf-pwgrid">' +
+                '<div><label for="pw-new">New password</label><span class="pw-wrap"><input type="password" id="pw-new" autocomplete="new-password" minlength="12" aria-describedby="pw-req-t"/>' + eyeBtn('pw-new') + '</span><span class="pw-req" id="pw-req"><span id="pw-req-t">At least 12 characters</span><span id="pw-req-c"></span></span><span class="sr-only" id="pw-req-live" aria-live="polite"></span><span class="pw-meter" aria-hidden="true"><i id="pw-meter-bar"></i></span></div>' +
+                '<div><label for="pw-confirm">Confirm new password</label><span class="pw-wrap"><input type="password" id="pw-confirm" autocomplete="new-password"/>' + eyeBtn('pw-confirm') + '</span><span class="pw-req" id="pw-match" aria-live="polite">Must match new password</span></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="merr" id="pf-err" aria-live="polite"></div>' +
+            '<div class="pf-save-row"><span class="pf-save-note">One save updates everything.</span><div class="pf-btns"><button class="b-cancel" id="pf-cancel" type="button">Cancel</button><button class="b-go" id="pf-save" type="submit" disabled>Save changes</button></div></div>' +
+          '</form>' +
         '</div>' +
-        '<div class="merr" id="pf-err" aria-live="polite"></div>' +
-        '<div class="pf-save-row"><button class="b-cancel" id="pf-cancel" type="button">Cancel</button><button class="b-go" id="pf-save" type="submit" disabled>Save changes</button></div>' +
-      '</form>'
+      '</div>'
     );
     $('#mbody').classList.add('pf-wide');
 
@@ -4334,6 +4397,8 @@ function mspSessionBanner() {
     } catch (e) {}
     const cancel = document.getElementById('pf-cancel');
     if (cancel) cancel.onclick = closeModal;
+    const pfx = document.getElementById('pf-x');
+    if (pfx) pfx.onclick = closeModal;
 
     fetch('/api/username/request').then((r) => r.ok ? r.json() : null).then((d) => {
       if (unPending) return;
@@ -6731,5 +6796,11 @@ html[data-theme="light"] .dh-out{background:rgba(122,90,32,.10);border-color:rgb
 html[data-theme="light"] .dh-out:hover{background:rgba(122,90,32,.16)}
 html[data-theme="light"] .dh-gl::after{background:rgba(20,32,36,.10)}
 html[data-theme="light"] .dh-badge{background:rgba(122,90,32,.12);border-color:rgba(122,90,32,.3);color:var(--gold)}
+
+html[data-theme="light"] .pf-rail{background:linear-gradient(170deg,rgba(62,102,112,.13),rgba(62,107,75,.05) 58%,rgba(255,255,255,.5));border-right-color:var(--border)}
+html[data-theme="light"] .pf-close{background:rgba(255,255,255,.72);border-color:rgba(20,32,36,.14);color:var(--text-dim)}
+html[data-theme="light"] .pf-static{background:rgba(62,102,112,.06);border-color:rgba(20,32,36,.16)}
+html[data-theme="light"] .pf-main .pf-field input{background:#FFFFFF;border-color:rgba(20,32,36,.16);color:var(--text)}
+html[data-theme="light"] .pf-main .pf-save-row .b-go{background:var(--primary-dim);color:#FFFFFF}
 </style>
 </body></html>
