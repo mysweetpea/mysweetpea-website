@@ -2328,6 +2328,7 @@ const MSP_CFG = {
   supportEmail: 'support@mysweetpea.cc',
   media: 'https://media.mysweetpea.cc',
   moonfin: 'https://aiostreams.mysweetpea.cc',
+  moonfinAddr: '',
   loaded: false,
 };
 const mspOrigin = (u) => {
@@ -2337,10 +2338,11 @@ const mspOrigin = (u) => {
 (function mspLoadConfig() {
   fetch('/api/config').then((r) => (r.ok ? r.json() : null)).then((c) => {
     if (!c) return;
-    const o1 = mspOrigin(c.mainSite), o2 = mspOrigin(c.media), o4 = mspOrigin(c.moonfin);
+    const o1 = mspOrigin(c.mainSite), o2 = mspOrigin(c.media), o4 = mspOrigin(c.moonfin), o5 = mspOrigin(c.moonfinAddr);
     if (o1) MSP_CFG.mainSite = o1;
     if (o2) MSP_CFG.media = o2;
     if (o4) MSP_CFG.moonfin = o4;
+    if (o5) MSP_CFG.moonfinAddr = o5;
     if (typeof c.supportEmail === 'string' && /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(c.supportEmail)) MSP_CFG.supportEmail = c.supportEmail;
     MSP_CFG.loaded = true;
     mspApplyConfig();
@@ -5090,6 +5092,28 @@ function mspSessionBanner() {
      the same endpoint and the same session cache, so a member sees one truth. */
   window.mpPinData = async function (force) {
     if (!force) { const c = mpCacheRead(); if (c && c.mount) return c; }
+    /* The server address is public deployment config, not persona data. Paint it
+       from /api/config immediately instead of blocking on /api/media/pin, which
+       provisions the Moonfin persona through Authentik + the VPS shim. */
+    let mount = (window.MSP_CFG && window.MSP_CFG.moonfinAddr) || '';
+    if (!mount) {
+      try {
+        const cr = await fetch('/api/config?setup=1', { cache: 'no-store' });
+        if (cr.ok) {
+          const c = await cr.json();
+          let o = '';
+          try { const u = new URL(String(c && c.moonfinAddr || '')); if (u.protocol === 'https:') o = u.origin; } catch (e) {}
+          if (o) { if (window.MSP_CFG) window.MSP_CFG.moonfinAddr = o; mount = o; }
+        }
+      } catch (e) { /* fall through to legacy endpoint */ }
+    }
+    if (mount) {
+      try {
+        sessionStorage.setItem(MP_CACHE_KEY, JSON.stringify({ ok: true, mount: mount, t: Date.now() }));
+      } catch (e) { /* private mode */ }
+      return { ok: true, mount: mount };
+    }
+    /* Legacy fallback for a worker without moonfinAddr in /api/config. */
     const r = await fetch('/api/media/pin', {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',
     });
