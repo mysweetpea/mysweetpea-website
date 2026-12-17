@@ -18,6 +18,13 @@ It is created with `wrangler versions upload --preview-alias experimental`;
 the Worker's `workers.dev` production route is disabled, while Version URLs
 are enabled. The alias does not change `mysweetpea.cc` traffic.
 
+The dashboard Worker uses the same preview lane:
+`https://experimental-dashboard.mysweetpea.workers.dev`, created from
+`workers/dashboard/` with
+`wrangler versions upload --preview-alias experimental --var APP_URL:https://experimental-dashboard.mysweetpea.workers.dev`.
+The dashboard OIDC provider allows that callback. Never `wrangler deploy` the
+dashboard from `experimental`.
+
 ## Gates
 
 1. From `workers/site/`, run `python deploy.py --check`, `python deploy.py`,
