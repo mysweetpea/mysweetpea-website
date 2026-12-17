@@ -73,22 +73,13 @@ sed -i "s/mysweetpea-v[0-9]*/mysweetpea-v3/" sw.js
 ## Deploy
 
 The site auto-deploys via Cloudflare Workers Git integration. `main` is the
-production branch; `experimental` is the preview/integration lane. See
-`docs/release-channels.md` for the promotion gates. Never deploy
-`workers/site-astro/` to the production routes.
+only branch and the production branch; the `stable` and `experimental` branches
+were retired. See `docs/release-channels.md`. Never deploy `workers/site-astro/`
+to the production routes.
 
-Experimental preview (no production route):
-
-```bash
-git checkout experimental
-cd workers/site
-npx wrangler versions upload --preview-alias experimental
-# stable alias: https://experimental-site.mysweetpea.workers.dev
-```
-
-`preview_urls` is enabled in the experimental `wrangler.jsonc`; the Worker's
+Need a throwaway preview? From `workers/site` on `main`, run
+`npx wrangler versions upload` (optionally with a preview alias); the Worker's
 `workers.dev` production route stays disabled while Version URLs are enabled.
-Use `wrangler versions deploy` only from `stable` for a reviewed promotion.
 
 ## Backend integration
 
