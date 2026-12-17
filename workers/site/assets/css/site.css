@@ -1089,8 +1089,8 @@ top: 3px;
 width: 12px;
 height: 12px;
 background: var(--sage);
--webkit-mask: url('/assets/icons/icon-ui-leaf.svg') center / contain no-repeat;
-mask: url('/assets/icons/icon-ui-leaf.svg') center / contain no-repeat }
+-webkit-mask: url('/assets/icons/ui/leaf.svg') center / contain no-repeat;
+mask: url('/assets/icons/ui/leaf.svg') center / contain no-repeat }
 /* Glow Card */
 body[data-page='pricing'] .glow-card { position: relative }
 body[data-page='pricing'] .glow-card::before { content: "";
@@ -1600,8 +1600,8 @@ body[data-page='suggest'] .gl-icon::after {
     content: '';
     width: 16px; height: 16px;
     background-color: currentColor;
-    -webkit-mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
-    mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
+    -webkit-mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
+    mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
 }
 body[data-page='suggest'] .guidelines-note {
     font-size: 0.9rem; color: var(--text-dim);
@@ -4520,8 +4520,8 @@ body[data-page='home'] .hero h1 { font-size: clamp(2.75rem, 6.5vw, 4.5rem); }
     content: '';
     width: 18px; height: 18px;
     background-color: currentColor;
-    -webkit-mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
-    mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
+    -webkit-mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
+    mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
 }
 .compare-table .dash {
     display: inline-flex; align-items: center; justify-content: center;
@@ -5565,7 +5565,9 @@ body {
 .nav-logo .nav-tagline::before {
     content: '';
     width: 10px; height: 10px; flex: none;
-    background: url('/assets/icons/icon-ui-leaf.svg') center/contain no-repeat;
+    background: var(--sage);
+    -webkit-mask: url('/assets/icons/ui/leaf.svg') center/contain no-repeat;
+    mask: url('/assets/icons/ui/leaf.svg') center/contain no-repeat;
 }
 .nav-logo:hover .nav-tagline {
     border-color: var(--sage);
@@ -6371,8 +6373,8 @@ body[data-page='contact'] .cl-icon::after {
     content: '';
     width: 16px; height: 16px;
     background-color: currentColor;
-    -webkit-mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
-    mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
+    -webkit-mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
+    mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
 }
 body[data-page='contact'] .contact-note {
     font-size: 0.9rem; color: var(--text-dim);
@@ -6868,8 +6870,8 @@ body[data-page='form'] .vc-box::after {
     content: '';
     width: 12px; height: 12px;
     background-color: currentColor;
-    -webkit-mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
-    mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
+    -webkit-mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
+    mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
     opacity: 0;
     transition: opacity .18s ease;
 }
@@ -7287,7 +7289,7 @@ body[data-page='form'] .vc-text {
 .filter-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 10px; border-radius: 999px;
     cursor: pointer; background: transparent; border: 1px solid transparent; color: var(--text-dim); min-height: 28px; white-space: nowrap;
     font-size: 0.73rem; font-weight: 600; transition: color .25s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease; }
-.filter-btn .f-ico { display: block; width: 12px; height: 12px; opacity: .75; transition: opacity .25s ease, filter .25s ease; }
+.filter-btn .f-ico { display: block; width: 14px; height: 14px; opacity: .9; transition: opacity .25s ease, filter .25s ease; }
 .filter-btn .f-count { font-family: var(--t-font-mono); font-size: 0.56rem; font-weight: 700; line-height: 1;
     padding: 2px 5px; border-radius: 999px; background: rgba(143,175,181,0.12); border: 1px solid rgba(143,175,181,0.16);
     color: var(--text-faint); letter-spacing: 0.03em; transition: inherit; }
@@ -7303,7 +7305,7 @@ body[data-page='form'] .vc-text {
 .filter-btn.active .f-count { background: rgba(163,201,182,0.2); border-color: rgba(163,201,182,0.45); color: var(--primary-bright); }
 .filter-btn:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 2px; box-shadow: none; }
 /* leaf in the gold tier pill */
-.tier-pill img[src*="icon-ui-leaf"] { display: block; width: 10px; height: 10px; object-fit: contain;
+.tier-pill img[src*="ui/leaf"] { display: block; width: 10px; height: 10px; object-fit: contain;
     filter: brightness(1.15) sepia(0.35) saturate(2.4) hue-rotate(-12deg); }
 /* mystery panel: veil + shimmer + hover */
 .mystery-tier { position: relative; }
@@ -7318,7 +7320,7 @@ body[data-page='form'] .vc-text {
 .mystery-inner > *:not(.mystery-veil) { position: relative; }
 .mystery-tag { display: inline-flex; align-items: center; gap: 5px;
     color: #A3C9B6; background: rgba(163,201,182,0.10); border-color: rgba(163,201,182,0.4); }
-.mystery-tag img[src*="icon-ui-leaf"] { display: block; width: 9px; height: 9px; object-fit: contain;
+.mystery-tag img[src*="ui/leaf"] { display: block; width: 9px; height: 9px; object-fit: contain;
     filter: brightness(1.08); }
 .mystery-tier:hover .mystery-inner { transform: translateY(-2px); border-color: rgba(163,201,182,0.45);
     box-shadow: 0 16px 44px rgba(4,8,10,0.35), 0 0 24px rgba(163,201,182,0.07); }
@@ -7835,7 +7837,11 @@ body[data-page='status'] .status-line.is-down .line-name { color: var(--error); 
 
 /* === end Status v2 === */
 
-/* Light mode: suggest lock-box CTA — inline #0C1316 text fails on the dark-green gradient */
+/* Suggest lock-box CTA: dark ink on the pale gradient; light theme uses a
+   lighter label on the dark-green gradient (inline color removed). */
+body[data-page='suggest'] #suggestLocked a {
+    color: #0C1316;
+}
 [data-theme="light"] body[data-page='suggest'] #suggestLocked a {
     color: #F2F6F4;
 }
@@ -8199,7 +8205,7 @@ body[data-page='suggest'] .form-select {
     -webkit-appearance: none;
     -moz-appearance: none;
     padding-right: 44px;
-    background-image: url('/assets/icons/icon-ui-chevron-down.svg'),
+    background-image: url('/assets/icons/ui/chevron-down.svg'),
         linear-gradient(160deg, rgba(255,255,255,0.03), transparent 40%);
     background-repeat: no-repeat, no-repeat;
     background-position: right 16px center, 0 0;
@@ -8208,7 +8214,7 @@ body[data-page='suggest'] .form-select {
 /* The base :focus rule uses the background shorthand, which would wipe the
    chevron image — re-declare it at matching specificity for the focused state. */
 body[data-page='suggest'] .form-select:focus {
-    background-image: url('/assets/icons/icon-ui-chevron-down.svg'),
+    background-image: url('/assets/icons/ui/chevron-down.svg'),
         linear-gradient(160deg, rgba(255,255,255,0.03), transparent 40%);
     background-repeat: no-repeat, no-repeat;
     background-position: right 16px center, 0 0;
@@ -8224,7 +8230,7 @@ body[data-page='suggest'] .char-counter {
    shorthand on the select, which would wipe the chevron — re-assert it with
    matching specificity plus the light input fill. */
 [data-theme="light"] body[data-page='suggest'] .form-select {
-    background-image: url('/assets/icons/icon-ui-chevron-down-light.svg'),
+    background-image: url('/assets/icons/ui/chevron-down-light.svg'),
         linear-gradient(160deg, rgba(255,255,255,0.6), transparent 40%);
     background-repeat: no-repeat, no-repeat;
     background-position: right 16px center, 0 0;
@@ -8327,8 +8333,8 @@ body[data-page='contact'] .contact-note::before {
     width: 15px;
     height: 15px;
     background-color: var(--sage);
-    -webkit-mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
-    mask: url('/assets/icons/icon-ui-checkmark.svg') center/contain no-repeat;
+    -webkit-mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
+    mask: url('/assets/icons/ui/checkmark.svg') center/contain no-repeat;
 }
 
 /* Mobile: the mono email must not run edge-to-edge at 390px — scale it down
@@ -9028,4 +9034,161 @@ body[data-page='services'] .so-core::after{content:'';position:absolute;inset:-8
   body[data-page='services'] #services-hero{position:static;min-height:0}
   body[data-page='services'] .so-node,body[data-page='services'] .so-ring,body[data-page='services'] .so-ring2,body[data-page='services'] .so-haze{transition:none}
   body[data-page='services'] .so-core::after{animation:none}
+}
+
+/* ── Mobile dashboard entry (2026-12-10) ────────────────────────────────────
+   On a phone the only route to the dashboard was `#mn-menu .mn-signin`: a dim
+   11.5px text link squeezed into the bottom bar of the drawer, between "Get
+   Access" and GitHub. Members could not find it, so they could not get from
+   the site to their services. This pill sits in the header bar on every page —
+   always visible, no menu to open. Desktop is untouched (the nav-account chip
+   still owns that path), and `.nav-dash-m` is display:none above 768px. */
+.nav-dash-m { display: none; }
+@media (max-width: 768px) {
+  /* Group the account pill WITH the hamburger instead of letting
+     space-between float it mid-header (measured 390px: logo 16-121,
+     pill 185-281, toggle 328-374 — a pill stranded in the middle). */
+  .top-nav { justify-content: flex-start; }
+  /* The toggle carries its own margin-left:auto, which split the free space
+     with the pill (measured: pill 185, toggle 328). Pin it so the pill owns
+     the auto margin and the two read as one right-hand group. */
+  .top-nav .nav-toggle { margin-left: 0; }
+  .nav-dash-m {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-left: auto; margin-right: 8px;
+    min-height: 44px; padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--gold) 46%, transparent);
+    background: color-mix(in srgb, var(--gold) 13%, transparent);
+    color: var(--gold);
+    /* Mirrors the desktop account chip (mono, sentence case) rather than the
+       drawer's shouty uppercase: at 96px wide the all-caps pill outweighed the
+       46px hamburger and made the header read right-heavy. */
+    font-family: var(--t-font-mono, ui-monospace, monospace);
+    font-size: .78rem; font-weight: 600; letter-spacing: .01em;
+    text-decoration: none; white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-dash-m svg { flex: none; }
+  .nav-dash-m .nav-dash-avatar { flex: none; width: 22px; height: 22px; border-radius: 50%; object-fit: cover; display: none; }
+  .nav-dash-m:hover { color: var(--gold); }
+  .nav-dash-m:active { transform: scale(.97); background: color-mix(in srgb, var(--gold) 22%, transparent); }
+  /* The drawer's own account row gets the same pill so the two paths agree —
+     it stays where it is, it just stops reading as disabled text. */
+  #mn-menu .mn-foot .mn-signin {
+    border: 1px solid color-mix(in srgb, var(--gold) 42%, transparent);
+    background: color-mix(in srgb, var(--gold) 12%, transparent);
+    color: var(--gold);
+    border-radius: 8px;
+    font-weight: 700;
+  }
+}
+@media (max-width: 400px) {
+  /* Keep the label — it is the thing that makes it findable — just tighten it. */
+  .nav-dash-m { padding: 0 11px; font-size: .66rem; gap: 6px; }
+}
+[data-theme="light"] .nav-dash-m {
+  /* #7A5A20 measured 4.60:1 on the rendered pill — a pass with no headroom at
+     12.5px. #6E5119 measures 5.33:1, still the same gold family. */
+  color: #6E5119;
+  border-color: color-mix(in srgb, #6E5119 40%, transparent);
+  background: color-mix(in srgb, #6E5119 10%, transparent);
+}
+[data-theme="light"] #mn-menu .mn-foot .mn-signin {
+  color: #6E5119;
+  border-color: color-mix(in srgb, #6E5119 38%, transparent);
+  background: color-mix(in srgb, #6E5119 9%, transparent);
+}
+
+/* ===== LIGHT THEME REPAIR — skip link + gold CTA ink (2026-12-15) ===== */
+/* The keyboard skip link later switched to a light card surface, but an
+   earlier light rule kept its label white -> white on near-white. */
+[data-theme="light"] .skip-link {
+  color: #1B2B31;
+  background: #F7FAF8;
+  border-color: rgba(46, 92, 70, 0.32);
+}
+/* Light --gold / --gold-dim are dark bronzes for text; using them as a
+   filled button gradient under dark ink dropped contrast to ~3.2:1. */
+[data-theme="light"] {
+  --gold-fill-hi: #EBC28D;
+  --gold-fill-lo: #D9A86C;
+  --gold-ink: #14100A;
+}
+[data-theme='light'] body[data-page='pricing'] .tier-feature .tier-flag {
+  background: linear-gradient(135deg, var(--gold-fill-hi), var(--gold-fill-lo));
+  color: var(--gold-ink);
+  border-color: rgba(120, 84, 34, 0.42);
+}
+[data-theme='light'] body[data-page='pricing'] .cta-gold {
+  background: linear-gradient(135deg, var(--gold-fill-hi), var(--gold-fill-lo));
+  color: var(--gold-ink);
+  border-color: rgba(120, 84, 34, 0.38);
+  box-shadow: 0 10px 24px rgba(122, 90, 32, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+/* Mobile status latency label is dimmed to .85 opacity; on a light surface
+   that pushed 11px text under 4.5:1. */
+[data-theme="light"] body[data-page='status'] .line-lat { opacity: 1; }
+
+
+/* ===== MOBILE AUDIT FIXES (2026-12-16) ===== */
+/* The top nav is sticky/in-flow on mobile now, so the old fixed-nav hero top
+   padding left 56-100px of dead space above every page's first element. */
+@media (max-width: 768px) {
+  body[data-page] .hero { padding-top: 28px; }
+  .top-nav .nav-logo { min-height: 44px; }
+  .hiw-included-link, .hiw-included-btn { min-height: 44px; display: inline-flex; align-items: center; }
+  .about-x-pill { min-height: 44px; }
+  .cmdk-hint { display: none; }
+  .cmdk-backdrop { padding-top: 8vh; }
+  .cmdk-input { padding-right: 56px; }
+  .cmdk-list { max-height: min(58dvh, 440px); padding-bottom: 14px; }
+  .cmdk-item { min-height: 44px; }
+  .filter-btn { min-height: 44px; }
+  body[data-page='form'] .hero.access-hero { padding-top: 28px; }
+  body[data-page='about'] .about-x-hero { padding-top: 24px; }
+}
+@media (max-width: 380px) {
+  body[data-page='support'] .dn-card-head.dn-card-head { flex-wrap: wrap; }
+  body[data-page='support'] .dn-card-head .dn-soon-pill { margin-left: 0; }
+}
+.cmdk { position: relative; }
+.cmdk-close {
+  display: none; position: absolute; top: 6px; right: 8px;
+  width: 44px; height: 44px; align-items: center; justify-content: center;
+  border: 0; border-radius: 10px; background: transparent;
+  color: var(--text-dim); cursor: pointer;
+}
+.cmdk-close:hover { color: var(--text); background: var(--primary-glow); }
+@media (max-width: 768px) { .cmdk-close { display: inline-flex; } }
+[data-theme="light"] .cmdk-item.active {
+  background: rgba(62, 124, 95, 0.16);
+  box-shadow: inset 2px 0 0 var(--primary);
+}
+/* Light shimmer mid-stop was #9FC5CD (1.58:1 on the light bg) — keep the
+   sweep dark enough to stay readable while still reading as a shimmer. */
+[data-theme='light'] .glass-text {
+  background: linear-gradient(135deg, #1B2B31 0%, #2F5F68 30%, #336A72 50%, #2F5F68 70%, #1B2B31 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-text, [data-theme='light'] .glass-text {
+    background: none !important;
+    -webkit-text-fill-color: var(--text, #1B2B31) !important;
+    color: var(--text, #1B2B31) !important;
+  }
+}
+[data-theme="light"] body[data-page] .form-input,
+[data-theme="light"] body[data-page] .form-select,
+[data-theme="light"] body[data-page] .form-textarea { border-color: rgba(46, 92, 70, 0.68); }
+
+/* ===== MOBILE STATUS AUDIT (2026-12-16) ===== */
+body[data-page='status'] #summary-updated { white-space: nowrap; }
+@media (max-width: 768px) {
+  body[data-page='status'] .status-help-box { margin-left: 24px; margin-right: 24px; }
+}
+[data-theme="light"] body[data-page='status'] .sc-strip i {
+  background: color-mix(in srgb, var(--sage) 82%, transparent);
 }

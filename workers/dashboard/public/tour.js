@@ -45,8 +45,8 @@
       body: 'This is your dashboard — the home base for everything you have access to. Give me a minute and I will show you around.' },
 
     { target: '#nav-toggle', doIt: true, drawer: false, nextLabel: 'I tapped it',
-      title: 'This button is how you get around',
-      body: 'Tap it and your whole menu opens up. You will use this one a lot.' },
+      title: 'Your picture opens the menu',
+      body: 'Tap your picture up here and your whole menu opens up — navigation, account, help and sign out. You will use this one a lot.' },
 
     { target: '.dh-panel', drawer: true,
       title: 'Everything lives in this menu',
@@ -58,23 +58,19 @@
 
     { target: '.hm-greet', drawer: false, tab: 'home',
       title: 'This is Home',
-      body: 'Your services, what is new, and what you have been watching — all in one place.' },
+      body: 'Your services and what you have been watching \u2014 all in one place.' },
 
     { target: '#hm-services-sec',
       title: 'Your services',
       body: 'Tap any card to open that service. Think of this as your shortcut shelf.' },
 
     { tab: 'media',
-      title: 'Media — where you watch',
-      body: 'Everything you can watch lives here. Let me show you how it works.' },
+      title: 'Media — Moonfin setup',
+      body: 'Set up Moonfin on any device here; everything you watch lives in Moonfin itself.' },
 
     { target: '#sec-pin h3',
-      title: 'Your sign-in code, ready to copy',
-      body: 'This card hands you two things: your Moonfin sign-in code and your server address \u2014 the code is not your MySweetPea password. Copy code and Copy address put them on your clipboard; paste them into Moonfin, never type them. The same two values also sit at the top of the Moonfin guide.' },
-
-    { target: '#sec-media-m > .card:first-child',
-      title: 'Browse or search',
-      body: 'Everything you can watch, in rows — new arrivals, top rated, and by genre. Tap any poster to start watching.' },
+      title: 'Your Moonfin setup, ready to go',
+      body: 'Your server address and Moonfin Quick Connect live here. Copy the address to add the server, then approve the 6-digit code from Quick Connect \u2014 nothing to type on the remote.' },
 
     { tab: 'services',
       title: 'Services — your shortcuts',
@@ -122,7 +118,7 @@
 
     { tab: 'home', center: true,
       title: 'You are all set',
-      body: 'That is the whole dashboard. Replay this whenever you like — tap the ? at the top of the screen.' },
+      body: 'That is the whole dashboard. Replay this whenever you like — tap your picture, then Help & tour.' },
   ];
 
   var DESKTOP_STEPS = [
@@ -136,23 +132,19 @@
 
     { target: '.hm-banner', tab: 'home',
       title: 'This is Home',
-      body: 'Your services, what is new, and what you have been watching — all in one place.' },
+      body: 'Your services and what you have been watching \u2014 all in one place.' },
 
     { target: '#hm-services-sec',
       title: 'Your services',
       body: 'Click any card to open that service. Think of this as your shortcut shelf.' },
 
     { tab: 'media',
-      title: 'Media — where you watch',
-      body: 'Everything you can watch lives here. Let me show you how it works.' },
+      title: 'Media — Moonfin setup',
+      body: 'Set up Moonfin on any device here; everything you watch lives in Moonfin itself.' },
 
     { target: '#sec-pin h3',
-      title: 'Your sign-in code, ready to copy',
-      body: 'This card hands you two things: your Moonfin sign-in code and your server address \u2014 the code is not your MySweetPea password. Copy code and Copy address put them on your clipboard; paste them into Moonfin, never type them. The same two values also sit at the top of the Moonfin guide.' },
-
-    { target: '#sec-media-m > .card:first-child',
-      title: 'Browse or search',
-      body: 'Everything you can watch, in rows — new arrivals, top rated, and by genre. Click any poster to start watching.' },
+      title: 'Your Moonfin setup, ready to go',
+      body: 'Your server address and Moonfin Quick Connect live here. Copy the address to add the server, then approve the 6-digit code from Quick Connect \u2014 nothing to type on the remote.' },
 
     { tab: 'services',
       title: 'Services — your shortcuts',
@@ -469,7 +461,11 @@
     // the tour owns the lock while it is visible — closing the drawer must not
     // re-enable page scroll underneath the overlay
     document.body.classList.toggle('dh-lock', !!open || (root && !root.hidden));
-    if (tg) tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (tg) {
+      tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+      tg.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      tg.title = open ? 'Close menu' : 'Open menu';
+    }
   }
 
   function setAcct(open) {

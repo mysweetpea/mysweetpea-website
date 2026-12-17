@@ -67,7 +67,10 @@ const defined = new Set([
   ...[...js.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=/g)].map(m => m[1]),
 ]);
 
-const PREFIX = /^(hm|rq|sv|st2|mp|rf|msp|gp|acct|ob)[A-Z_]/;
+/* snake_case is excluded on purpose: localStorage/markup keys like
+   `msp_onboarded` are data, not helpers, and the scanner can survive them
+   inside a large HTML template. Every helper in this file is camelCase. */
+const PREFIX = /^(hm|rq|sv|st2|mp|rf|msp|gp|acct|ob)[A-Z]/;
 const refs = new Set();
 for (const m of code.matchAll(/(?<![\w.$])([A-Za-z_$][\w$]*)(?![\w$])/g)) {
   const n = m[1];

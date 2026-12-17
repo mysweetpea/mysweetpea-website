@@ -731,6 +731,7 @@
     backdrop.className = 'cmdk-backdrop';
     backdrop.innerHTML =
         '<div class="cmdk" role="dialog" aria-modal="true" aria-label="Quick navigation">' +
+            '<button type="button" class="cmdk-close" aria-label="Close search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
             '<input class="cmdk-input" type="text" placeholder="Jump to a page or service..." aria-label="Search pages and services">' +
             '<div class="cmdk-list" role="listbox"></div>' +
             '<div class="cmdk-hint"><span><kbd>&#x2191;&#x2193;</kbd> navigate</span><span><kbd>&#x23CE;</kbd> open</span><span><kbd>esc</kbd> close</span></div>' +
@@ -799,7 +800,7 @@
         else if (e.key === 'Tab') {
             /* Minimal focus trap: the backdrop is aria-modal - keep Tab cycling
                inside the palette instead of leaking to the page behind. */
-            var f = backdrop.querySelectorAll('input, a.cmdk-item, button');
+            var f = Array.prototype.filter.call(backdrop.querySelectorAll('input, a.cmdk-item, button'), function (el) { return el.offsetParent !== null; });
             if (f.length) {
                 var first = f[0], last = f[f.length - 1];
                 if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -838,6 +839,8 @@
         });
     });
 
+    var cmdkCloseBtn = backdrop.querySelector('.cmdk-close');
+    if (cmdkCloseBtn) cmdkCloseBtn.addEventListener('click', cmdkClose);
     backdrop.addEventListener('click', function (e) {
         if (e.target === backdrop) cmdkClose();
     });
@@ -1502,6 +1505,26 @@
        signed-in member never sees "Sign in" in the mobile menu. */
     var menu = document.getElementById('mn-menu');
     var menuIn = menu && menu.querySelector('.mn-signin');
+    var mchip = document.querySelector('.nav-dash-m');
+    var mimg = mchip && mchip.querySelector('.nav-dash-avatar');
+    var msvg = mchip && mchip.querySelector('svg');
+    var mavatarTried = false;
+
+    function loadMobileAvatar() {
+        if (!mimg || mavatarTried) return;
+        mavatarTried = true;
+        mimg.onload = function () {
+            mimg.hidden = false;
+            mimg.style.display = 'inline-block';
+            if (msvg) msvg.style.display = 'none';
+        };
+        mimg.onerror = function () {
+            mimg.style.display = 'none';
+            mimg.hidden = true;
+            if (msvg) msvg.style.display = '';
+        };
+        mimg.src = '/api/avatar?v=' + Date.now();
+    }
 
     function sync() {
         /* Signed-in signal = the chip's aria-label, flipped by the inline nav
@@ -1510,6 +1533,7 @@
         var signedIn = (label.closest('a') || label.parentElement).
             getAttribute('aria-label') === 'Open your dashboard';
         nav.classList.toggle('nav-signed-in', signedIn);
+        if (signedIn) loadMobileAvatar();
         if (!menu || !menuIn) return;
         menu.classList.toggle('is-signed-in', signedIn);
         menuIn.textContent = signedIn ? (label.textContent || 'Account') : 'Sign in';
@@ -1536,7 +1560,21 @@
         '/assets/icons/feature-private.svg',
         '/assets/icons/feature-community-v2.svg',
         '/assets/icons/feature-selfhosted-v2.svg',
-        '/assets/icons/feature-experimental.svg'
+        '/assets/icons/feature-experimental.svg',
+        '/assets/icons/ui/arrow-up.svg',
+        '/assets/icons/ui/blossom.svg',
+        '/assets/icons/ui/checkmark.svg',
+        '/assets/icons/ui/check.svg',
+        '/assets/icons/ui/chevron-down.svg',
+        '/assets/icons/ui/construction.svg',
+        '/assets/icons/ui/cross.svg',
+        '/assets/icons/ui/globe.svg',
+        '/assets/icons/ui/key.svg',
+        '/assets/icons/ui/leaf.svg',
+        '/assets/icons/ui/moon.svg',
+        '/assets/icons/ui/seedling.svg',
+        '/assets/icons/ui/shield.svg',
+        '/assets/icons/ui/sun.svg'
     ];
     function lightPath(p) {
         var slash = p.lastIndexOf('/');
@@ -1565,6 +1603,27 @@
     }
     applyThemeAssets();
     new MutationObserver(applyThemeAssets).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    /* Icons injected after load (e.g. suggest.html validation check/cross)
+       must swap too — watch body for added <img> descendants and re-run the
+       sweep once per animation frame. */
+    let assetsQueued = false;
+    const queueThemeAssets = function () {
+        if (assetsQueued) return;
+        assetsQueued = true;
+        requestAnimationFrame(function () { assetsQueued = false; applyThemeAssets(); });
+    };
+    if (document.body) {
+        new MutationObserver(function (mutations) {
+            for (const m of mutations) {
+                for (const n of m.addedNodes) {
+                    if (n.nodeType === 1 && (n.tagName === 'IMG' || (n.querySelector && n.querySelector('img')))) {
+                        queueThemeAssets();
+                        return;
+                    }
+                }
+            }
+        }).observe(document.body, { childList: true, subtree: true });
+    }
     /* premium.js injects the ascii-logo <img> after this script runs (both
        are defer, premium.js is later in the DOM). premium.js sets the
        theme-correct src itself at creation; the load sweep + short timer
