@@ -29,6 +29,14 @@ try {
   assert.equal(coldFeed.headers.get('Retry-After'), '30');
   globalThis.fetch = healthyFetch;
   console.log('PASS cold RSS outage returns a retryable 503');
+  const pageEnv = { ...env, ASSETS: { fetch: async () => new Response('<h1>error page</h1>', { status: 200, headers: { 'content-type': 'text/html' } }) } };
+  for (const p of ['/404', '/404.html', '/error', '/error.html']) {
+    const r = await worker.fetch(new Request('https://mysweetpea.cc' + p), pageEnv);
+    assert.equal(r.status, 404, p + ' must answer 404, not 200');
+    assert.equal(await r.text(), '<h1>error page</h1>', p + ' must still return the page body');
+    assert.equal(r.headers.get('content-type'), 'text/html');
+  }
+  console.log('PASS literal /404 + /error URLs return status 404 with the page body');
   const request = () => new Request('https://mysweetpea.cc/api/commits');
   const responses = await Promise.all([worker.fetch(request(), env), worker.fetch(request(), env), worker.fetch(request(), env)]);
   assert.equal(calls, 1, 'three concurrent cold requests must share one upstream fetch');

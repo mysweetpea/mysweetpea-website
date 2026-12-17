@@ -428,6 +428,17 @@ const worker = {
       }), { headers: JSON_HEADERS });
     }
 
+    // The error pages are real URLs (old links, bookmarks) but must not report
+    // 200 OK: serve the asset with a 404 status. `/404.html` would 307 to `/404`
+    // in the asset layer, so fetch the canonical extensionless path directly.
+    if (url.pathname === '/404' || url.pathname === '/404.html' || url.pathname === '/error' || url.pathname === '/error.html') {
+      const assetUrl = new URL(request.url);
+      assetUrl.pathname = url.pathname.indexOf('/error') === 0 ? '/error' : '/404';
+      assetUrl.search = '';
+      const res = await env.ASSETS.fetch(new Request(assetUrl.toString(), { method: 'GET' }));
+      return new Response(res.body, { status: 404, statusText: 'Not Found', headers: new Headers(res.headers) });
+    }
+
     // Everything else is a static asset. With run_worker_first as an array,
     // asset requests never reach this script — this branch only catches paths
     // that explicitly match the array (kept as a safe fallback).
