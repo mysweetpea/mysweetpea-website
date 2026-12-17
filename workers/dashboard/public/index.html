@@ -1920,6 +1920,11 @@ html[data-theme="light"] #mf-dialog .mf-btn.primary{background:linear-gradient(1
 .pf-panel .pwf{margin:0}
 .pf-panel .pwf input{margin-bottom:0}
 .pf-one{grid-template-columns:1fr}
+.pf-static{display:block;background:rgba(10,11,16,.6);border:1px solid rgba(151,146,255,.16);border-radius:10px;padding:10px 12px;color:var(--text);font-size:.9rem}
+.pf-note{display:block;color:var(--text-dim);font-size:.76rem;line-height:1.45;margin-top:6px}
+.rc-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.rc-list code{background:rgba(10,11,16,.6);border:1px solid rgba(151,146,255,.18);border-radius:9px;padding:10px 8px;text-align:center;font-family:var(--mono);font-size:.96rem;letter-spacing:.04em;color:var(--text)}
+@media(max-width:520px){.rc-list{grid-template-columns:1fr}}
 .pf-panel .pwf-actions{margin-top:14px;gap:10px}
 .pf-panel .pwf-adv{margin-right:auto}
 .pf-panel .pwf-actions .b-cancel,.pf-panel .pwf-actions .b-go{padding:10px 18px;font-size:.88rem}
@@ -2477,8 +2482,8 @@ const safeHttpUrl = (v) => { try { const u = new URL(String(v || '')); return (u
 // Tabs reachable from the account dropdown (not in the nav row). Hoisted to
 // module scope — the hashchange handler needs it too (was function-scoped
 // inside setTab, so hash navigation threw ReferenceError. Fixed Sep 14.)
-const EXTRA_TABS = ['security', 'account'];
-const TAB_LABELS = { home: 'Home', stats: 'Statistics', media: 'Media', services: 'Services', guides: 'Guides', contact: 'Contact', security: 'Security', account: 'Account' };
+const EXTRA_TABS = ['account'];
+const TAB_LABELS = { home: 'Home', stats: 'Statistics', media: 'Media', services: 'Services', guides: 'Guides', contact: 'Contact', account: 'Account' };
 let currentTab = 'home';
 // Mirror onto window for observability/tests (the module-scoped let is otherwise
 // invisible to devtools probes). Kept in sync by setTab.
@@ -2530,6 +2535,7 @@ function retireBootAnim() {
 }
 function setTab(name, opts) {
   opts = opts || {};
+  if (name === 'security') name = 'account';
   if (TABS.indexOf(name) < 0 && EXTRA_TABS.indexOf(name) < 0) name = 'home';
   const prev = currentTab;
   currentTab = name;
@@ -2611,7 +2617,7 @@ window.setTab = setTab;
   };
   window.updateFooterStatus();
 function goSection(id) {
-  const map = { 'sec-media': 'media', 'sec-services': 'services', 'sec-uptime': 'services', 'sec-security': 'security', 'sec-sessions': 'security', 'sec-apps': 'security', 'sec-account': 'account', 'sec-status': 'home', 'stats': 'stats', 'sec-spirit': 'account' };
+  const map = { 'sec-media': 'media', 'sec-services': 'services', 'sec-uptime': 'services', 'sec-recovery': 'account', 'sec-sessions': 'account', 'sec-apps': 'account', 'sec-activity': 'account', 'sec-account': 'account', 'sec-status': 'home', 'stats': 'stats', 'sec-spirit': 'account' };
   if (map[id]) setTab(map[id]);
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3401,7 +3407,7 @@ function mspSessionBanner() {
   try { if (me.temp_password === true && window.mspPwGate) window.mspPwGate(me.username); } catch (e) {}
   const initialsOf = (n, u) => (n || u || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   const CAM = '<span class="av-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>';
-  const avatarInner = () => (me.has_avatar && me.avatar_ts ? '<img src="/api/avatar?v=' + me.avatar_ts + '" alt="Profile picture"/>' : esc(initialsOf(me.name, me.username)));
+  const avatarInner = () => (me.has_avatar && me.avatar_ts ? '<img src="/api/avatar?v=' + me.avatar_ts + '" alt="Profile picture"/>' : esc(initialsOf(me.username, me.username)));
   window.setAvatars = () => {
     ['hero-avatar', 'acct-avatar'].forEach(id => {
       const el = document.getElementById(id);
@@ -3432,25 +3438,25 @@ function mspSessionBanner() {
     if (trig) trig.classList.toggle('tier-sweetpea', me.tier === 'sweetpea');
   };
   window.applyProfile = () => {
-    const hn = $('#hero-name'); if (hn) hn.textContent = me.name || me.username;
+    const hn = $('#hero-name'); if (hn) hn.textContent = me.username;
     const ht = document.getElementById('hero-tier');
     if (ht) ht.innerHTML = tierBadge(me.tier, true) + '<span class="tier-copy">' + esc(TIER_COPY[(me.tier === 'sweetpea') ? 'sweetpea' : 'seedling']) + '</span>';
-    const hs = $('#hero-sub'); if (hs) hs.innerHTML = esc(me.email) + ' &middot; @' + esc(me.username);
+    const hs = $('#hero-sub'); if (hs) hs.innerHTML = esc(me.email);
     const wt = document.getElementById('who-tier'); if (wt) wt.remove();
     const es = document.getElementById('tier-echo-services'); if (es) es.innerHTML = tierBadge(me.tier);
     const eg = document.getElementById('tier-echo-guides'); if (eg) eg.innerHTML = tierBadge(me.tier);
-    const an = $('#acct-name'); if (an) an.textContent = me.name || me.username;
+    const an = $('#acct-name'); if (an) an.textContent = '@' + me.username;
     const ae = $('#acct-email'); if (ae) ae.textContent = me.email;
     window.setAvatars(); if (window.applyAcctMenu) window.applyAcctMenu(); if (window.applyTierRing) window.applyTierRing();
   };
   // ===== account dropdown (nav) + tier-pill wrap (P15) =====
   window.applyAcctMenu = () => {
-    const an = document.getElementById('pop-name'); if (an) an.textContent = me.name || me.username;
+    const an = document.getElementById('pop-name'); if (an) an.textContent = me.username;
     const ae = document.getElementById('pop-email'); if (ae) ae.textContent = me.email || '';
-    const nn = document.getElementById('acct-name-nav'); if (nn) nn.textContent = String(me.name || me.username || '').split(' ')[0];
+    const nn = document.getElementById('acct-name-nav'); if (nn) nn.textContent = me.username || '';
     const at = document.getElementById('acct-tier'); if (at) at.innerHTML = tierBadge(me.tier, false);
     const pt = document.getElementById('pop-tier'); if (pt) { pt.innerHTML = tierBadge(me.tier, false); pt.hidden = false; }
-    const dn = document.getElementById('dh-name'); if (dn) dn.textContent = me.name || me.username || 'friend';
+    const dn = document.getElementById('dh-name'); if (dn) dn.textContent = me.username || 'friend';
     const dt = document.getElementById('dh-tier'); if (dt) dt.innerHTML = tierBadge(me.tier, false);
     window.setAvatars && window.setAvatars();
   };
@@ -3490,8 +3496,7 @@ function mspSessionBanner() {
       '</button>' +
       '<div class="acct-pop" id="acct-pop" role="menu" aria-label="Account menu" hidden>' +
         '<div class="acct-pop-head"><span class="nav-avatar sm" id="pop-avatar">' + avatarInner() + '</span><div><b id="pop-name"></b><span class="dim" id="pop-email"></span><span class="tier-pill" id="pop-tier" hidden></span></div></div>' +
-        '<a role="menuitem" href="#security" data-goto="security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"/></svg>Security settings</a>' +
-        '<a role="menuitem" href="#account" data-goto="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Account profile</a>' +
+        '<a role="menuitem" href="#account" data-goto="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Account &amp; security</a>' +
         '<a role="menuitem" href="#" id="mi-bug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>Report a bug</a>' +
         '<a role="menuitem" href="#contact" data-goto="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 6L22 7"/></svg>Contact us</a>' +
         '<a role="menuitem" href="#" id="mi-tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.6 2.6 0 1 1 3.3 2.6c-.6.2-.9.7-.9 1.3v.5"/><path d="M12 17h.01"/></svg>Replay the tour</a>' +
@@ -3519,9 +3524,8 @@ function mspSessionBanner() {
     '<a class="dh-row dh-i" style="--i:7" href="#guides" data-dh-tab="guides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Guides</span></a>' +
     '<a class="dh-row dh-i" style="--i:8" href="#contact" data-dh-tab="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 6L22 7"/></svg><span>Contact</span></a>' +
     '</div>' +
-    '<div class="dh-grp"><div class="dh-gl dh-i" style="--i:9"><span>Your account</span><span>4</span></div>' +
-    '<a class="dh-row dh-i" style="--i:10" href="#security" data-dh-tab="security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"/></svg><span>Security settings</span></a>' +
-    '<a class="dh-row dh-i" style="--i:10" href="#account" data-dh-tab="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Account profile</span></a>' +
+    '<div class="dh-grp"><div class="dh-gl dh-i" style="--i:9"><span>Your account</span><span>3</span></div>' +
+    '<a class="dh-row dh-i" style="--i:10" href="#account" data-dh-tab="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Account &amp; security</span></a>' +
     '<a class="dh-row dh-i" style="--i:10" href="#" data-dh-act="bug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/></svg><span>Report a bug</span></a>' +
     '<a class="dh-row dh-i" style="--i:10" data-msp-site="/" href="https://mysweetpea.cc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Back to site</span></a>' +
     '</div>' +
@@ -3536,8 +3540,8 @@ function mspSessionBanner() {
     '<div class="tabpanel" id="panel-home" role="tabpanel" aria-labelledby="tab-home">' +
     '<div class="hm-banner" style="--i:0"><div class="hm-banner-row">' +
     '<div class="hm-avatar" id="hero-avatar" role="button" tabindex="0" aria-label="Change profile picture" onclick="openAvatarModal()" title="Change profile picture">' + avatarInner() + CAM + '</div>' +
-    '<div class="hm-id"><div class="hm-id-head"><img class="hm-seal" src="/icons/seal.png" alt="" width="46" height="46"><h2 class="hm-greet"><span id="hm-greet-word"></span><span id="hero-name">' + esc(me.name || me.username) + '</span></h2></div>' +
-    '<div class="hm-sub" id="hero-sub">' + esc(me.email) + ' &middot; @' + esc(me.username) + '</div>' +
+    '<div class="hm-id"><div class="hm-id-head"><img class="hm-seal" src="/icons/seal.png" alt="" width="46" height="46"><h2 class="hm-greet"><span id="hm-greet-word"></span><span id="hero-name">' + esc(me.username) + '</span></h2></div>' +
+    '<div class="hm-sub" id="hero-sub">' + esc(me.email) + '</div>' +
     '<div class="hm-date" id="hm-date"></div>' +
     '<div class="tier-line" id="hero-tier"></div></div>' +
     '<div class="hm-stats" aria-label="Your week at a glance">' +
@@ -3615,24 +3619,21 @@ function mspSessionBanner() {
     '</div></section>' +
     '</div>' +
     '</div>' +
-    '<div class="tabpanel" id="panel-security" role="tabpanel" aria-labelledby="tab-security">' +
-    '<section class="card" id="sec-security"><p class="eyebrow">Security</p><h3>Security</h3><div class="skel"></div></section>' +
-    '<section class="card" id="sec-sessions"><p class="eyebrow">Sessions</p><h3>Your sessions</h3><div class="skel"></div></section>' +
-    '<section class="card" id="sec-activity" style="--i:5" aria-live="polite"><p class="eyebrow">Recent activity</p><h3>Recent activity</h3><div class="skel"></div></section>' +
-    '<section class="card" id="sec-apps"><p class="eyebrow">Connected apps</p><h3>Connected apps</h3><div class="skel"></div></section>' +
-    '</div>' +
     '<div class="tabpanel" id="panel-account" role="tabpanel" aria-labelledby="tab-account">' +
     '<section class="card" id="sec-account"><p class="eyebrow">Your account</p><h3>Account</h3>' +
     '<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">' +
     '<div class="avatar" id="acct-avatar" role="button" tabindex="0" aria-label="Change profile picture" onclick="openAvatarModal()" title="Change profile picture">' + avatarInner() + CAM + '</div>' +
     '<div style="flex:1;min-width:220px">' +
-    '<div class="row"><div class="left"><b>Display name</b><span id="acct-name">' + esc(me.name || me.username) + '</span></div></div>' +
+    '<div class="row"><div class="left"><b>Username</b><span id="acct-name">@' + esc(me.username) + '</span></div></div>' +
     '<div class="row"><div class="left"><b>Email</b><span id="acct-email">' + esc(me.email) + '</span></div></div>' +
-    '<div class="row"><div class="left"><b>Username</b><span class="dim">@' + esc(me.username) + ' &middot; You can request a change from Edit profile.</span></div></div>' +
     '</div>' +
     '<button class="mini primary" onclick="openProfileModal()">Edit profile</button>' +
     '<button class="mini" onclick="setTab(\'services\')">Your services</button>' +
     '</div></section>' +
+    '<section class="card" id="sec-recovery"><p class="eyebrow">Security</p><h3>Recovery codes</h3><div class="skel"></div></section>' +
+    '<section class="card" id="sec-sessions"><p class="eyebrow">Sessions</p><h3>Your sessions</h3><div class="skel"></div></section>' +
+    '<section class="card" id="sec-activity" style="--i:5" aria-live="polite"><p class="eyebrow">Recent activity</p><h3>Recent activity</h3><div class="skel"></div></section>' +
+    '<section class="card" id="sec-apps"><p class="eyebrow">Connected apps</p><h3>Connected apps</h3><div class="skel"></div></section>' +
     '<section class="card" id="sec-spirit" style="--i:1"><p class="eyebrow">Behind the garden</p><h3>The spirit of MySweetPea</h3>' +
     '<p class="dim">The little spirit tending the garden &mdash; drawn by us, for you.</p>' +
     '<div class="portal-embed"><figure class="portal-frame"><video id="spirit-video" autoplay muted loop playsinline preload="metadata" aria-label="The MySweetPea garden spirit, a small animated drawing"><source src="/videos/hermes-girl-orb.webm" type="video/webm"><source src="/videos/hermes-girl-orb.mp4" type="video/mp4"></video></figure></div></section>' +
@@ -4083,18 +4084,21 @@ function mspSessionBanner() {
   let initialTab = 'home';
   try {
     const hAll = (location.hash || '').replace(/^#/, '');
-    const h = hAll.split('/')[0];   /* #guides/<key> selects the tab too */
+    let h = hAll.split('/')[0];   /* #guides/<key> selects the tab too */
+    if (h === 'security') h = 'account';
     const ALL_TABS = TABS.concat(EXTRA_TABS);
     if (ALL_TABS.indexOf(h) >= 0) initialTab = h;
     else {
-      const saved = localStorage.getItem('msp-tab');
+      const rawSaved = localStorage.getItem('msp-tab');
+      const saved = rawSaved === 'security' ? 'account' : rawSaved;
       if (saved && ALL_TABS.indexOf(saved) >= 0) initialTab = saved;
     }
   } catch (e) {}
   setTab(initialTab, { fromHash: true });
   window.addEventListener('hashchange', () => {
     const hAll = (location.hash || '').replace(/^#/, '');
-    const h = hAll.split('/')[0];
+    let h = hAll.split('/')[0];
+    if (h === 'security') h = 'account';
     if ((TABS.concat(EXTRA_TABS)).indexOf(h) >= 0 && h !== currentTab) setTab(h, { fromHash: true });
     /* #guides/<key> = land on that service's setup guide */
     const gk = hAll.split('/')[1];
@@ -4113,7 +4117,7 @@ function mspSessionBanner() {
     let b64 = '';
     modal('<h3>Profile picture</h3>' +
       '<p class="sub">PNG, JPEG or WebP &middot; up to 512KB. Shown next to your name across MySweetPea.</p>' +
-      '<div style="display:flex;justify-content:center;margin-bottom:14px"><div class="avatar noact" style="width:96px;height:96px;font-size:1.9rem" id="av-prev">' + (meta.has && meta.updated ? '<img src="/api/avatar?v=' + meta.updated + '" alt=""/>' : esc(initialsOf(me.name, me.username))) + '</div></div>' +
+      '<div style="display:flex;justify-content:center;margin-bottom:14px"><div class="avatar noact" style="width:96px;height:96px;font-size:1.9rem" id="av-prev">' + (meta.has && meta.updated ? '<img src="/api/avatar?v=' + meta.updated + '" alt=""/>' : esc(initialsOf(me.username, me.username))) + '</div></div>' +
       '<input type="file" id="av-file" accept="image/png,image/jpeg,image/webp,image/*" style="padding:9px 0" aria-label="Profile picture file"/>' +
       '<div class="merr" id="av-err"></div>' +
       '<div class="mrow">' + (meta.has ? '<button class="b-cancel" id="av-remove">Remove avatar</button>' : '') + '<button class="b-go" id="av-upload" disabled>Upload</button></div>');
@@ -4177,8 +4181,8 @@ function mspSessionBanner() {
       '</div>' +
       // ---- profile ----
       '<div class="pf-panel" id="pf-panel-profile" role="tabpanel" aria-labelledby="pf-tab-profile" tabindex="0" hidden>' +
-        '<p class="pf-hint">Your name and email are used by every MySweetPea service. Changing them here updates your account everywhere (media, files, photos, sign-in). Your password is required.</p>' +
-        '<div class="pf-field"><label for="pf-name">Display name</label><input id="pf-name" type="text" maxlength="80" placeholder="Display name" value="' + esc(me.name || '') + '"/></div>' +
+        '<p class="pf-hint">Your email is used by every MySweetPea service. Changing it here updates your account everywhere (media, files, photos, sign-in). Your password is required.</p>' +
+        '<div class="pf-field"><label for="pf-username">Username</label><output class="pf-static" id="pf-username">@' + esc(me.username || '') + '</output><span class="pf-note">Want a different username? Request a change from the Username tab.</span></div>' +
         '<div class="pf-field"><label for="pf-email">Email address</label><input id="pf-email" type="email" maxlength="254" placeholder="Email address" value="' + esc(me.email || '') + '"/></div>' +
         '<div class="pf-field"><label for="pf-pass">Current password</label><span class="pw-wrap pf-pass-wrap"><input id="pf-pass" type="password" placeholder="Current password" autocomplete="current-password"/>' + eyeBtn('pf-pass') + '</span></div>' +
         '<div class="merr" id="pf-err" aria-live="polite"></div>' +
@@ -4216,7 +4220,7 @@ function mspSessionBanner() {
       password: document.getElementById('pf-panel-password'),
       username: document.getElementById('pf-panel-username')
     };
-    const focusIds = { profile: 'pf-name', password: 'pw-current', username: 'un-input' };
+    const focusIds = { profile: 'pf-email', password: 'pw-current', username: 'un-input' };
     let activePfTab = 'profile';
     const showTab = (key, focus) => {
       if (!tabs[key]) return;
@@ -4249,21 +4253,19 @@ function mspSessionBanner() {
     // profile form
     const err = $('#pf-err');
     const btn = $('#pf-save');
-    const nm = $('#pf-name'), em = $('#pf-email'), pw = $('#pf-pass');
-    const orig = { name: (me.name || ''), email: (me.email || '') };
+    const em = $('#pf-email'), pw = $('#pf-pass');
+    const orig = { email: (me.email || '') };
     let posting = false;
     const validate = () => {
-      const name = nm.value.trim(), email = em.value.trim();
-      const nameOk = name.length >= 1 && name.length <= 80;
+      const email = em.value.trim();
       const emailOk = email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      const dirty = name !== orig.name || email !== orig.email;
-      nm.classList.toggle('pf-bad', nm.value.length > 0 && !nameOk);
+      const dirty = email !== orig.email;
       em.classList.toggle('pf-bad', em.value.length > 0 && !emailOk);
       err.textContent = '';
-      btn.disabled = posting || !(dirty && nameOk && emailOk && pw.value.length > 0);
-      return dirty && nameOk && emailOk;
+      btn.disabled = posting || !(dirty && emailOk && pw.value.length > 0);
+      return dirty && emailOk;
     };
-    [nm, em, pw].forEach((el) => el.addEventListener('input', validate));
+    [em, pw].forEach((el) => el.addEventListener('input', validate));
     const eb = document.querySelector('.pw-eye[data-eye="pf-pass"]');
     if (eb) eb.addEventListener('click', () => {
       const inp = document.getElementById('pf-pass');
@@ -4274,29 +4276,19 @@ function mspSessionBanner() {
     });
     btn.onclick = async () => {
       if (posting) return;
-      const name = nm.value.trim(), email = em.value.trim(), password = pw.value;
+      const email = em.value.trim(), password = pw.value;
       if (!validate()) return;
       if (!password) { err.textContent = 'Your password is required to save changes.'; return; }
       posting = true; btn.disabled = true; btn.classList.add('loading'); btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Saving\u2026';
       try {
-        const r = await fetch('/api/profile/update', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: name, email: email, password: password }) });
+        const r = await fetch('/api/profile/update', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: email, password: password }) });
         const d = await r.json().catch(() => ({}));
         posting = false; btn.classList.remove('loading'); btn.removeAttribute('aria-busy'); btn.textContent = 'Save changes';
         if (r.ok && d.ok) {
-          const renamed = (d.name || name) !== me.name;
-          me.name = d.name || name;
           me.email = d.email || email;
           window.applyProfile();
           closeModal();
-          if (renamed) {
-            if (typeof window.mpPinInvalidate === 'function') window.mpPinInvalidate();
-            toast(d.mediaName === false
-              ? 'Name saved. Moonfin may still show the old name; it retries when you open the Media tab.'
-              : 'Name updated — Moonfin shows it the next time it loads.',
-              { ok: d.mediaName !== false, err: d.mediaName === false });
-          } else {
-            toast('Profile updated — your account is changed everywhere');
-          }
+          toast('Email updated — your account is changed everywhere');
         } else {
           btn.disabled = false;
           err.textContent = d.error || 'Update failed.';
@@ -5400,64 +5392,86 @@ function mspSessionBanner() {
     upHost.innerHTML = html;
   };
   apiGet('/api/status/extended').then(renderUptime).catch(() => { if (upHost) upHost.innerHTML = '<p class="eyebrow">Uptime</p><h3>Uptime — last 24h</h3><p class="dim">Unavailable.</p>'; });
-  // ===== SECURITY CENTER (checklist + actions) =====
+  // ===== SECURITY: recovery codes (inside Account) =====
   let devices = { totp: [], webauthn: [], static: [] };
   try { const r = await fetch('/api/devices'); if (r.ok) devices = await r.json(); } catch (e) {}
-  const hasTotp = (devices.totp || []).length > 0;
-  const hasWebauthn = (devices.webauthn || []).length > 0;
-  const hasStatic = (devices.static || []).length > 0;
-  const items = [
-    { done: true,  label: 'Account created & active', d: 'You made it in — this one is already ticked off.' },
-    { done: hasTotp,    label: 'Authenticator app (TOTP)', d: 'Fresh codes every 30 seconds — a stolen password alone gets nobody in.', act: hasTotp ? null : ['Set up', "ceremony('mfa','TOTP setup')"] },
-    { done: hasWebauthn,label: 'Passkey / security key', d: 'Sign in with your face or fingerprint. Phishing-proof.', act: hasWebauthn ? null : ['Add passkey', "ceremony('mfa','Passkey setup')"] },
-    { done: hasStatic,  label: 'Recovery codes saved', d: 'One-time codes that get you back in if you ever lose every device.', act: hasStatic ? ['View info', "toast('Recovery codes were shown once at setup — regenerate via passkey/TOTP settings if lost')"] : ['Generate', "ceremony('mfa','Recovery codes')"] },
-  ];
-  const doneCount = items.filter(i => i.done).length;
-  const pct = Math.round(doneCount / items.length * 100);
-  const C = 2 * Math.PI * 24;
-  const sec = await (async () => { for (let n = 0; n < 40; n++) { const e = $('#sec-security'); if (e) return e; await new Promise(r => setTimeout(r, 100)); } return $('#sec-security'); })();
-  if (!sec) { console.warn('sec-security never mounted'); }
-  sec.innerHTML = '<p class="eyebrow">Security</p>' +
-    '<h3 class="sec2-h">Your account&rsquo;s protective circle</h3>' +
-    '<p class="sec2-sub">A few quick steps and your account is locked down tight.</p>' +
-    '<div class="sec2-head">' +
-    '<svg class="ring sec2-ring draw" viewBox="0 0 54 54" role="img" aria-label="Protection progress: ' + pct + '%"><circle class="bg" cx="27" cy="27" r="24"/><circle class="fg" cx="27" cy="27" r="24" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" data-target="' + (C * (1 - pct / 100)) + '"/><text x="27" y="31">' + pct + '%</text></svg>' +
-    '<div class="sec2-meta"><b>' + doneCount + ' of ' + items.length + ' complete</b><span>' + (pct === 100 ? 'Everything is in place.' : 'Every step makes you safer.') + '</span></div>' +
-    '</div>' +
-    (pct === 100 ? '<div class="sec2-banner">&#127793; Your circle is complete &mdash; your account is fully protected.</div>' : '') +
-    '<div class="sec2-list">' +
-    items.map((i, ix) => '<div class="sec2-row' + (i.done ? ' done' : '') + '">' +
-      '<span class="sec2-ico" aria-hidden="true">' + (i.done ? '&#10003;' : (ix + 1)) + '</span>' +
-      '<span class="sec2-main"><b>' + esc(i.label) + '</b><span class="sec2-why">' + esc(i.d || '') + '</span></span>' +
-      (i.act ? '<button type="button" class="ob-btn" onclick="' + i.act[1] + '">' + esc(i.act[0]) + '</button>' : '') + '</div>').join('') +
-    '<div class="sec2-row"><span class="sec2-ico" aria-hidden="true">&#9998;</span>' +
-    '<span class="sec2-main"><b>Change password</b><span class="sec2-why">A strong, unique password is the foundation the rest of the circle stands on.</span></span>' +
-    '<button type="button" class="ob-btn" onclick="openProfileModal(\'password\')">Change</button></div>' +
-    '</div>' +
-    ((hasTotp || hasWebauthn) ? '<div style="margin-top:10px"><div class="row"><div class="left"><b>MFA devices</b><span class="dim">' + (devices.totp.length + devices.webauthn.length) + ' enrolled</span></div>' +
-      '<button class="mini" onclick="manageDevices()">Manage</button></div></div>' : '');
-  if (doneCount < items.length) {
-    const secTab = document.getElementById('tab-security');
-    if (secTab) secTab.classList.add('has-dot');
-  }
-  // T3c: draw the protective-circle ring in from 0 after mount (double-rAF = transition fires)
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    const fgEl = sec.querySelector('.sec2-ring .fg');
-    if (fgEl && fgEl.dataset.target) fgEl.style.strokeDashoffset = fgEl.dataset.target;
-  }));
-  // device management modal
-  window.manageDevices = async () => {
-    const rows = []
-      .concat(devices.totp.map(d => ({ kind: 'Authenticator app', name: d.name || 'TOTP', id: 'totp/' + d.pk })))
-      .concat(devices.webauthn.map(d => ({ kind: 'Passkey', name: d.name || d.device_type?.name || 'key', id: 'webauthn/' + d.pk })));
-    modal('<h3>MFA devices</h3><p class="sub">Remove devices you no longer use. Removing your last MFA device disables MFA.</p>' +
-      rows.map(r => '<div class="row"><div class="left"><b>' + esc(r.name) + '</b><span class="dim">' + esc(r.kind) + '</span></div><button class="mini" onclick="delDevice(\'' + r.id + '\')">Remove</button></div>').join('') +
-      '<div class="mrow"><button class="b-cancel" onclick="closeModal()">Close</button></div>');
+  let hasStaticCodes = (devices.static || []).length > 0;
+  const renderRecoveryCard = () => {
+    const el = document.getElementById('sec-recovery');
+    if (!el) return;
+    el.innerHTML = '<p class="eyebrow">Security</p><h3>Recovery codes</h3>' +
+      '<p class="dim" style="margin:10px 0 4px">One-time codes that let you back in if you ever lose access to your authenticator. They are shown once — store them somewhere safe.</p>' +
+      '<div class="row"><div class="left"><b>' + (hasStaticCodes ? 'Recovery codes are active' : 'No recovery codes yet') + '</b>' +
+      '<span class="dim">' + (hasStaticCodes ? 'One-time codes are ready. Generating new codes replaces them.' : 'Create one-time recovery codes for your account.') + '</span></div>' +
+      '<button type="button" class="mini primary" id="gen-recovery-btn">' + (hasStaticCodes ? 'Generate new codes' : 'Generate Recovery Code') + '</button></div>';
+    const b = document.getElementById('gen-recovery-btn');
+    if (b) b.onclick = window.mspGenerateRecoveryCodes;
   };
-  window.delDevice = async (id) => {
-    const r = await fetch('/api/devices/' + id, { method: 'DELETE' });
-    if (r.ok) { toast('Device removed'); location.reload(); } else toast('Failed to remove');
+  const showRecoveryModal = (codes, oldRevoked) => {
+    modal('<h3>Recovery codes</h3>' +
+      '<p class="sub">Store these somewhere safe. Each code works once, and they will not be shown again.</p>' +
+      (oldRevoked === false ? '<p class="merr">New codes are active, but the previous set could not be revoked. Generate new codes again to replace it.</p>' : '') +
+      '<div class="rc-list">' + codes.map((c) => '<code>' + esc(c) + '</code>').join('') + '</div>' +
+      '<div class="mrow" style="flex-wrap:wrap"><button type="button" class="b-cancel" id="rc-done">Done</button>' +
+      '<button type="button" class="b-cancel" id="rc-download">Download .txt</button>' +
+      '<button type="button" class="b-go" id="rc-copy">Copy all codes</button></div>');
+    const done = document.getElementById('rc-done');
+    if (done) done.onclick = closeModal;
+    const copy = document.getElementById('rc-copy');
+    if (copy) copy.onclick = async () => {
+      const text = codes.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('Recovery codes copied', { ok: true });
+      } catch (e) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+          toast('Recovery codes copied', { ok: true });
+        } catch (e2) { toast('Could not copy — select the codes manually.'); }
+      }
+    };
+    const dl = document.getElementById('rc-download');
+    if (dl) dl.onclick = () => {
+      const blob = new Blob(['MySweetPea recovery codes\nGenerated ' + new Date().toLocaleString() + '\n\n' + codes.join('\n') + '\n'], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'mysweetpea-recovery-codes.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      toast('Recovery codes downloaded', { ok: true });
+    };
   };
+  const doGenerateRecoveryCodes = async () => {
+    const btn = document.getElementById('gen-recovery-btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Generating\u2026'; }
+    try {
+      const r = await fetch('/api/recovery-codes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok || !Array.isArray(d.codes) || !d.codes.length) {
+        toast(d.error || 'Could not generate recovery codes.');
+        renderRecoveryCard();
+        return;
+      }
+      hasStaticCodes = true;
+      renderRecoveryCard();
+      showRecoveryModal(d.codes, d.oldRevoked);
+    } catch (e) {
+      toast('Could not generate recovery codes.');
+      renderRecoveryCard();
+    }
+  };
+  window.mspGenerateRecoveryCodes = () => {
+    if (!hasStaticCodes) { doGenerateRecoveryCodes(); return; }
+    modal('<h3>Replace recovery codes?</h3>' +
+      '<p class="sub">Your current codes stop working as soon as new ones are generated. Make sure you can store the new set.</p>' +
+      '<div class="mrow"><button type="button" class="b-cancel" id="rc-replace-cancel">Cancel</button><button type="button" class="b-go" id="rc-replace-ok">Generate new codes</button></div>');
+    const cancel = document.getElementById('rc-replace-cancel');
+    if (cancel) cancel.onclick = closeModal;
+    const ok = document.getElementById('rc-replace-ok');
+    if (ok) ok.onclick = () => { closeModal(); doGenerateRecoveryCodes(); };
+  };
+  renderRecoveryCard();
   // ===== RECENT ACTIVITY (audit feed — icons + verbs + relative time) =====
   const ACT_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
@@ -5473,13 +5487,14 @@ function mspSessionBanner() {
     avatar_delete: ACT_SVG + '<path d="M1 5v14a2 2 0 0 0 2 2h13a2 2 0 0 0 1.4-.6"/><path d="M10.7 5H11l2-3h6l2 3h1a2 2 0 0 1 2 2v8.7"/><path d="M9.3 9.3A4 4 0 0 0 12 17a4 4 0 0 0 3.7-2.3"/><path d="m2 2 20 20"/></svg>',
     avatar_removed: ACT_SVG + '<path d="M1 5v14a2 2 0 0 0 2 2h13a2 2 0 0 0 1.4-.6"/><path d="M10.7 5H11l2-3h6l2 3h1a2 2 0 0 1 2 2v8.7"/><path d="M9.3 9.3A4 4 0 0 0 12 17a4 4 0 0 0 3.7-2.3"/><path d="m2 2 20 20"/></svg>',
     device_removed: ACT_SVG + '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="m2 2 20 20"/></svg>',
+    recovery_codes_generated: ACT_SVG + '<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
     password_changed: ACT_SVG + '<path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>'
   };
   const ACT_LABEL = { login: 'Signed in', logout: 'Signed out', session_revoked: 'Signed out a device',
     totp_removed: 'Removed 2FA app', passkey_removed: 'Removed a passkey', device_removed: 'Device removed',
     consent_revoked: 'Revoked app access', profile_updated: 'Updated profile',
     avatar_set: 'Updated profile photo', avatar_delete: 'Removed profile photo', avatar_removed: 'Removed profile photo',
-    password_changed: 'Changed password' };
+    password_changed: 'Changed password', recovery_codes_generated: 'Generated recovery codes' };
   fetch('/api/audit').then(r => r.ok ? r.json() : []).then(list => {
     const el = $('#sec-activity');
     if (!el) return;
@@ -5743,9 +5758,7 @@ function relFuture(v) {
     /* Account/security actions — no data structure exists for these */
     cmds.push(
       { t: 'Change password', d: 'Account · Edit profile → Password', k: 'password change login credential', run: function () { setTab('account'); if (typeof openProfileModal === 'function') openProfileModal('password'); } },
-      { t: 'Set up TOTP', d: 'Authentik · MFA', k: 'two factor authenticator 2fa', run: function () { ceremony('mfa', 'TOTP setup'); } },
-      { t: 'Add a passkey', d: 'Authentik · MFA', k: 'webauthn fingerprint face', run: function () { ceremony('mfa', 'Passkey setup'); } },
-      { t: 'Recovery codes', d: 'Authentik · MFA', k: 'backup codes 2fa', run: function () { ceremony('mfa', 'Recovery codes'); } },
+      { t: 'Generate recovery codes', d: 'Account & security', k: 'backup codes recovery 2fa', run: function () { setTab('account'); goSection('sec-recovery'); var b = document.getElementById('gen-recovery-btn'); if (b) b.click(); } },
       { t: 'Manage sessions', d: 'Authentik · sessions', k: 'devices logged in sign out revoke', run: function () { goSection('sec-sessions'); ceremony('sessions', 'Sessions'); } },
       { t: 'Sign out everywhere', d: 'Revoke all other sessions', k: 'logout all devices', run: function () { goSection('sec-sessions'); revokeAll(); } }
     );
@@ -6830,6 +6843,8 @@ html[data-theme="light"] .mp-panel .mp-btn{background:#FFFFFF;border-color:rgba(
 html[data-theme="light"] .mp-panel .mp-btn:hover{background:rgba(20,32,36,.05)}
 html[data-theme="light"] .mp-panel .mp-btn-primary{background:linear-gradient(135deg,var(--primary),var(--sage));color:#FFFFFF;border-color:transparent}
 html[data-theme="light"] .mp-panel .gpin-in::placeholder{color:#5E667E}
+html[data-theme="light"] .pf-static,
+html[data-theme="light"] .rc-list code{background-color:rgba(255,255,255,.72);border-color:rgba(62,102,112,.25);color:#1B2B31}
 
 </style>
 </body></html>
