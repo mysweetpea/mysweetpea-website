@@ -114,6 +114,19 @@ function cookieDomain(request: Request): string {
     return host === 'mysweetpea.cc' || host.endsWith('.mysweetpea.cc') ? '; Domain=.mysweetpea.cc' : '';
   } catch { return ''; }
 }
+/* A browser can carry two msp_dash_session cookies with the same name (an old
+   host-only cookie plus the current Domain=.mysweetpea.cc one), and cookie
+   order is not guaranteed. Try every value instead of trusting the first. */
+function sessionIds(request: Request): string[] {
+  const cookie = request.headers.get('cookie') || '';
+  const out: string[] = [];
+  const re = new RegExp(`${COOKIE}=([a-zA-Z0-9_-]+)`, 'g');
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(cookie))) {
+    if (!out.includes(m[1])) out.push(m[1]);
+  }
+  return out;
+}
 const REFERRAL_STATUSES_OK = new Set(['pending', 'approved', 'declined', 'created']);
 const SCOPES = 'openid profile email offline_access goauthentik.io/api';
 
@@ -228,12 +241,12 @@ async function verifyPassword(env: Env, username: string, password: string): Pro
 }
 
 async function getSession(request: Request, env: Env): Promise<SessionData | null> {
-  const cookie = request.headers.get('cookie') || '';
-  const m = cookie.match(new RegExp(`${COOKIE}=([a-zA-Z0-9_-]+)`));
-  if (!m) return null;
-  const raw = await env.SESSIONS.get(`sess:${m[1]}`);
-  if (!raw) return null;
-  return JSON.parse(raw) as SessionData;
+  for (const sid of sessionIds(request)) {
+    const raw = await env.SESSIONS.get(`sess:${sid}`);
+    if (!raw) continue;
+    try { return JSON.parse(raw) as SessionData; } catch { /* try next cookie */ }
+  }
+  return null;
 }
 
 async function refreshSession(env: Env, sess: SessionData): Promise<SessionData | null> {
@@ -317,15 +330,17 @@ async function usernameTaken(env: Env, username: string): Promise<boolean> {
 }
 
 async function requireSession(request: Request, env: Env): Promise<{ sess: SessionData; sid: string } | Response> {
-  const cookie = request.headers.get('cookie') || '';
-  const m = cookie.match(new RegExp(`${COOKIE}=([a-zA-Z0-9_-]+)`));
-  if (!m) return json({ error: 'unauthorized' }, 401);
-  const sid = m[1];
-  const raw = await env.SESSIONS.get(`sess:${sid}`);
-  if (!raw) return json({ error: 'unauthorized' }, 401);
-  let sess: SessionData;
-  try { sess = JSON.parse(raw) as SessionData; }
-  catch { await env.SESSIONS.delete(`sess:${sid}`); return json({ error: 'unauthorized' }, 401); }
+  const candidates = sessionIds(request);
+  if (!candidates.length) return json({ error: 'unauthorized' }, 401);
+  let sid = '';
+  let sess: SessionData | null = null;
+  for (const cand of candidates) {
+    const raw = await env.SESSIONS.get(`sess:${cand}`);
+    if (!raw) continue;
+    try { sess = JSON.parse(raw) as SessionData; sid = cand; break; }
+    catch { await env.SESSIONS.delete(`sess:${cand}`); }
+  }
+  if (!sess) return json({ error: 'unauthorized' }, 401);
   // Refresh when the access token is past half its lifetime (JWT exp/iat).
   // The dashboard provider's one-hour tokens refresh about every 30 minutes.
   // If the token is not a JWT, use a bounded 12-hour fallback.
@@ -338,11 +353,26 @@ async function requireSession(request: Request, env: Env): Promise<{ sess: Sessi
     try { fresh = await refreshSession(env, sess); }
     catch { return json({ error: 'identity provider temporarily unavailable' }, 503); }
     if (!fresh) {
-      await env.SESSIONS.delete(`sess:${sid}`);
-      return json({ error: 'session expired; sign in again' }, 401);
+      // Another request/tab may have refreshed this session a moment ago. Never
+      // delete a session that changed underneath us; prefer the newer record.
+      let newer: SessionData | null = null;
+      try {
+        const againRaw = await env.SESSIONS.get(`sess:${sid}`);
+        if (againRaw) {
+          const again = JSON.parse(againRaw) as SessionData;
+          if (again.at !== sess.at || (again.created || 0) > (sess.created || 0)) newer = again;
+        }
+      } catch { /* ignore */ }
+      if (newer) {
+        sess = newer;
+      } else {
+        await env.SESSIONS.delete(`sess:${sid}`);
+        return json({ error: 'session expired; sign in again' }, 401);
+      }
+    } else {
+      await kvPutBestEffort(env, `sess:${sid}`, JSON.stringify(fresh), 270 * 86400);
+      sess = fresh;
     }
-    await kvPutBestEffort(env, `sess:${sid}`, JSON.stringify(fresh), 270 * 86400);
-    sess = fresh;
   }
   try {
     if (!(await sessionEntitlementValid(env, sess))) {
@@ -1333,11 +1363,11 @@ export default {
     }
 
     if (path === '/auth/logout') {
-      const cookie = request.headers.get('cookie') || '';
-      const m = cookie.match(new RegExp(`${COOKIE}=([a-zA-Z0-9_-]+)`));
-      if (m) await env.SESSIONS.delete(`sess:${m[1]}`);
+      for (const sid of sessionIds(request)) await env.SESSIONS.delete(`sess:${sid}`);
       const headers = new Headers({ location: '/' });
-      headers.append('set-cookie', `${COOKIE}=${cookieDomain(request)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
+      const dom = cookieDomain(request);
+      headers.append('set-cookie', `${COOKIE}=${dom}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
+      if (dom) headers.append('set-cookie', `${COOKIE}=; Path=/; HttpOnly; Secure; Max-Age=0`);
       return new Response(null, { status: 302, headers });
     }
 
@@ -1406,10 +1436,11 @@ button:disabled{opacity:.5;cursor:default}
     // Portal identity probe (no auth roundtrip): the site worker proxies this
     // so its nav chip can show "Sign in" vs the user's first name.
     if (path === '/api/auth/state') {
-      const cookie = request.headers.get('cookie') || '';
-      const m = cookie.match(new RegExp(`${COOKIE}=([a-zA-Z0-9_-]+)`));
       let raw: string | null = null;
-      if (m) raw = await env.SESSIONS.get(`sess:${m[1]}`);
+      for (const sid of sessionIds(request)) {
+        raw = await env.SESSIONS.get(`sess:${sid}`);
+        if (raw) break;
+      }
       const logged_in = !!raw;
       if (logged_in && url.searchParams.get('name') === '1') {
         try {
