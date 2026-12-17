@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import worker from './src/index.ts';
+import { flight } from './src/lib/single-flight.mjs';
 
 class MemoryKV {
   constructor() { this.map = new Map(); this.lists = 0; this.reads = 0; this.failKeys = new Set(); }
@@ -104,6 +105,36 @@ try {
   assert.equal(res.status, 400, 'OIDC callback must require its browser-binding cookie');
   assert.equal(tokenCalls, 0, 'unbound callbacks must not reach token exchange');
 
+  // Download resolver: proxies GitHub's latest release (release assets carry no
+  // CORS headers, so the browser cannot read them) and refuses anything that is
+  // not an owner/repo pair. A `javascript:` asset URL must never reach a chip.
+  kv.map.clear(); cacheStore.clear();
+  kv.map.set('sess:valid', JSON.stringify(validSession()));
+  let ghUrl = '';
+  fetchImpl = async (url) => {
+    if (String(url).includes('api.github.com')) {
+      ghUrl = String(url);
+      return Response.json({ tag_name: 'v1.12.0', assets: [
+        { name: 'JellyfinMediaPlayer-1.12.0-windows-x64.exe', browser_download_url: 'https://github.com/dl/win.exe' },
+        { name: 'notes.txt', browser_download_url: 'javascript:alert(1)' },
+        { name: '', browser_download_url: 'https://github.com/dl/anon' },
+      ] });
+    }
+    return memberMe();
+  };
+  res = await worker.handle(request('/api/dl/latest?repo=jellyfin/jellyfin-desktop', { headers: cookie('valid') }), env, ctx);
+  assert.equal(res.status, 200);
+  const dlBody = await res.json();
+  assert.equal(dlBody.ok, true, 'resolver must report success');
+  assert.deepEqual(dlBody.assets.map(a => a.name), ['JellyfinMediaPlayer-1.12.0-windows-x64.exe'],
+    'non-https and nameless assets must be dropped');
+  assert.ok(ghUrl.includes('/repos/jellyfin/jellyfin-desktop/releases/latest'), 'must read the latest release: ' + ghUrl);
+
+  res = await worker.handle(request('/api/dl/latest?repo=../etc/passwd', { headers: cookie('valid') }), env, ctx);
+  assert.equal(res.status, 400, 'only owner/repo may be proxied');
+  res = await worker.handle(request('/api/dl/latest', { headers: cookie('valid') }), env, ctx);
+  assert.equal(res.status, 400, 'a missing repo is a bad request, not a GitHub call');
+
   // Referral history must come from the records themselves, not a lossy index.
   fetchImpl = async () => memberMe();
   kv.map.clear();
@@ -165,6 +196,25 @@ try {
   const denied = await worker.handle(request('/auth/callback?code=code&state=' + state2, { headers: { cookie: cookie2 } }), env, ctx);
   assert.equal(denied.status, 403, 'users without a member group must not create dashboard sessions');
   assert.equal([...kv.map.keys()].filter(k => k.startsWith('sess:')).length, 1);
+
+  // Quick Connect approval page: a member without a session is sent to login
+  // with the code preserved; an off-site next is dropped.
+  kv.map.clear(); cacheStore.clear();
+  res = await worker.handle(request('/quickconnect?code=123456'), env, ctx);
+  assert.equal(res.status, 302);
+  const qcLoc = res.headers.get('location') || '';
+  assert.ok(qcLoc.startsWith('https://dashboard.mysweetpea.cc/auth/login?next='), qcLoc);
+  assert.ok(qcLoc.includes(encodeURIComponent('/quickconnect?code=123456')), 'the code survives the login round-trip');
+  kv.map.set('sess:qc', JSON.stringify(validSession()));
+  res = await worker.handle(request('/quickconnect?code=123456', { headers: cookie('qc') }), env, ctx);
+  assert.equal(res.status, 200);
+  const qcPage = await res.text();
+  assert.ok(qcPage.includes('value="123 456"'), 'the scanned code is prefilled');
+  assert.ok(qcPage.includes('/api/media/quickconnect'), 'the page posts the code to the approve endpoint');
+  assert.ok(qcPage.includes('Signed in as Member'));
+  await worker.handle(request('/auth/login?next=' + encodeURIComponent('//evil.example/x')), env, ctx);
+  const pkceKey = [...kv.map.keys()].find(k => k.startsWith('pkce:'));
+  assert.equal(JSON.parse(kv.map.get(pkceKey)).n, '', 'off-site next must be dropped');
 
   // Two members must not share the unplayed feed or a persona token cache.
   // ⚠️ MOONBASE_MOUNT holds the TOKEN ONLY in production (see fullMount). The
@@ -385,7 +435,25 @@ try {
   assert.equal(freeRes.status, 200, 'free username must be accepted');
   assert.equal((await freeRes.json()).desired, 'free-name');
 
-  console.log('PASS dashboard worker: stale-session rejection, mutation origin guard, SWR dedupe, OIDC binding, per-member media, mount-path persona login, vault request lane + KV list quota, temp-password signal, username availability');
+  // Single-flight promises: concurrent callers share the producer, but a
+  // promise whose creating request ended rejects ("This promise was created
+  // by a request that has since ended, so it can never settle.") — flight()
+  // must drop that dead entry and redo the work for the waiting caller.
+  let shareCalls = 0;
+  const shareProduce = async () => { shareCalls++; await new Promise(r => setTimeout(r, 20)); return 7; };
+  const [shareA, shareB] = await Promise.all([flight('t-share', shareProduce), flight('t-share', shareProduce)]);
+  assert.equal(shareA, 7); assert.equal(shareB, 7);
+  assert.equal(shareCalls, 1, 'live requests must share one producer');
+  let deadCalls = 0;
+  const deadProducer = Promise.reject(new Error('This promise was created by a request that has since ended, so it can never settle.'));
+  deadProducer.catch(() => {});
+  const deadFlight = flight('t-dead', () => { deadCalls++; return deadProducer; });
+  deadFlight.catch(() => {});
+  const retried = await flight('t-dead', async () => { deadCalls++; return 'retry-ok'; });
+  assert.equal(retried, 'retry-ok', 'dead shared promise must be redone in the calling request');
+  assert.equal(deadCalls, 2, 'a dead producer must not be reused');
+
+  console.log('PASS dashboard worker: stale-session rejection, mutation origin guard, SWR dedupe, OIDC binding, per-member media, mount-path persona login, vault request lane + KV list quota, download resolver (repo validation + asset sanitising), temp-password signal, username availability, single-flight retry');
 } finally {
   globalThis.fetch = realFetch;
   globalThis.caches = realCaches;

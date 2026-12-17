@@ -1,14 +1,36 @@
 <!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+
 <title>MySweetPea Dashboard</title>
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
-<meta name="theme-color" content="#0C1316">
+<meta name="theme-color" id="theme-color-meta" content="#0C1316">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MySweetPea">
 <link rel="manifest" href="/site.webmanifest">
+<script>(function(){
+  var mq=null; try{mq=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)");}catch(e){}
+  var override=null;
+  function getStored(){if(override)return override;try{var v=localStorage.getItem("msp-theme");return (v==="light"||v==="dark")?v:null;}catch(e){return null;}}
+  function a(t){
+    document.documentElement.setAttribute("data-theme",t);
+    try{var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",t==="light"?"#E9EFF0":"#0C1316");}catch(e){}
+    var light=t==="light"; var label=light?"Switch to dark theme":"Switch to light theme"; var shortLabel=light?"Switch to dark":"Switch to light";
+    try{
+      document.querySelectorAll("#theme-toggle").forEach(function(b){b.setAttribute("aria-label",label);b.setAttribute("title",label);});
+      document.querySelectorAll('[data-dh-act="theme"]').forEach(function(b){b.setAttribute("aria-label",label);b.setAttribute("title",label);var sp=b.querySelector("span");if(sp)sp.textContent=shortLabel;});
+    }catch(e){}
+  }
+  window.mspApplyTheme=a;
+  window.mspToggleTheme=function(){var c=document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";var n=c==="light"?"dark":"light";override=n;try{localStorage.setItem("msp-theme",n);}catch(e){}a(n);};
+  var t=getStored(); if(!t)t=(mq&&mq.matches)?"light":"dark"; a(t);
+  try{
+    if(mq){var on=function(e){if(!getStored())a(e.matches?"light":"dark");};if(mq.addEventListener)mq.addEventListener("change",on);else if(mq.addListener)mq.addListener(on);}
+  }catch(e){}
+  try{if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){a(document.documentElement.getAttribute("data-theme")||"dark");});}catch(e){}
+})();</script>
 <style>
 @font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/inter-var.woff2') format('woff2')}
 @font-face{font-family:'Fraunces';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/fraunces-var.woff2') format('woff2')}
@@ -52,10 +74,6 @@ a.btn:hover{background:var(--primary-bright);transform:translateY(-2px)}
 .out{color:var(--gold);text-decoration:none;font-size:.9rem}
 .out:hover{text-decoration:underline}
 .nav-toggle{display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:38px;height:38px;padding:0;background:transparent;border:1px solid rgba(151,146,255,.25);border-radius:10px;cursor:pointer}
-.nav-toggle-bar{display:block;width:16px;height:2px;border-radius:2px;background:var(--text-dim);transition:transform .25s var(--ease-premium),opacity .2s}
-.top-nav.nav-open .nav-toggle-bar:nth-child(1){transform:translateY(6px) rotate(45deg)}
-.top-nav.nav-open .nav-toggle-bar:nth-child(2){opacity:0}
-.top-nav.nav-open .nav-toggle-bar:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
 .hero{display:flex;gap:22px;align-items:center;grid-column:1 / -1}
 .avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--sage));display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;color:var(--bg);flex:none}
@@ -339,7 +357,7 @@ img.svc-guide-ico{object-fit:contain;padding:2px}
 .aurora::before{width:55vmax;height:55vmax;top:-18vmax;left:-12vmax;background:radial-gradient(circle at 30% 30%,rgba(151,146,255,.28),transparent 60%);opacity:.28;animation:auroraDrift 22s ease-in-out infinite alternate}
 .aurora::after{width:45vmax;height:45vmax;bottom:-16vmax;right:-10vmax;background:radial-gradient(circle at 60% 40%,rgba(163,201,182,.22),transparent 60%);opacity:.25;animation:auroraDrift 26s ease-in-out infinite alternate-reverse}
 @keyframes auroraDrift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3.5vmax,-2.5vmax,0) scale(1.08)}100%{transform:translate3d(-2.5vmax,1.5vmax,0) scale(.96)}}
-@media (prefers-color-scheme: light){.aurora::before{opacity:.14}.aurora::after{opacity:.125}}
+html[data-theme="light"] .aurora::before{opacity:.14}html[data-theme="light"] .aurora::after{opacity:.125}
 .grain-overlay{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.028;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 #petalCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:3;pointer-events:none}
 .ripple-strip{margin:14px auto 0;padding:0 20px;max-width:760px;font-family:ui-monospace,'Cascadia Mono','Courier New',monospace;font-size:10px;line-height:1.1;color:var(--text-faint);opacity:.55;text-align:center;user-select:none;white-space:pre;overflow:hidden}
@@ -517,38 +535,38 @@ a.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:cen
 @media(max-width:420px){
 #who-tier{display:none}
 }
-@media (prefers-color-scheme: light){
-  :root{
+
+  :root[data-theme="light"]{
     --bg:#E9EFF0;
     --text:#10191C;
     --text-dim:#3E5259;
-    --text-faint:#5A6E74;
+    --text-faint:#4C6067;
     --card-bg:rgba(255,255,255,.72);
     --card:rgba(255,255,255,.72);
     --border:rgba(20,32,36,.10);
     --border-primary:rgba(20,32,36,.26);
-    --primary:#4E7A83;
+    --primary:#3E6670;
     --primary-bright:#2E5560;
     --primary-dim:#3E6A74;
-    --sage:#4E7A5C;
-    --gold:#8A6428;
+    --sage:#3E6B4B;
+    --gold:#7A5A20;
     --ice:#F7FAFA;
-    --success:#3E7A5C;
-    --error:#B05C5C;
+    --success:#2F6B4E;
+    --error:#A33B3B;
     --nav-bg:rgba(233,239,240,.6);
     --nav-bg-scrolled:rgba(233,239,240,.88);
-    --nav-pop:rgba(255,255,255,.97);
+    --nav-pop:#FBFCFC;
     color-scheme:light;
   }
-}
-@media (prefers-color-scheme: light){
-  :root{--e1:0 1px 2px rgba(16,25,28,.06),0 2px 8px rgba(16,25,28,.06);
+
+
+  :root[data-theme="light"]{--e1:0 1px 2px rgba(16,25,28,.06),0 2px 8px rgba(16,25,28,.06);
         --e2:0 2px 6px rgba(16,25,28,.08),0 8px 24px rgba(16,25,28,.08);
         --e3:0 12px 40px rgba(16,25,28,.12),0 2px 8px rgba(16,25,28,.08);
         --e4:0 24px 70px rgba(16,25,28,.16),0 4px 16px rgba(16,25,28,.10);
         --card-edge:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0) 36%)}
-  .card{border-color:rgba(20,32,36,.08)}
-}
+  html[data-theme="light"] .card{border-color:rgba(20,32,36,.08)}
+
 /* ===== keyboard focus system ===== */
 :where(a,button,input,select,textarea,[tabindex]):focus-visible{
   outline:none;box-shadow:var(--ring);border-radius:10px;
@@ -952,10 +970,6 @@ body { overscroll-behavior-x: none; }
 }
 /* ---- aurora mobile 11: prettier hamburger + open menu ---- */
 .nav-toggle{width:42px;height:42px;border-radius:12px;background:rgba(151,146,255,.10);border:1px solid rgba(151,146,255,.32);gap:5px}
-.nav-toggle-bar{width:18px;height:2px}
-.top-nav.nav-open .nav-toggle-bar:nth-child(1){transform:translateY(7px) rotate(45deg)}
-.top-nav.nav-open .nav-toggle-bar:nth-child(2){opacity:0;transform:scaleX(.3)}
-.top-nav.nav-open .nav-toggle-bar:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 @media (max-width:760px){
   .nav-tabs{border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.5),0 4px 12px rgba(0,0,0,.3)}
   .nav-tabs .tab{padding-left:30px}
@@ -1270,7 +1284,6 @@ a.hm-req{text-decoration:none;color:var(--text)}
 .hm-svcrow-more{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;border-radius:12px;border:1px dashed var(--border-primary);background:transparent;color:var(--c);font:inherit;font-size:.7rem;font-weight:700;letter-spacing:.06em;cursor:pointer;transition:border-color var(--t-fast),color var(--t-fast),transform var(--t-fast)}
 .hm-svcrow-more:hover{border-color:var(--c);color:var(--primary-bright);transform:translateY(-1px)}
 .hm-seed-pill{display:inline-flex;align-items:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.54rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--bg);background:linear-gradient(135deg,var(--primary-bright),var(--c));border-radius:99px;padding:3px 10px;white-space:nowrap}
-#hm-because .hm-more{margin-left:auto}
 .hm-rate-badge{color:#E8C878;background:rgba(8,9,15,.82);border:1px solid rgba(217,168,108,.4);font-family:'JetBrains Mono',ui-monospace,monospace}
 .mposter-wrap{position:relative;display:block;overflow:hidden;border-radius:14px}
 .mposter-fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Fraunces','Inter',Georgia,serif;font-size:2.1rem;color:rgba(255,255,255,.62);z-index:0}
@@ -1659,9 +1672,7 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
 /* 6. NEW/rating badges: consistent position + backdrop blur for legibility over art */
 #panel-home .hm-pbadge{backdrop-filter:blur(6px)}
 /* 7. Trending now: rank numeral whisper (premium editorial touch) */
-#panel-home #hm-because .hm-pcard{position:relative}
 #panel-home #hm-because .hm-pcard::before{counter-increment:hmrank;content:counter(hmrank,decimal-leading-zero);position:absolute;top:8px;left:8px;font-family:'JetBrains Mono',monospace;font-size:.58rem;font-weight:600;letter-spacing:.1em;color:rgba(238,240,251,.92);background:rgba(8,9,15,.62);backdrop-filter:blur(6px);border-radius:7px;padding:2px 7px;z-index:5}
-#panel-home #hm-because .hm-rail{counter-reset:hmrank}
 /* 8. get-started card: quieter border, buttons consistent */
 #panel-home .card{transition:border-color .2s}
 /* 9. mobile: rails full-bleed scroll with less dead margin */
@@ -1723,11 +1734,8 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
 }
 </style>
 <style id="mp-pin-css">
-/* Moonfin PIN card (media tab). Members get their media PIN here instead of
-   hunting for it in the welcome email. */
-.mp-pinrow{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin:.35rem 0 .1rem}
-.mp-pin{font-family:var(--mono,'JetBrains Mono',monospace);font-size:2.1rem;font-weight:700;
-  letter-spacing:.2em;margin:0;color:var(--text,#EAF2F4)}
+/* Moonfin setup card (Media tab): server address + Quick Connect. */
+.gpin .gpin-qc-cap{margin-top:16px}
 .mp-sub{font-size:.9rem;opacity:.9;margin:0 0 .9rem;line-height:1.6}
 .mp-row{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin:.5rem 0}
 .mp-row code{font-family:var(--mono,'JetBrains Mono',monospace);font-size:.82rem;
@@ -1743,16 +1751,6 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
 .mp-steps{margin:.85rem 0 0;padding-left:1.15rem;font-size:.88rem;line-height:1.65}
 .mp-steps li{margin:.25rem 0}
 .mp-ok{font-size:.8rem;font-weight:600;color:#45D6C8;margin:.5rem 0 0}
-.mp-demo{display:flex;gap:1.25rem;align-items:center;flex-wrap:wrap;margin:1.3rem 0 0}
-.mp-fig{margin:0;flex:0 0 258px;max-width:258px}
-.mp-demo-txt{flex:1 1 210px;min-width:0;padding-top:.15rem}
-.mp-demo-h{font-size:.94rem;font-weight:650;margin:0 0 .4rem;color:var(--text,#EAF2F4)}
-.mp-demo-sub{font-size:.86rem;line-height:1.6;color:var(--text-dim);margin:0;max-width:34ch}
-@media (max-width:560px){.mp-fig{flex:1 1 100%;max-width:100%}}
-/* premium layout: credentials+steps left, walkthrough right */
-.mp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:1.75rem;align-items:start;margin-top:.4rem}
-.mp-grid>*{min-width:0}
-@media (max-width:860px){.mp-grid{grid-template-columns:minmax(0,1fr)}}
 .mp-panel{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);
   border-radius:14px;padding:16px 18px;margin:0 0 14px}
 .mp-panel:last-of-type{margin-bottom:0}
@@ -1760,24 +1758,13 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
 .mp-copybtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:12px}
 .mp-copybtn svg{width:16px;height:16px;flex:0 0 auto}
 .mp-copybtn.is-copied{border-color:#45D6C8;color:#45D6C8;background:rgba(69,214,200,.10)}
-.mp-side{min-width:0}
-.mp-side .mp-fig{flex:none;max-width:100%;margin:0}
-.mp-side .mp-demo-h{margin-top:14px}
-.mp-dur{position:absolute;top:10px;right:10px;z-index:2;background:rgba(0,0,0,.62);color:#EEF0FB;
-  font-family:var(--mono,'JetBrains Mono',monospace);font-size:.72rem;padding:3px 8px;border-radius:6px}
-@media (prefers-color-scheme: light){
-  .mp-panel{background:rgba(8,9,15,.035);border-color:rgba(8,9,15,.10)}
-  .mp-copybtn{border-color:rgba(8,9,15,.20);color:#23263a;background:rgba(8,9,15,.05)}
-  .mp-copybtn:hover{background:rgba(8,9,15,.09)}
-  .mp-copybtn.is-copied{border-color:#1F8A72;color:#1F8A72;background:rgba(31,138,114,.10)}
-  .mp-row code{background:rgba(8,9,15,.05);color:#23263a}
-}
-.mp-vidwrap{position:relative;border-radius:14px;overflow:hidden;background:#0B0C15;border:1px solid rgba(255,255,255,.1)}
-.mp-vidwrap video{display:block;width:100%;height:auto}
-.mp-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(180deg,rgba(8,9,15,.05),rgba(8,9,15,.42));pointer-events:none}
-.mp-play svg{width:56px;height:56px;padding:14px;border-radius:999px;color:#08090F;
-  background:rgba(242,244,250,.94);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+
+  html[data-theme="light"] .mp-panel{background:rgba(8,9,15,.035);border-color:rgba(8,9,15,.10)}
+  html[data-theme="light"] .mp-copybtn{border-color:rgba(8,9,15,.20);color:#23263a;background:rgba(8,9,15,.05)}
+  html[data-theme="light"] .mp-copybtn:hover{background:rgba(8,9,15,.09)}
+  html[data-theme="light"] .mp-copybtn.is-copied{border-color:#1F8A72;color:#1F8A72;background:rgba(31,138,114,.10)}
+  html[data-theme="light"] .mp-row code{background:rgba(8,9,15,.05);color:#23263a}
+
 </style>
 <style>
 /* Media-tab loading / empty / error states (audit polish, Nov 20 2026).
@@ -1805,7 +1792,7 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
 .sc-donut-l,.gp-dev,.gp-count,.gp-cap,.plat-cap,.plat-mono,.hm-pbadge,
 .m-genre,.md-mood-chip,.pw-req,.sess-head span,#sec-uptime h3,#sv-upsum-txt,
 .footer-status{font-size:11px !important}
-</style></head><body>
+</style></head><body class="st-top-absent">
 <a href="#main" class="skip-link">Skip to content</a>
 <div class="aurora" aria-hidden="true"></div>
 <div class="grain-overlay" aria-hidden="true"></div>
@@ -1815,7 +1802,8 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
 <div id="toasts" aria-live="polite"></div>
 <div class="pal-backdrop" id="pal">
   <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
-    <input id="pal-q" type="text" role="combobox" aria-autocomplete="list" aria-controls="pal-list" aria-expanded="false" aria-label="Search commands" placeholder="Type a command…  (Esc to close)" autocomplete="off" spellcheck="false"/>
+    <button type="button" class="pal-close" aria-label="Close search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <input id="pal-q" type="text" role="combobox" aria-autocomplete="list" aria-controls="pal-list" aria-expanded="false" aria-label="Search commands" placeholder="Type a command…" autocomplete="off" spellcheck="false"/>
     <div class="pal-list" id="pal-list" role="listbox" aria-label="Commands"></div>
   </div>
 </div>
@@ -1849,9 +1837,8 @@ body.pwg-lock{overflow:hidden}
 .goh-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;
   border-radius:12px;background:rgba(139,126,246,.07);border:1px solid rgba(139,126,246,.20)}
 .goh-lbl{flex:0 0 auto;font-size:.7rem;letter-spacing:1.2px;text-transform:uppercase;color:#8B7EF6}
-.goh-row code,.goh-row .goh-code{font-family:var(--mono,'JetBrains Mono',monospace);font-size:.86rem;
-  color:#EEF0FB;word-break:break-all;min-width:0}
-.goh-row .goh-code{font-size:1.5rem;letter-spacing:3px;color:#45D6C8}
+.goh-row code{font-family:var(--mono,'JetBrains Mono',monospace);font-size:.86rem;
+  color:#EEF0FB;overflow-wrap:anywhere;word-break:normal;min-width:0}
 .goh-hint{margin:0 0 14px;font-size:.82rem;line-height:1.55;color:#B7BDD9}
 .goh-hint b{color:#F0DDB8;font-weight:650}
 .goh-copies{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
@@ -1863,12 +1850,22 @@ body.pwg-lock{overflow:hidden}
 .gpin-cap{margin:0 0 12px;font-size:.7rem;letter-spacing:1.5px;text-transform:uppercase;color:#8B7EF6}
 .gpin-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px}
 .gpin-row>span{flex:0 0 auto;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;color:#9AA1C4}
-.gpin-row code,.gpin-row .gpin-code{font-family:var(--mono,'JetBrains Mono',monospace);color:#EEF0FB;word-break:break-all;min-width:0;font-size:.86rem}
-.gpin-row .gpin-code{font-size:1.35rem;letter-spacing:3px;color:#45D6C8}
+.gpin-row code{font-family:var(--mono,'JetBrains Mono',monospace);color:#EEF0FB;overflow-wrap:anywhere;word-break:normal;min-width:0;font-size:.86rem}
 .gpin-hint{margin:2px 0 12px;font-size:.8rem;line-height:1.55;color:#B7BDD9}
 .gpin-hint b{color:#F0DDB8;font-weight:650}
 .gpin-copies{display:flex;gap:9px;flex-wrap:wrap}
 .gpin-copies .mp-btn{min-height:38px}
+.gpin-qc-row{margin-top:12px;align-items:center;flex-wrap:wrap;gap:8px}
+.gpin-qc-row>span{flex:1 1 100%}
+.gpin-qc-row .gpin-in{flex:1 1 140px}
+.gpin-qc-row .mp-btn{flex:0 0 auto}
+.gp-steps .gpin{margin:2px 0 16px}
+.mp-panel .gpin-qc-row{margin-top:10px}
+.gpin-in{flex:1 1 96px;min-width:88px;background:rgba(10,12,22,.5);border:1px solid rgba(139,126,246,.28);
+  border-radius:9px;padding:9px 10px;font-family:var(--mono,'JetBrains Mono',monospace);font-size:1rem;
+  letter-spacing:5px;color:#EEF0FB;text-align:center}
+.gpin-in::placeholder{letter-spacing:1px;font-size:.78rem;color:#6F7695}
+.gpin-in:focus{outline:none;border-color:#45D6C8;box-shadow:0 0 0 2px rgba(69,214,200,.16)}
 .gpin-err{margin:10px 0 0;font-size:.82rem;color:#E8C98F}
 .gp-jump{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:#45D6C8;
   text-decoration:underline;text-underline-offset:2px;cursor:pointer}
@@ -1892,11 +1889,8 @@ body.pwg-lock{overflow:hidden}
     <p id="goh-text">Keep this page open — the rest of the setup happens here in the dashboard.</p>
     <div id="goh-values" hidden>
       <div class="goh-row"><span class="goh-lbl">Server address</span><code id="goh-addr"></code></div>
-      <div class="goh-row"><span class="goh-lbl">Sign-in code</span><b class="goh-code" id="goh-code"></b></div>
-      <p class="goh-hint"><b>Not your MySweetPea password.</b> This 6-digit code only unlocks Moonfin.</p>
       <div class="goh-copies">
         <button type="button" class="mp-btn pwg-ghost" id="goh-copy-addr">Copy address</button>
-        <button type="button" class="mp-btn pwg-ghost" id="goh-copy-code">Copy code</button>
       </div>
     </div>
     <div class="pwg-row">
@@ -1960,19 +1954,19 @@ window.mspIsStoreUrl = mspIsStoreUrl;
 window.mspHandoff = function (url) {
   var el = document.getElementById('goh-dialog');
   if (!el) { window.open(url, '_blank', 'noopener'); return; }
-  var a = document.getElementById('gpin-addr'), c = document.getElementById('gpin-code');
-  var addr = a ? (a.textContent || '').trim() : '', code = c ? (c.textContent || '').trim() : '';
-  var hasVals = !!(addr && code && code !== '······' && code !== '—' && addr !== '—');
+  var box = document.getElementById('gpin');
+  var a = document.getElementById('gpin-addr');
+  var addr = (box && box.dataset.ready === '1' && a) ? (a.textContent || '').trim() : '';
+  var hasVals = !!(addr && addr !== '—');
   var vals = document.getElementById('goh-values');
   if (vals) vals.hidden = !hasVals;
   if (hasVals) {
-    var ea = document.getElementById('goh-addr'), ec = document.getElementById('goh-code');
+    var ea = document.getElementById('goh-addr');
     if (ea) ea.textContent = addr;
-    if (ec) ec.textContent = code;
   }
   var txt = document.getElementById('goh-text');
   if (txt) txt.textContent = hasVals
-    ? 'The app installs first. Once it is on your device, come back to this page — your address and sign-in code are below, and again at the top of the guide.'
+    ? 'The app installs first. Once it is on your device, come back to this page — your server address is below, and again at the top of the guide.'
     : 'Keep this page open — the rest of the setup happens here in the dashboard.';
   el.hidden = false;
   document.body.classList.add('pwg-lock');
@@ -1998,7 +1992,7 @@ window.mspHandoff = function (url) {
       setTimeout(function () { b.textContent = o; }, 1600);
     };
   }
-  if (hasVals) { wire('goh-copy-addr', addr); wire('goh-copy-code', code); }
+  if (hasVals) { wire('goh-copy-addr', addr); }
   if (go) go.onclick = function () { close(); window.open(url, '_blank', 'noopener'); };
   if (stay) stay.onclick = function () { if (unlocked) close(); };
   el.onclick = function (ev) { if (ev.target === el && unlocked) close(); };
@@ -2119,7 +2113,7 @@ document.addEventListener('click', function (e) {
 })();
 </script>
 <script>
-/* Members watch through Moonfin (server + sign-in code, shown in the guide and
+/* Members watch through Moonfin (server address + Quick Connect, shown in the guide and
    the Media tab). The
    AIOStreams web app at <mount>/web/ is deliberately NOT offered: it is the
    operator-facing engine UI, easy to land in by accident, and the owner wants
@@ -2466,7 +2460,7 @@ function setTab(name, opts) {
     if (b) { b.classList.toggle('active', t === name); b.setAttribute('aria-selected', t === name ? 'true' : 'false'); }
     if (p) p.hidden = t !== name;
   });
-  // The PIN card loads on the first Media visit — deferred from boot so a
+  // The Moonfin setup card loads on the first Media visit — deferred from boot so a
   // home-only session never provisions anything. It sits OUTSIDE the change
   // check below: a session that restores straight into Media (or a link that
   // lands there) never fires a tab CHANGE, so the card sat on its skeleton
@@ -2537,7 +2531,7 @@ window.setTab = setTab;
   };
   window.updateFooterStatus();
 function goSection(id) {
-  const map = { 'sec-media': 'media', 'sec-media-m': 'media', 'sec-services': 'services', 'sec-uptime': 'services', 'sec-security': 'security', 'sec-sessions': 'security', 'sec-apps': 'security', 'sec-account': 'account', 'sec-status': 'home', 'stats': 'stats', 'sec-spirit': 'account' };
+  const map = { 'sec-media': 'media', 'sec-services': 'services', 'sec-uptime': 'services', 'sec-security': 'security', 'sec-sessions': 'security', 'sec-apps': 'security', 'sec-account': 'account', 'sec-status': 'home', 'stats': 'stats', 'sec-spirit': 'account' };
   if (map[id]) setTab(map[id]);
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2620,55 +2614,94 @@ const PLAT = {
   web: { name: 'Web browser', icon: 'globe' },
   cast: { name: 'AnyCast / Cast', icon: 'cast' },
   desktop: { name: 'Desktop (Windows / macOS / Linux)', icon: 'windows' },
-  extension: { name: 'Browser extension', icon: 'globe' }
+  extension: { name: 'Browser extension', icon: 'globe' },
+  chrome: { name: 'Chrome', icon: 'globe' },
+  firefox: { name: 'Firefox', icon: 'globe' }
 };
+/* Direct downloads for EVERY service, not just Moonfin.
+   Most clients embed the version in their asset filenames (Moonfin_Windows_v3.1.1.exe,
+   jellyfin-android-v2.7.3-proprietary-release.apk), so a hardcoded URL dies every
+   release and the vendor's download page is a scavenger hunt. An entry either names a
+   `repo` + `match` regex — resolved against that repo's latest release by
+   hydrateDlLinks — or a verified store/installer endpoint. GitHub serves release
+   assets with NO CORS headers, so resolution goes through /api/dl/latest on our own
+   worker (see src/index.ts).
+   ⚠️ Every static URL below was HTTP-checked on 2026-12-10. Never add one from memory;
+   a 404 here is the member's "download does nothing" bug report. */
+const GH_LATEST = (repo) => 'https://github.com/' + repo + '/releases/latest';
 const DL_PLATFORMS = {
   moonfin: [
-    { p: 'ios', url: 'https://moonfin.io/#clients' },
-    { p: 'android', url: 'https://moonfin.io/#clients' },
-    { p: 'windows', url: 'https://moonfin.io/#clients' },
-    { p: 'macos', url: 'https://moonfin.io/#clients' },
-    { p: 'linux', url: 'https://moonfin.io/#clients' },
-    { p: 'androidtv', url: 'https://moonfin.io/#clients' },
-    { p: 'appletv', url: 'https://moonfin.io/#clients' },
-    { p: 'firetv', url: 'https://moonfin.io/#clients' },
+    { p: 'ios', url: 'https://apps.apple.com/app/moonfin/id6761283970' },
+    { p: 'android', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_Android_v.*\\.apk$' },
+    { p: 'windows', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_Windows_v.*\\.exe$' },
+    { p: 'macos', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_macOS_.*\\.dmg$' },
+    { p: 'linux', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_Linux_v.*\\.AppImage$' },
+    { p: 'androidtv', url: 'https://play.google.com/store/apps/details?id=org.moonfin.androidtv' },
+    { p: 'appletv', url: 'https://apps.apple.com/app/moonfin/id6761283970' },
+    { p: 'firetv', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_Android_v.*\\.apk$' },
     { p: 'roku', url: 'https://channelstore.roku.com/details/92a83c9f4112b76a7bcee3dc076254ca:3251a91bf7af7339652d5409ccfdcb39/moonfin' },
-    { p: 'smarttv', url: 'https://moonfin.io/#clients' },
+    { p: 'smarttv', url: 'https://github.com/Moonfin-Client/Smart-TV/releases/latest' },
     { p: 'web', url: 'https://aiostreams.mysweetpea.cc/jellyfin/' },
   ],
   jellyfin: [
-    { p: 'ios', url: 'https://jellyfin.org/downloads' },
-    { p: 'android', url: 'https://jellyfin.org/downloads' },
-    { p: 'windows', url: 'https://jellyfin.org/downloads' },
-    { p: 'macos', url: 'https://jellyfin.org/downloads' },
-    { p: 'linux', url: 'https://jellyfin.org/downloads' },
-    { p: 'androidtv', url: 'https://jellyfin.org/downloads' },
-    { p: 'firetv', url: 'https://jellyfin.org/downloads' },
-    { p: 'roku', url: 'https://jellyfin.org/downloads' },
-    { p: 'kodi', url: 'https://jellyfin.org/downloads' },
+    { p: 'ios', url: 'https://apps.apple.com/app/jellyfin-mobile/id1480192618' },
+    { p: 'android', repo: 'jellyfin/jellyfin-android', match: 'proprietary-release\\.apk$' },
+    { p: 'windows', repo: 'jellyfin/jellyfin-desktop', match: 'windows-x64\\.exe$' },
+    /* Apple Silicon first — every Mac sold since 2020 is ARM. Intel builds stay on
+       the release page, one tap from the same card. */
+    { p: 'macos', repo: 'jellyfin/jellyfin-desktop', match: 'AppleSilicon\\.dmg$' },
+    /* Jellyfin Media Player ships .debs only (no AppImage); noble = Ubuntu 24.04. */
+    { p: 'linux', repo: 'jellyfin/jellyfin-desktop', match: 'noble\\.deb$' },
+    { p: 'androidtv', repo: 'jellyfin/jellyfin-androidtv', match: 'release\\.apk$' },
+    { p: 'firetv', repo: 'jellyfin/jellyfin-androidtv', match: 'release\\.apk$' },
+    { p: 'roku', url: 'https://jellyfin.org/downloads/' },
+    { p: 'kodi', url: 'https://jellyfin.org/downloads/' },
     { p: 'web', url: 'https://media.mysweetpea.cc' },
   ],
   nextcloud: [
-    { p: 'ios', url: 'https://nextcloud.com/install/' },
-    { p: 'android', url: 'https://nextcloud.com/install/' },
-    { p: 'desktop', url: 'https://nextcloud.com/install/' },
+    { p: 'ios', url: 'https://apps.apple.com/app/nextcloud/id1125420102' },
+    { p: 'android', url: 'https://play.google.com/store/apps/details?id=com.nextcloud.client' },
+    /* nextcloud/desktop publishes no release assets (0 on the latest tag) — the
+       official install page auto-detects the OS, which is as direct as it gets. */
+    { p: 'desktop', url: 'https://nextcloud.com/install/#install-clients' },
   ],
   photos: [
-    { p: 'ios', url: 'https://immich.app/docs/features/mobile-app' },
-    { p: 'android', url: 'https://immich.app/docs/features/mobile-app' },
+    { p: 'ios', url: 'https://apps.apple.com/app/immich/id1613945652' },
+    { p: 'android', url: 'https://play.google.com/store/apps/details?id=app.alextran.immich' },
     { p: 'web', url: 'https://photos.mysweetpea.cc' },
   ],
   matrix: [
-    { p: 'ios', url: 'https://element.io/download' },
-    { p: 'android', url: 'https://element.io/download' },
+    { p: 'ios', url: 'https://apps.apple.com/app/element-x-secure-chat-call/id1631335820' },
+    { p: 'android', url: 'https://play.google.com/store/apps/details?id=io.element.android.x' },
     { p: 'desktop', url: 'https://element.io/download' },
-    { p: 'web', url: 'https://element.io/download' },
+    { p: 'web', url: 'https://chat.mysweetpea.cc' },
   ],
   vaultwarden: [
-    { p: 'ios', url: 'https://bitwarden.com/download' },
-    { p: 'android', url: 'https://bitwarden.com/download' },
-    { p: 'extension', url: 'https://bitwarden.com/download' },
-    { p: 'desktop', url: 'https://bitwarden.com/download' },
+    { p: 'ios', url: 'https://apps.apple.com/app/bitwarden-password-manager/id1137397744' },
+    { p: 'android', url: 'https://play.google.com/store/apps/details?id=com.x8bit.bitwarden' },
+    { p: 'extension', url: 'https://bitwarden.com/download/' },
+    /* These endpoints 302 straight to the current installer — verified, and they
+       survive releases because the version never appears in our URL. */
+    { p: 'windows', url: 'https://vault.bitwarden.com/download/?app=desktop&platform=windows' },
+    { p: 'macos', url: 'https://vault.bitwarden.com/download/?app=desktop&platform=macos' },
+    { p: 'linux', url: 'https://vault.bitwarden.com/download/?app=desktop&platform=linux' },
+  ],
+  affine: [
+    { p: 'windows', repo: 'toeverything/AFFiNE', match: 'windows-x64\\.nsis\\.exe$' },
+    { p: 'macos', repo: 'toeverything/AFFiNE', match: 'macos-arm64\\.dmg$' },
+    { p: 'linux', repo: 'toeverything/AFFiNE', match: 'linux-x64\\.appimage$' },
+    { p: 'ios', url: 'https://apps.apple.com/app/affine-notes-whiteboard-ai/id6736937980' },
+    { p: 'android', url: 'https://play.google.com/store/apps/details?id=app.affine.pro' },
+    { p: 'web', url: 'https://notes.mysweetpea.cc' },
+  ],
+  koalasync: [
+    { p: 'chrome', url: 'https://chromewebstore.google.com/detail/koalasync/obbnmkmlaaddodakcbdljknjpagklifc' },
+    { p: 'firefox', url: 'https://addons.mozilla.org/en-US/firefox/addon/koalasync/' },
+  ],
+  /* No native client exists — the browser IS the app. Kept so every guide has
+     the same "get it on <platform>" row instead of one silently missing it. */
+  openwebui: [
+    { p: 'web', url: 'https://ai.mysweetpea.cc' },
   ],
 };
 const GUIDES = {
@@ -2721,19 +2754,13 @@ const GUIDES = {
     url: 'https://aiostreams.mysweetpea.cc/jellyfin/',
     plain: 'Movies, shows and anime — on your phone, TV and browser.',
     steps: [
-      { title: 'Your two setup values', text: 'They are at the top of this page: a server address and a 6-digit sign-in code. Tap Copy next to either one when the app asks for it.' },
-      { title: 'Watch in your browser', text: 'No install needed — pick your name, enter your Moonfin sign-in code, and watch. Both are at the top of this page.', url: 'https://aiostreams.mysweetpea.cc/jellyfin/', btn: 'Open Moonfin' },
+      { title: 'Your setup values', text: 'At the top of this page: your server address and Moonfin Quick Connect. On a TV, type the address; on a phone or computer, Copy saves the typing.' },
+      { title: 'Watch in your browser', text: 'No install needed — open Moonfin in your browser and sign in with Quick Connect: approve the 6-digit code under Moonfin Quick Connect at the top of this page.', url: 'https://aiostreams.mysweetpea.cc/jellyfin/', btn: 'Open Moonfin' },
       { title: 'Or install the app', text: 'Moonfin is also an app for your phone, tablet and TV. Pick your device below for the exact steps.' },
-      { title: 'Add the server', text: 'In Moonfin choose Add Server, then Server Address. Paste the address from the top of this page \u2014 do not type it, it carries your account key. Tap Connect and Moonfin finds MySweetPea.' },
-      { title: 'Sign in', text: 'Tap Continue, pick your own name on the \u201cWho\u2019s watching?\u201d screen, then enter the 6-digit sign-in code from the top of this page. It is not your MySweetPea password.' },
+      { title: 'Add the server', text: 'In Moonfin choose Add Server, then Server Address. Type the address from the top of this page. Tap Connect and Moonfin finds MySweetPea.' },
+      { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. It is not your MySweetPea password.' },
       { title: 'That is it', text: 'Moonfin remembers the server, so this is a one-time setup. Your progress syncs on every device.' },
     ],
-    video: {
-      src: '/media/moonfin-pin.mp4?v=12',
-      poster: '/media/moonfin-pin.jpg?v=12',
-      alt: 'Short clip: copying the server address and password from the dashboard and pasting them into Moonfin.',
-      cap: 'Copy the address and your password from the dashboard, then paste them in \u2014 nothing to type.',
-    },
   },
   jellyfin: {
     name: 'Jellyfin',
@@ -2796,38 +2823,38 @@ const guidePlatSel = {};
 const PLATFORMS_MOONFIN = [
   { p: 'iphone', label: 'iPhone', glyph: 'phone', platformSteps: [
     { title: 'Get Moonfin from the App Store', text: 'Install Moonfin from the App Store.', url: 'https://apps.apple.com/us/app/moonfin/id6761283970', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then paste the server address shown at the top of this page \u2014 never retype it. Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
+    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'android', label: 'Android', glyph: 'phone', platformSteps: [
     { title: 'Get Moonfin from the Play Store', text: 'One app covers phones, tablets and Android TV.', url: 'https://play.google.com/store/apps/details?id=org.moonfin.androidtv', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then paste the server address shown at the top of this page \u2014 never retype it. Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
+    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'androidtv', label: 'Android TV', glyph: 'tv', platformSteps: [
     { title: 'Install Moonfin on your TV', text: 'Find Moonfin in the Play Store on your TV.', url: 'https://play.google.com/store/apps/details?id=org.moonfin.androidtv', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Paste the server address shown at the top of this page, tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
+    { title: 'Add the server', text: 'Type the server address shown at the top of this page, tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'appletv', label: 'Apple TV', glyph: 'tv', platformSteps: [
     { title: 'Use Swiftfin on Apple TV', text: 'Moonfin has no Apple TV app yet — Swiftfin is the official Jellyfin client for Apple TV. Install it from the App Store.', url: 'https://apps.apple.com/us/app/swiftfin/id1604098728', btn: 'Get Swiftfin' },
-    { title: 'Add the server', text: 'Tap Add server, then paste the server address shown at the top of this page \u2014 never retype it. Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
+    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'roku', label: 'Roku', glyph: 'tv', platformSteps: [
     { title: 'Add Moonfin from the Channel Store', text: 'Search "Moonfin" in the Roku Channel Store and add the channel.', url: 'https://channelstore.roku.com/details/92a83c9f4112b76a7bcee3dc076254ca:3251a91bf7af7339652d5409ccfdcb39/moonfin', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then paste the server address shown at the top of this page \u2014 never retype it. Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
+    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'smarttv', label: 'Samsung / LG / Fire TV', glyph: 'tv', platformSteps: [
     { title: 'Get Moonfin for Smart TV', text: 'For Samsung (Tizen 2016+), LG (webOS 3.0+) and Fire TV sticks (Vega OS). Not in the TV stores — install the package from the releases page.', url: 'https://github.com/Moonfin-Client/Smart-TV/releases/latest', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then paste the server address shown at the top of this page \u2014 never retype it. Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
+    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'desktop', label: 'Desktop', glyph: 'desktop', platformSteps: [
-    { title: 'Get the Moonfin desktop app', text: 'Native app for Windows, macOS and Linux.', url: 'https://moonfin.io/#clients', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then paste the server address shown at the top of this page \u2014 never retype it. Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'On \u201cWho\u2019s watching?\u201d pick your own name, then enter your Moonfin sign-in code from the top of this page (it is not your MySweetPea password). One-time setup.', url: '', btn: '' },
+    { title: 'Get the Moonfin desktop app', text: 'Native app for Windows, macOS and Linux. The platform buttons just below go straight to the file.', url: 'https://github.com/Moonfin-Client/Moonfin-Core/releases/latest', btn: 'Get Moonfin' },
+    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
 ];
 const PLATFORMS_JELLYFIN = [
@@ -2958,8 +2985,8 @@ const PLATFORMS = {
   openwebui: [
     { p: 'web', label: 'Web browser', glyph: 'web' },
     { p: 'desktop', label: 'Desktop', glyph: 'desktop', platformSteps: [
-      { title: 'Get the desktop app', text: 'Official desktop app for Windows, macOS and Linux.', url: 'https://github.com/open-webui/desktop', btn: 'Get the app' },
-      { title: 'Point it at your server', text: 'Server: ai.mysweetpea.cc — sign in with Continue with OIDC and your MySweetPea account.', url: '', btn: '' },
+      { title: 'Get Open WebUI Tether', text: 'The official companion app for Windows, macOS and Linux. It connects to our Open WebUI — and can optionally let the AI work with files on your computer.', url: 'https://github.com/open-webui/tether/releases/latest', btn: 'Get Tether' },
+      { title: 'Point it at your server', text: 'Enter ai.mysweetpea.cc as the server address, then sign in with Continue with OIDC and your MySweetPea account.', url: '', btn: '' },
     ] },
     { p: 'pwa', label: 'Phone / tablet · PWA', glyph: 'phone', platformSteps: [
       { title: 'iPhone — Add to Home Screen', text: 'Open ai.mysweetpea.cc in Safari, tap Share, then Add to Home Screen. It opens full-screen, like an app.', url: 'https://ai.mysweetpea.cc', btn: 'Open Open WebUI' },
@@ -3004,7 +3031,51 @@ function platChipHtml(entry) {
   const ico = PLAT_ICONS[p.icon]
     ? '<span class="plat-ico" aria-hidden="true">' + PLAT_ICONS[p.icon] + '</span>'
     : '<span class="plat-mono" aria-hidden="true">' + esc(String(p.icon).slice(0, 1)) + '</span>';
-  return '<a class="plat-chip" href="' + esc(mspCfgUrl(entry.url)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(p.name) + ' download">' + ico + esc(p.name) + '</a>';
+  /* A repo entry lands on that repo's release page until hydrateDlLinks() picks
+     the current asset out of the latest release, so a failed lookup still leaves
+     the member one tap from the file instead of a dead chip. */
+  const dl = entry.repo
+    ? ' data-dl-repo="' + esc(entry.repo) + '" data-dl-match="' + esc(entry.match || '') + '"'
+    : '';
+  const href = entry.repo ? GH_LATEST(entry.repo) : mspCfgUrl(entry.url);
+  return '<a class="plat-chip"' + dl + ' href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(p.name) + ' download">' + ico + esc(p.name) + '</a>';
+}
+/* Latest-release assets per repo: memoised for the tab, cached 6h in
+   sessionStorage. Resolved through the worker because GitHub release assets
+   carry no CORS headers, so the browser cannot read them directly. */
+const dlAssetsCache = {};
+async function dlAssets(repo) {
+  if (dlAssetsCache[repo]) return dlAssetsCache[repo];
+  const key = 'msp.dl.' + repo;
+  try {
+    const c = JSON.parse(sessionStorage.getItem(key) || 'null');
+    if (c && Array.isArray(c.assets) && Date.now() - c.t < 6 * 3600e3) return (dlAssetsCache[repo] = c.assets);
+  } catch (e) { /* private mode */ }
+  try {
+    const r = await fetch('/api/dl/latest?repo=' + encodeURIComponent(repo), { credentials: 'same-origin' });
+    const j = r.ok ? await r.json() : null;
+    if (j && j.ok && Array.isArray(j.assets) && j.assets.length) {
+      try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), assets: j.assets })); } catch (e) {}
+      dlAssetsCache[repo] = j.assets;
+    }
+  } catch (e) { /* offline / blocked → chip keeps the release-page href */ }
+  return dlAssetsCache[repo] || null;
+}
+/* Point every repo-backed chip at the asset its `match` regex selects. A regex
+   that matches nothing leaves the chip on the release page — never a 404. */
+async function hydrateDlLinks() {
+  const chips = [...document.querySelectorAll('.plat-chip[data-dl-repo]')];
+  if (!chips.length) return;
+  const repos = [...new Set(chips.map((a) => a.getAttribute('data-dl-repo')))];
+  await Promise.all(repos.map(dlAssets));
+  chips.forEach((a) => {
+    const assets = dlAssetsCache[a.getAttribute('data-dl-repo')];
+    if (!assets) return;
+    let re;
+    try { re = new RegExp(a.getAttribute('data-dl-match') || '(?!)', 'i'); } catch (e) { return; }
+    const hit = assets.find((x) => x && re.test(String(x.name)));
+    if (hit && /^https:\/\//.test(String(hit.url))) a.href = hit.url;
+  });
 }
 function platformsHtml(key) {
   const list = DL_PLATFORMS[key];
@@ -3025,16 +3096,50 @@ function mspCfgUrl(u) {
 }
 /* Setup values at the top of the Moonfin guide: members were expected to hop to
    the Media tab mid-setup and never came back. Same loader as the Media card. */
+/* Quick Connect approve control — one markup and one wiring, used by the guide
+   card and the Media card so the two can never drift apart. */
+function qcApproveHtml(prefix) {
+  const p = prefix || 'gpin';
+  return '<div class="gpin-row gpin-qc-row"><span>Quick Connect code</span>' +
+    '<input id="' + p + '-qc-in" class="gpin-in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="Quick Connect code">' +
+    '<button type="button" class="mp-btn" id="' + p + '-qc">Approve</button></div>';
+}
+function qcWireApprove(prefix) {
+  const p = prefix || 'gpin';
+  const btn = document.getElementById(p + '-qc'), inp = document.getElementById(p + '-qc-in');
+  if (!btn || !inp) return;
+  btn.onclick = async () => {
+    const c = String(inp.value || '').replace(/[^0-9]/g, '').slice(0, 6);
+    const o = btn.textContent;
+    if (c.length !== 6) {
+      btn.textContent = 'Six digits';
+      setTimeout(() => { btn.textContent = o; }, 1600);
+      inp.focus();
+      return;
+    }
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/media/quickconnect', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ code: c }),
+      });
+      const d = await r.json().catch(() => ({}));
+      btn.textContent = d.ok ? 'Approved \u2713' : (d.error || 'Try again');
+      if (d.ok) inp.value = '';
+    } catch (e) { btn.textContent = 'Try again'; }
+    setTimeout(() => { btn.textContent = o; btn.disabled = false; }, 2600);
+  };
+}
 function guidePinBlockHtml() {
   return '<div class="gpin" id="gpin">' +
     '<p class="gpin-cap">Your Moonfin setup</p>' +
     '<div class="gpin-row"><span>Server address</span><code id="gpin-addr">Loading\u2026</code></div>' +
-    '<div class="gpin-row"><span>Sign-in code</span><b class="gpin-code" id="gpin-code">\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7</b></div>' +
-    '<p class="gpin-hint"><b>Not your MySweetPea password.</b> This 6-digit code only unlocks Moonfin.</p>' +
     '<div class="gpin-copies">' +
       '<button type="button" class="mp-btn pwg-ghost" id="gpin-copy-addr">Copy address</button>' +
-      '<button type="button" class="mp-btn pwg-ghost" id="gpin-copy-code">Copy code</button>' +
     '</div>' +
+    '<p class="gpin-cap gpin-qc-cap">Moonfin Quick Connect</p>' +
+    '<p class="gpin-hint">Open Quick Connect in Moonfin on your device \u2014 it shows a 6-digit code. Enter that code here and tap Approve; the device signs in by itself.</p>' +
+    qcApproveHtml('gpin') +
     '<p class="gpin-err" id="gpin-err" hidden>Could not load your setup just now. <button type="button" class="gp-jump" data-jump="media">Open the Media tab</button></p>' +
     '</div>';
 }
@@ -3044,30 +3149,35 @@ async function mspGuidePinFill(force) {
   /* Only skip when a previous run actually painted — an early bail (guide not
      rendered yet, endpoint not ready) must not freeze the block on "Loading…". */
   if (!box || (gpinLoaded && !force && box.dataset.ready === '1')) return;
-  const addr = document.getElementById('gpin-addr'), code = document.getElementById('gpin-code');
-  if (!addr || !code) return;
+  const addr = document.getElementById('gpin-addr');
+  if (!addr) return;
+  qcWireApprove('gpin');
   function paint(d) {
     addr.textContent = d.mount || '';
-    code.textContent = d.pin || '';
     box.dataset.ready = '1';
-    const wire = (b, get) => { if (!b) return; b.onclick = async () => {
+    const b = document.getElementById('gpin-copy-addr');
+    if (b) b.onclick = async () => {
       const o = b.textContent;
-      try { await navigator.clipboard.writeText(get()); b.textContent = 'Copied'; }
+      try { await navigator.clipboard.writeText(addr.textContent); b.textContent = 'Copied'; }
       catch (e) { b.textContent = 'Select and copy'; }
       setTimeout(() => { b.textContent = o; }, 1600);
-    }; };
-    wire(document.getElementById('gpin-copy-addr'), () => addr.textContent);
-    wire(document.getElementById('gpin-copy-code'), () => code.textContent);
+    };
+  }
+  /* On a hard refresh the guide can render before the app block has defined
+     the loader (the comment above calls this out) — wait for it instead of
+     throwing and leaving the card on "Loading…" forever. */
+  for (let w = 0; w < 20 && !window.mpPinData; w++) {
+    await new Promise((r) => setTimeout(r, 250));
   }
   try {
     const d = await window.mpPinData(!!force);
     gpinLoaded = true;
-    if (!d || d.ok === false || !d.pin) throw new Error('no-setup');
+    if (!d || d.ok === false || !d.mount) throw new Error('no-setup');
     paint(d);
     const err = document.getElementById('gpin-err'); if (err) err.hidden = true;
   } catch (e) {
     gpinLoaded = true;
-    addr.textContent = '\u2014'; code.textContent = '\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7';
+    addr.textContent = '\u2014';
     const err = document.getElementById('gpin-err'); if (err) err.hidden = false;
   }
 }
@@ -3133,7 +3243,6 @@ function guideDetailHtml(key) {
   if (!g) return '';
   let h = '<div class="svc-guide-title">' + esc(g.name) + '</div><p class="svc-guide-intro">' + esc(g.plain) + '</p>';
   if (key === 'vaultwarden') h += vaultCardHtml();
-  if (key === 'moonfin') h += guidePinBlockHtml();
   if (svcDev(key)) {
     h += '<p class="gp-devnote"><span aria-hidden="true">\u25CB</span> Still being built — these steps are written down here, but the service is not open to every member yet.</p>';
   }
@@ -3148,18 +3257,17 @@ function guideDetailHtml(key) {
       plats.map((pl) => gpPillHtml(pl, pl.p === guidePlatSel[key])).join('') + '</div></div>';
     h += '<div class="gp-steps">';
     const steps = (sel && Array.isArray(sel.platformSteps) && sel.platformSteps.length) ? sel.platformSteps : (g.steps || []);
-    h += steps.map(guideStepHtml).join('');
+    /* The setup values belong to the steps, not above them: they land right
+       after "get the app" and before "add the server", which is the moment a
+       member needs to type them. */
+    const pinCard = key === 'moonfin' ? guidePinBlockHtml() : '';
+    h += steps.map((st, i) => guideStepHtml(st, i) + (i === 0 ? pinCard : '')).join('');
+    if (pinCard && !steps.length) h += pinCard;
     h += '</div>';
   } else if (Array.isArray(g.variants) && g.variants.length) {
     h += guideVariantsHtml(g);
   } else {
     (g.steps || []).forEach((s, i) => { h += guideStepHtml(s, i); });
-  }
-  if (g.video && guidePlatSel[key] !== 'web') {
-    h += '<figure class="gp-vid">' +
-      '<video src="' + esc(g.video.src) + '" poster="' + esc(g.video.poster) + '" controls muted playsinline preload="none" ' +
-      'aria-label="' + esc(g.video.alt) + '"></video>' +
-      '<figcaption>' + esc(g.video.cap) + '</figcaption></figure>';
   }
   h += platformsHtml(key);
   return h;
@@ -3223,6 +3331,8 @@ function mspSessionBanner() {
     if (nav) nav.innerHTML = avatarInner();
     const dh = document.getElementById('dh-avatar');
     if (dh) dh.innerHTML = avatarInner();
+    const mt = document.getElementById('nav-toggle-av');
+    if (mt) mt.innerHTML = avatarInner();
   };
   const TIER_COPY = {
     sweetpea: 'Full garden access — every service, all features.',
@@ -3288,6 +3398,7 @@ function mspSessionBanner() {
     '</div>' +
     '<div class="nav-id">' +
     '' +
+    '<button type="button" class="nav-search" id="theme-toggle" title="Switch light/dark theme" aria-label="Switch light/dark theme" onclick="window.mspToggleTheme()"><svg class="ti-sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="ti-moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>' +
     '<button class="nav-search" id="pal-open" title="Search (Ctrl+K)" aria-label="Search (Ctrl+K)"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>' +
     '<button type="button" class="nav-search" id="tour-open" title="Take the tour" aria-label="Take the dashboard tour"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.6 2.6 0 1 1 3.3 2.6c-.6.2-.9.7-.9 1.3v.5"/><path d="M12 17h.01"/></svg></button>' +
     '<button type="button" class="nav-search upd-bell" id="upd-bell" title="Service updates" aria-label="Service updates" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bell-dot" id="bell-dot" hidden></span></button>' +
@@ -3309,7 +3420,7 @@ function mspSessionBanner() {
         '<a role="menuitem" href="/auth/logout" class="danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Sign out</a>' +
       '</div>' +
     '</div>' +
-    '<button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="dh-menu" aria-label="Toggle navigation menu"><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span></button>' +
+    '<button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="dh-menu" aria-label="Open menu" title="Open menu"><span class="nav-avatar nav-toggle-av" id="nav-toggle-av" aria-hidden="true">' + avatarInner() + '</span><span class="nav-toggle-dot" id="nav-toggle-dot" aria-hidden="true" hidden></span></button>' +
     '</div></nav>' +
     '<div class="dh-menu" id="dh-menu" aria-label="Menu">' +
     '<div class="dh-scrim" id="dh-scrim"></div>' +
@@ -3335,6 +3446,8 @@ function mspSessionBanner() {
     '<a class="dh-row dh-i" style="--i:10" data-msp-site="/" href="https://mysweetpea.cc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Back to site</span></a>' +
     '</div>' +
     '<div class="dh-foot dh-i" style="--i:11">' +
+    '<button type="button" class="dh-row" data-dh-act="theme"><svg class="ti-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="ti-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Switch theme</span></button>' +
+    '<button type="button" class="dh-row" data-dh-act="tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.6 2.6 0 1 1 3.3 2.6c-.6.2-.9.7-.9 1.3v.5"/><path d="M12 17h.01"/></svg><span>Help &amp; tour</span></button>' +
     '<button type="button" class="dh-row" data-dh-act="updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Service updates</span><span class="dh-badge" id="dh-badge" hidden></span></button>' +
     '<a class="dh-row dh-out" href="/auth/logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Sign out</span></a>' +
     '</div>' +
@@ -3358,9 +3471,7 @@ function mspSessionBanner() {
     '<a class="hm-hero" id="hm-hero" hidden href="#guides/moonfin" aria-label="Open the Moonfin setup guide"></a>' +
     '<div class="hm-pair">' + '<section class="hm-sec" id="hm-services-sec"><div class="hm-head"><h2 class="hm-h2"><span class="hm-accent"></span>Your services</h2><button type="button" class="hm-more" onclick="setTab(\'services\')">All services &rarr;</button></div><div class="hm-rail" id="hm-svc-rail"></div></section>' +
     '<section class="hm-sec" id="hm-updates" hidden><div class="hm-head"><h2 class="hm-h2"><span class="hm-accent"></span>Updated</h2><button type="button" class="hm-more" aria-label="All service updates" onclick="var b=document.getElementById(\'upd-bell\');if(b)b.click()">All updates &rarr;</button></div><div class="hm-rail" id="hm-upd-rail"></div></section>' + '</div>' +
-    '<section class="hm-sec" id="hm-keepwatch" hidden><div class="hm-head"><h2 class="hm-h2"><span class="hm-accent"></span>Keep watching</h2><a class="hm-more" data-msp-media="1" href="https://media.mysweetpea.cc" target="_blank" rel="noopener noreferrer">Open Moonfin &rarr;</a></div><div class="hm-rail" id="hm-kw-rail"></div></section>' +
-    '<section class="hm-sec" id="hm-upnext" hidden><div class="hm-head"><h2 class="hm-h2"><span class="hm-accent"></span>New for you</h2><button type="button" class="hm-more" onclick="setTab(\'media\')">Browse media &rarr;</button></div><div class="hm-rail" id="hm-un-rail"></div></section>' +
-    '<section class="hm-sec" id="hm-because" hidden><div class="hm-head"><h2 class="hm-h2"><span class="hm-accent"></span>Trending now<span id="hm-because-seed" class="hm-seed-pill" hidden></span></h2><button type="button" class="hm-more" onclick="setTab(\'media\')">More picks &rarr;</button></div><div class="hm-rail" id="hm-because-rail"></div></section>' +
+
     obHtml +
     '</div>' +
     '<div class="tabpanel" id="panel-stats" role="tabpanel" aria-labelledby="tab-stats">' +
@@ -3373,7 +3484,6 @@ function mspSessionBanner() {
     '<div class="st2-pills" id="st2-pills" role="tablist" aria-label="Stats period"><button type="button" class="st2-pill on" data-p="week" role="tab" aria-selected="true">Week</button><button type="button" class="st2-pill" data-p="month" role="tab" aria-selected="false">Month</button><button type="button" class="st2-pill" data-p="all" role="tab" aria-selected="false">All time</button></div>' +
     '<div class="st-fleet" id="st-fleet" hidden><p class="eyebrow" style="margin-top:22px">Fleet health &middot; 24h</p><div class="st-fleet-rows" id="st-fleet-rows"></div></div>' +
     '</section>' +
-    '<section class="card" id="st-top-card" hidden aria-label="Most watched, all time"><p class="eyebrow">All time &middot; top titles</p><h3>Most watched</h3><div class="st-top-grid" id="st-top"></div></section>' +
     '<section class="card" id="sec-stats"><p class="eyebrow">The full ledger</p><h3>The garden in numbers<button type="button" class="mini icon-btn" id="stats-refresh" aria-label="Refresh statistics" title="Refresh statistics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></h3>' +
     '<div class="stats" id="stats-kpi" aria-live="polite"></div>' +
     '<section id="sec-stats-charts" hidden aria-label="Library charts"><p class="eyebrow">By the numbers</p><div id="stats-charts" aria-live="polite"></div><noscript><p class="dim">Charts need JavaScript — the totals above still show.</p></noscript></section>' +
@@ -3381,9 +3491,8 @@ function mspSessionBanner() {
     '</div>' +
     '</div>' +
     '<div class="tabpanel" id="panel-media" role="tabpanel" aria-labelledby="tab-media">' +
-    '<div class="md-head"><p class="eyebrow">Media</p><h2 class="md-title">Tonight&rsquo;s picks<span class="md-dot">.</span></h2></div>' +
+    '<div class="md-head"><p class="eyebrow">Media</p><h2 class="md-title">Watch in Moonfin<span class="md-dot">.</span></h2></div>' +
     '<section class="card mp-card" id="sec-pin"><p class="eyebrow">Watch on your devices</p><h3>Your Moonfin setup</h3><div id="pin-body"><div class="skel"></div></div></section>' +
-    '<section id="sec-media-m" class="media-sec"></section>' +
     '</div>' +
     '<div class="tabpanel" id="panel-services" role="tabpanel" aria-labelledby="tab-services">' +
     '<section class="card" id="sec-services"><div class="svhead"><p class="eyebrow">Services</p><h3>Services<span class="tier-echo" id="tier-echo-services"></span></h3><span class="spacer"></span><span class="sv-upsum" id="sv-upsum" hidden><span class="sdot ok"></span><span id="sv-upsum-txt"></span></span><button type="button" class="sv-ghostbtn" onclick="window.openSuggestDialog()">+ Suggest a service</button></div>' +
@@ -3458,7 +3567,7 @@ function mspSessionBanner() {
     '<section class="card" id="sec-username" style="--i:2"><p class="eyebrow">Username</p><h3>Change username</h3>' +
     '<p class="dim" style="margin-bottom:14px">Your username is the name you sign in with everywhere. Send a request and it is approved by hand — you will get an email the moment it changes.</p>' +
     '<form id="unf" class="pwf" novalidate>' +
-    '<div><label for="un-input">New username</label><input type="text" id="un-input" name="username" autocomplete="off" spellcheck="false" maxlength="30" placeholder="lowercase letters, digits, dot, dash, underscore"/></div>' +
+    '<div><label for="un-input">New username</label><input type="text" id="un-input" name="username" autocomplete="off" spellcheck="false" maxlength="30" placeholder="lowercase letters, digits, . - _"/></div>' +
     '</form>' +
     '<div class="merr" id="un-err" aria-live="polite" style="margin-top:8px"></div>' +
     '<div class="pw-ok" id="un-ok" aria-live="polite" hidden>Request sent — I will email you once it is approved.</div>' +
@@ -3613,14 +3722,19 @@ function mspSessionBanner() {
       update();
       window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
     }
+    try { if (window.mspApplyTheme) window.mspApplyTheme(document.documentElement.getAttribute('data-theme') || 'dark'); } catch (err) {}
     const tg = document.getElementById('nav-toggle');
     const links = document.getElementById('tabs');
     const drawer = document.getElementById('dh-menu');
     if (!nav || !tg || (!links && !drawer)) return;
     let dhLastFocus = null;
+    const tgLabel = (open) => {
+      tg.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      tg.title = open ? 'Close menu' : 'Open menu';
+    };
     const close = () => {
       const wasOpen = !!(drawer && drawer.classList.contains('dh-open'));
-      nav.classList.remove('nav-open'); tg.setAttribute('aria-expanded', 'false');
+      nav.classList.remove('nav-open'); tg.setAttribute('aria-expanded', 'false'); tgLabel(false);
       if (drawer) { drawer.classList.remove('dh-open'); document.body.classList.remove('dh-lock'); }
       if (wasOpen) {
         const target = dhLastFocus && dhLastFocus.getClientRects().length ? dhLastFocus : tg;
@@ -3641,6 +3755,7 @@ function mspSessionBanner() {
       const open = !nav.classList.contains('nav-open');
       nav.classList.toggle('nav-open', open);
       tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+      tgLabel(open);
       if (open && drawer) {
         dhLastFocus = document.activeElement;
         drawer.classList.add('dh-open'); document.body.classList.add('dh-lock');
@@ -3682,7 +3797,9 @@ function mspSessionBanner() {
           if (a === 'refer' && window.openReferralDialog) window.openReferralDialog();
           else if (a === 'suggest' && window.openSuggestDialog) window.openSuggestDialog();
           else if (a === 'bug') { const d = document.getElementById('bug-dialog'); if (d && !d.open) d.showModal(); }
+          else if (a === 'tour') setTimeout(() => { const b = document.getElementById('tour-open'); if (b) b.click(); }, 160);
           else if (a === 'updates') setTimeout(() => { const b = document.getElementById('upd-bell'); if (b) b.click(); }, 160);
+          else if (a === 'theme' && window.mspToggleTheme) window.mspToggleTheme();
         } catch (err) {}
       } else {
         const a = find('a[href]');
@@ -3839,34 +3956,6 @@ function mspSessionBanner() {
     st2PeriodPicked = true;
     st2Render(null);   // re-render from the cached payload — no refetch
   });
-  function renderTopTitles(items) {
-    const card = document.getElementById('st-top-card');
-    const host = document.getElementById('st-top');
-    if (!card || !host) return;
-    const list = (Array.isArray(items) ? items : []).filter((x) => x && x.playCount > 0)
-      .sort((a, b) => (Number(b.playCount) || 0) - (Number(a.playCount) || 0)).slice(0, 9);
-    if (!list.length) { card.hidden = true; host.innerHTML = ''; try { document.body.classList.add('st-top-absent'); } catch (e0) {} return; }
-    try { document.body.classList.remove('st-top-absent'); } catch (e0) {}
-    const max = Number(list[0].playCount) || 1;
-    const total = list.reduce((a, x) => a + (Number(x.playCount) || 0), 0);
-    // all-tied rows make "33% of top plays" noise, not information
-    const flat = list.length > 1 && list.every((x) => (Number(x.playCount) || 0) === (Number(list[0].playCount) || 0));
-    const JF_ITEM_URL = '#guides/moonfin';   // fallback for no-JS / no media access; data-msp-item upgrades it
-    const h3 = card.querySelector('h3');
-    if (h3) h3.textContent = flat ? 'Recently watched' : 'Most watched';
-    card.setAttribute('aria-label', flat ? 'Recently watched' : 'Most watched, all time');
-    host.innerHTML = '<div class="st-top-list' + (flat ? ' flat' : '') + '">' + list.map((x, i) => {
-      const plays = Number(x.playCount) || 0;
-      const share = Math.round((plays / total) * 100);
-      const art = (x && x.img) ? '<img class="st-row-art" loading="lazy" alt="" src="' + esc(x.img) + '"/>' : '<span class="st-row-art st-row-fallback hm-g' + (i % 3) + '">' + esc(String(x.name || '?').trim().charAt(0).toUpperCase()) + '</span>';
-      return '<a class="st-row" href="' + JF_ITEM_URL + '" data-msp-item="' + esc(x.id || '') + '">' +
-        (flat ? '' : '<span class="st-rank">' + (i + 1) + '</span>') + art +
-        '<span class="st-row-main"><span class="st-row-title">' + esc(x.name || 'Untitled') + '</span>' +
-        '<span class="st-row-bar"><i style="width:' + Math.max(4, Math.round((plays / max) * 100)) + '%"></i></span></span>' +
-        '<span class="st-row-num"><b>' + plays.toLocaleString() + '</b> ' + (plays === 1 ? 'play' : 'plays') + (flat ? '' : '<small>' + share + '% of top plays</small>') + '</span></a>';
-    }).join('') + '</div>';
-    card.hidden = false;
-  }
   // Fleet-health mini rows (hero card filler): dot + name + 24h % per service.
   function renderFleet(monitors) {
     const wrap = document.getElementById('st-fleet');
@@ -3909,10 +3998,6 @@ function mspSessionBanner() {
       }
       // Fleet health rows inside the hero (compact dot+name+% list, real Kuma 24h)
       apiGet('/api/status/extended').then((sx) => { renderFleet(sx && sx.monitors); }).catch(() => {});
-      // Top titles share the most-played fetch with the Media tab (one upstream query)
-      fetch('/api/media/mostplayed').then((r) => (r.ok ? r.json() : null)).then((mp) => {
-        renderTopTitles(mp && mp.items);
-      }).catch(() => {});
       statsLoaded = !!d;
     } finally {
       statsLoading = false;
@@ -4071,7 +4156,7 @@ function mspSessionBanner() {
           window.applyProfile();
           closeModal();
           if (renamed) {
-            // Drop the cached PIN card so the next Media visit refetches with
+            // Drop the cached setup card so the next Media visit refetches with
             // the new persona name (no extra provisioning call now).
             if (typeof window.mpPinInvalidate === 'function') window.mpPinInvalidate();
             toast(d.mediaName === false
@@ -4241,86 +4326,6 @@ function mspSessionBanner() {
       btn.removeAttribute('aria-busy');
       btn.textContent = 'Request change';
     });
-  })();
-  // ===== PHASE 5: MEDIA ROWS (rendered into every .media-sec slot: Home + Media tabs) =====
-  (async () => {
-    /* No per-item web viewer exists on this server — the card opens the
-       AIOStreams app itself rather than a dead #!/item route. */
-    const JF_ITEM = '#guides/moonfin';   // fallback; data-msp-item opens the title in the web player
-    const g2 = async (u, force) => {
-      const d = await apiGet(u, 15000, force);
-      if (d && Array.isArray(d.items)) d.items = validObjects(d.items);
-      if (d && Array.isArray(d.genres)) d.genres = validObjects(d.genres);
-      return d;
-    };
-    const posterCard = (it, o) => {
-      const pct = Math.max(0, Math.min(100, Number(it.progressPct) || 0));
-      let h = '<a class="mitem" href="' + JF_ITEM + '" data-msp-item="' + esc(it.id || '') + '">';
-      if (o.badge && it.type) h += '<span class="mtype">' + esc(it.type) + '</span>';
-      h += '<span class="mposter-wrap"><span class="mposter-fb hm-g0" aria-hidden="true">' + esc(String(it.name || '?').trim().charAt(0).toUpperCase()) + '</span>' +
-        '<img class="mposter" loading="lazy" alt="" src="' + esc(it.img) + '"/></span>';
-      /* Episodes are titled after their show everywhere in this dashboard —
-         the episode name is the sub-line, never the headline. */
-      h += '<div class="mtitle">' + esc(it.seriesName || it.name || '') + '</div>';
-      if (it.seriesName && it.name) h += '<div class="msub">' + esc(it.name) + '</div>';
-      if (o.progress) h += '<div class="mprog"><i style="width:' + pct + '%"></i></div>';
-      return h + '</a>';
-    };
-    // Media tab deep build (A2): continue / most played / because / popular-unwatched / genres.
-    // ⚠️ This is the ONLY writer of #sec-media-m — a second pass used to render
-    // Continue/Recently here and was then overwritten by this one.
-    (async () => {
-      const host = document.getElementById('sec-media-m');
-      if (!host) return;
-      /* The tab used to stay blank until all five fetches resolved, and stayed
-         blank forever if they failed — no skeleton, no explanation, no retry. */
-      const SKEL = '<section class="card" aria-hidden="true"><div class="skel md-skel-t"></div><div class="skel md-skel-r"></div></section>';
-      const loading = () => { host.innerHTML = SKEL + SKEL; };
-      const build = async (force) => {
-      const [cont, mp, be, fr, ge] = await Promise.all([g2('/api/media/continue', force), g2('/api/media/mostplayed', force), g2('/api/media/recommend', force), g2('/api/media/unplayed', force), g2('/api/media/genres', force)]);
-      const deepCard = (it, chipHtml, i) => '<a class="mitem" href="' + JF_ITEM + '" data-msp-item="' + esc(it.id || '') + '">' +
-        '<span class="mposter-wrap"><span class="mposter-fb hm-g' + ((i || 0) % 3) + '" aria-hidden="true">' + esc(String(it.name || '?').trim().charAt(0).toUpperCase()) + '</span>' +
-        '<img class="mposter" loading="lazy" alt="" src="' + esc(it.img) + '"/>' + (chipHtml || '') + '</span>' +
-        '<div class="mtitle">' + esc(it.seriesName || it.name || '') + '</div>' +
-        '<div class="msub">' + esc([it.year, (it.rating != null ? '\u2605 ' + Number(it.rating).toFixed(1) : '')].filter(Boolean).join(' \u00b7 ')) + '</div></a>';
-      const rateChip = (it) => (it.rating != null ? '<span class="mrate">' + Number(it.rating).toFixed(1) + '</span>' : '');
-      const playsChip = (it) => { const n = Number(it.playCount); if (!Number.isFinite(n) || n <= 0) return ''; const plays = Math.floor(n); return '<span class="mplays">' + plays + (plays === 1 ? ' play' : ' plays') + '</span>'; };
-      let out = '';
-      if (cont && cont.items && cont.items.length) out += '<section class="card"><p class="eyebrow">Pick up where you left off</p><h3>Continue watching</h3><div class="media-row is-posters">' + cont.items.slice(0, 12).map(it => posterCard(it, { progress: true })).join('') + '</div></section>';
-      if (mp && mp.items && mp.items.length) out += '<section class="card"><p class="eyebrow">All time</p><h3>Most played</h3><div class="media-row is-posters">' + mp.items.map((it, i) => deepCard(it, playsChip(it) + rateChip(it), i)).join('') + '</div></section>';
-      if (be && be.items && be.items.length) out += '<section class="card"><p class="eyebrow">Personal picks</p><h3>Because you watched' + (be.seed ? ' <span class="hm-seed-pill">' + esc(be.seed) + '</span>' : '') + '</h3><div class="media-row is-posters">' + be.items.map((it, i) => deepCard(it, rateChip(it), i)).join('') + '</div></section>';
-      if (fr && fr.items && fr.items.length) out += '<section class="card"><p class="eyebrow">Trending \u00b7 not watched yet</p><h3>Popular, unwatched</h3><div class="media-row is-posters">' + fr.items.map((it, i) => deepCard(it, rateChip(it), i)).join('') + '</div></section>';
-      if (ge && ge.genres && ge.genres.length) {
-        const MOODS = [['Mind-bending', 'Sci-Fi'], ['Edge of seat', 'Thriller'], ['True story', 'Documentary'], ['Visually stunning', 'Fantasy'], ['Make me laugh', 'Comedy'], ['Keep me up tonight', 'Horror'], ['Based on a book', 'Drama']];
-        const have = new Set(ge.genres.map(g => g.name));
-        const moodChips = MOODS.filter(m2 => have.has(m2[1]));
-        const genreUrl = () => '#guides/moonfin';   // genres are browsable inside Moonfin only
-        // Jellyfin reports every genre it has ever seen, including non-genres
-        // (News/Reality/Talk/Soap/TV Movie) that make the grid read like a bug.
-        const GENRE_SKIP = new Set(['news', 'reality', 'talk', 'soap', 'tv movie', 'kids', 'music']);
-        const genreRow = '<div class="m-genre-row">' + ge.genres
-          .filter(g => !GENRE_SKIP.has(String(g.name || '').toLowerCase()))
-          .slice(0, 14)
-          .map(g => '<a class="m-genre" href="' + genreUrl() + '">' + esc(g.name) + '</a>').join('') + '</div>';
-        if (moodChips.length) out += '<section class="card md-browse"><p class="eyebrow">Browse</p><h3>Moods <span class="md-browse-or">&amp;</span> genres</h3><div class="m-genre-row md-mood">' + moodChips.map(m2 => '<a class="m-genre md-mood-chip" href="' + genreUrl() + '" title="' + esc(m2[1]) + '">' + esc(m2[0]) + '</a>').join('') + '</div>' + genreRow + '</section>';
-        else out += '<section class="card"><p class="eyebrow">Browse</p><h3>Genres</h3>' + genreRow + '</section>';
-      }
-      if (out) { host.innerHTML = out; return; }
-      /* Nothing to show: say why, and offer a retry that bypasses the cache
-         (apiGet stores failures too, so a plain re-run would repeat them). */
-      const failed = [cont, mp, be, fr, ge].every((x) => !x);
-      host.innerHTML = '<section class="card md-state"><p class="md-state-t">' +
-        (failed ? 'Your media rows could not load.' : 'Nothing to show here yet.') + '</p>' +
-        '<p class="md-state-s">' + (failed
-          ? 'The media server did not answer. Your place in everything is safe — try again in a moment.'
-          : 'Start watching something in Moonfin and your rows will fill in here.') + '</p>' +
-        '<button type="button" class="btn" id="md-retry">Try again</button></section>';
-      const rb = document.getElementById('md-retry');
-      if (rb) rb.addEventListener('click', () => { loading(); build(true); });
-      };
-      loading();
-      build();
-    })();
   })();
   // ===== SERVICES LAUNCHER =====
   /* ===== SERVICE CATALOG — the single source of truth for every service
@@ -4736,45 +4741,29 @@ function mspSessionBanner() {
       apiGet('/api/status').then((d) => hmApplyDots((d && d.monitors) || [])).catch(() => {});
     } catch (e) {}
   }
-  /* ── Moonfin PIN card ────────────────────────────────────────────────
-     Members press a button to get their media PIN instead of hunting for it
-     in the welcome email. /api/media/pin is IDEMPOTENT — the shim hands back
-     the same PIN it already issued — so this is safe to call on every visit
-     and never invalidates a login the member already has. */
+  /* ── Moonfin setup card ──────────────────────────────────────────────
+     Shows the member's server address and the Quick Connect approver.
+     /api/media/pin is IDEMPOTENT — the shim hands back the same persona
+     setup — so this is safe to call on every visit. */
   let mpPinLoaded = false;
   let mpPinGen = 0; // bumped when the cached card is invalidated
 
   function mpPinRender(body, d) {
     const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
     body.innerHTML =
-      '<div class="mp-grid">' +
       '<div class="mp-main">' +
       '<div class="mp-panel"><p class="mp-label">Server address</p>' +
       '<div class="mp-row"><code id="mp-server">' + esc(d.mount || '') + '</code></div>' +
       '<button type="button" class="mp-btn mp-copybtn" id="mp-copy">' + COPY_ICON + ' Copy address</button></div>' +
-      '<div class="mp-panel"><p class="mp-label">Moonfin sign-in code</p>' +
-      '<div class="mp-pinrow"><p class="mp-pin">' + esc(d.pin) + '</p></div>' +
-      '<button type="button" class="mp-btn mp-copybtn" id="mp-copy-pin">' + COPY_ICON + ' Copy code</button></div>' +
-      '<p class="mp-sub"><b>Not your MySweetPea password.</b> This 6-digit code only unlocks Moonfin. It stays the same every visit. Brand-new accounts can take a minute &mdash; if Moonfin says it\u2019s wrong, wait a moment and try again.</p>' +
+      '<div class="mp-panel"><p class="mp-label">Moonfin Quick Connect</p>' +
+      '<p class="mp-sub">Open Quick Connect in Moonfin on your TV, phone or computer \u2014 it shows a 6-digit code. Enter it here and that device signs in by itself \u2014 nothing to type on the remote.</p>' +
+      qcApproveHtml('mp') + '</div>' +
+      '<p class="mp-sub"><b>Not your MySweetPea password.</b> Quick Connect only signs you in to Moonfin. Brand-new accounts can take a minute &mdash; if Moonfin says the code is wrong, wait a moment and try again.</p>' +
       '<ol class="mp-steps">' +
       '<li>Open <strong>Moonfin</strong> and choose <strong>Add Server</strong> \u2192 <strong>Server Address</strong>.</li>' +
       '<li>Paste the address above, tap <strong>Connect</strong>, then <strong>Continue</strong>.</li>' +
-      '<li>On <strong>Who\u2019s watching?</strong> pick <strong>' + esc(d.name || d.username || 'your name') + '</strong> \u2014 then enter this sign-in code.</li>' +
-      '</ol></div>' +
-      '<div class="mp-side">' +
-      '<figure class="mp-fig">' +
-      '<div class="mp-vidwrap">' +
-      '<span class="mp-dur">0:30</span>' +
-      '<span class="mp-play" id="mp-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>' +
-      '<video id="mp-video" src="/media/moonfin-pin.mp4?v=12" poster="/media/moonfin-pin.jpg?v=12" controls muted playsinline preload="none" ' +
-      'aria-label="30-second walkthrough: adding MySweetPea in Moonfin and signing in with your sign-in code"></video>' +
-      '</div></figure>' +
-      '<p class="mp-demo-h">Watch it once</p>' +
-      '<p class="mp-demo-sub">Thirty seconds, no sound. Copy your address first, then play.</p>' +
-      '</div></div>';
-    const pv = document.getElementById('mp-play');
-    const mvid = document.getElementById('mp-video');
-    if (pv && mvid) mvid.addEventListener('play', () => pv.remove(), { once: true });
+      '<li>Choose <strong>Quick Connect</strong> in Moonfin \u2014 it shows a 6-digit code. Enter that code in <strong>Moonfin Quick Connect</strong> above and tap <strong>Approve</strong>.</li>' +
+      '</ol></div>';
     const CHECK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
     function mpCopy(btn, getText, label) {
       if (!btn) return;
@@ -4786,16 +4775,26 @@ function mspSessionBanner() {
         setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('is-copied'); }, 1800);
       });
     }
-    mpCopy(document.getElementById('mp-copy-pin'), () => String(d.pin || ''), 'Copy code');
     mpCopy(document.getElementById('mp-copy'), () => {
       const t = document.getElementById('mp-server');
       return t ? t.textContent : '';
     }, 'Copy address');
+    qcWireApprove('mp');
   }
 
-  const MP_CACHE_KEY = 'msp_pin_v2:' + String(me.username).toLowerCase();
+  const MP_CACHE_KEY = 'msp_setup_v4:' + String(me.username).toLowerCase();
+  /* The cached card is a paint-in-place hint ONLY. It used to live forever in
+     one tab's sessionStorage, so a changed address or a rotated code kept
+     repainting after a refresh — and the guide reads this cache without forcing
+     a fetch. Entries now expire, and the v4 key drops entries that carried the
+     retired PIN card. */
+  const MP_CACHE_TTL = 10 * 60 * 1000;
   function mpCacheRead() {
-    try { return JSON.parse(sessionStorage.getItem(MP_CACHE_KEY) || 'null'); } catch (e) { return null; }
+    try {
+      const c = JSON.parse(sessionStorage.getItem(MP_CACHE_KEY) || 'null');
+      if (!c || !c.t || Date.now() - c.t > MP_CACHE_TTL) return null;
+      return c;
+    } catch (e) { return null; }
   }
   window.mpPinInvalidate = function () {
     // Name changed elsewhere: drop the cached card so the next Media visit
@@ -4808,7 +4807,7 @@ function mspSessionBanner() {
   /* One loader for the setup values — the Media card and the Moonfin guide read
      the same endpoint and the same session cache, so a member sees one truth. */
   window.mpPinData = async function (force) {
-    if (!force) { const c = mpCacheRead(); if (c && c.pin) return c; }
+    if (!force) { const c = mpCacheRead(); if (c && c.mount) return c; }
     const r = await fetch('/api/media/pin', {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',
     });
@@ -4817,7 +4816,7 @@ function mspSessionBanner() {
     if (d.ok !== false) {
       try {
         sessionStorage.setItem(MP_CACHE_KEY, JSON.stringify({
-          ok: true, pin: d.pin, name: d.name, username: d.username, mount: d.mount,
+          ok: true, name: d.name, username: d.username, mount: d.mount, t: Date.now(),
         }));
       } catch (e) { /* private mode */ }
     }
@@ -4831,7 +4830,7 @@ function mspSessionBanner() {
     // Paint the card from this session's last response before the network
     // answers — the fetch stays authoritative and overwrites it a moment later.
     const cached = mpCacheRead();
-    if (cached && cached.pin) mpPinRender(body, cached); // key is already scoped to this member
+    if (cached && cached.mount) mpPinRender(body, cached); // key is already scoped to this member
     else body.innerHTML = '<div class="skel"></div>';
     let d = {};
     try {
@@ -4876,26 +4875,6 @@ function mspSessionBanner() {
     if (!hmContPromise) hmContPromise = fetchItems('/api/media/continue');
     return hmContPromise;
   }
-  async function hmLoadMedia() {
-    const [cont, latest] = await Promise.all([
-      hmContinue(),
-      fetchItems('/api/media/latest'),
-    ]);
-    const kwSec = document.getElementById('hm-keepwatch'), kwRail = document.getElementById('hm-kw-rail');
-    if (kwSec && kwRail) {
-      const railCont = cont.filter((it) => String(it.id) !== hmHeroId);
-      if (railCont.length) { kwRail.innerHTML = railCont.slice(0, 10).map(hmWideCard).join(''); kwSec.hidden = false; }
-      else kwSec.hidden = true;
-    }
-    const un = latest;
-    const unSec = document.getElementById('hm-upnext'), unRail = document.getElementById('hm-un-rail');
-    if (unSec && unRail) {
-      // user verdict: uniform POSTER rail (the mixed wide+poster grid read as two different image types)
-      unRail.classList.add('is-posters');
-      if (un.length) { unRail.innerHTML = un.slice(0, 12).map(hmPosterCard).join(''); unSec.hidden = false; }
-      else unSec.hidden = true;
-    }
-  }
   function hmAcctTiles(cls) {
     const go = '<svg class="hm-tile-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
     const tile = (tab, tt, ico, lbl, sub) => '<button type="button" class="hm-card hm-tile' + (cls ? ' ' + cls : '') + '" onclick="setTab(\'' + tab + '\')">' +
@@ -4910,18 +4889,6 @@ function mspSessionBanner() {
       tile('security', 'Recent activity', '<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/>', 'Recent activity', 'Your latest account events') +
       tile('guides', 'Watch anywhere', '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>', 'Setup guides', 'Phone, TV &amp; browser how-tos');
   }
-  function hmPosterCard(it, i) {
-    const initial = esc(String((it && it.name) || '?').trim().charAt(0).toUpperCase() || '?');
-    const sub = (it && it.seriesName) ? it.seriesName : String((it && it.type) || '');
-    const rating = (it && it.rating != null) ? Number(it.rating).toFixed(1) : null;
-    return '<a class="hm-card hm-pcard" href="' + hmJF_ITEM + '" data-msp-item="' + esc(it.id || '') + '">' +
-      '<span class="hm-poster hm-g' + (i % 3) + '"><span class="hm-poster-init">' + initial + '</span>' +
-      ((it && it.img) ? '<img loading="lazy" alt="" src="' + esc(String(it.img)) + '" onerror="this.remove()">' : '') +
-      (rating ? '<span class="hm-pbadge hm-rate-badge">' + rating + '</span>' : '<span class="hm-pbadge">NEW</span>') + '</span>' +
-      '<span class="mtitle">' + esc((it && it.name) || '') + '</span>' +
-      (sub ? '<span class="msub">' + esc(sub) + '</span>' : '') + '</a>';
-  }
-
   function hmApplyDots(monitors) {
     Object.keys(HM_DOT_MATCH).forEach((svc) => {
       const el = document.querySelector('.hm-orb-dot[data-hm-dot="' + svc.replace(/"/g, '&quot;') + '"]');
@@ -4944,19 +4911,6 @@ function mspSessionBanner() {
       : '<a class="hm-card hm-svcrow" ' + svcLinkAttrs(s) + ' aria-label="' + esc(s.name + ' — ' + s.blurb) + '">' + inner + '</a>';
   }
 
-  function hmWideCard(it) {
-    const pct = Math.max(0, Math.min(100, Number(it && it.progressPct) || 0));
-    /* the title is the show now, so the sub-line is the episode (or the type for a film) */
-    const sub = (it && it.seriesName) ? String(it.name || '') : String((it && it.type) || '');
-    return '<a class="hm-card hm-wide" href="' + hmJF_ITEM + '" data-msp-item="' + esc(it.id || '') + '">' +
-      '<img class="hm-wide-art" loading="lazy" alt="" src="' + esc(hmBackdrop(it && it.id, 480)) + '" onerror="this.style.display=\'none\'">' +
-      '<span class="hm-wide-glow"></span>' +
-      '<span class="hm-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>' +
-      '<span class="hm-wide-meta"><span class="hm-wide-t">' + esc((it && (it.seriesName || it.name)) || '') + '</span>' +
-      (sub ? '<span class="hm-wide-e">' + esc(sub) + '</span>' : '') +
-      '<span class="hm-bar"><i style="width:' + pct + '%"></i></span></span></a>';
-  }
-
   function hmInit() {
     const acctRail = document.getElementById('hm-banner-acct');
     try { if (acctRail) acctRail.innerHTML = hmAcctTiles('hm-tile-banner'); } catch (e) {}
@@ -4964,24 +4918,6 @@ function mspSessionBanner() {
     try { hmLoadHero(); } catch (e) {}
     // (scope=all fetch deferred until the Media tab is first opened — wired in setTab)
     try { hmLoadServices(); } catch (e) {}
-    try { hmLoadMedia(); } catch (e) {}
-    try { hmLoadBecause(); } catch (e) {}
-  }
-  async function hmLoadBecause() {
-    /* 'Trending now' — the head of the Trending catalogs (real popularity order;
-       aios ignores SortBy, so no client-side re-ranking here). */
-    const sec = document.getElementById('hm-because');
-    const rail = document.getElementById('hm-because-rail');
-    const seedEl = document.getElementById('hm-because-seed');
-    if (!sec || !rail) return;
-    try {
-      const items = await fetchItems('/api/media/trending');
-      if (!items.length) return;
-      if (seedEl) seedEl.hidden = true;
-      rail.classList.add('is-posters');
-      rail.innerHTML = items.map((it, i) => hmPosterCard(it, i)).join('');
-      sec.hidden = false;
-    } catch (e) { /* row stays hidden */ }
   }
   hmInit();
   // ===== PHASE 10: SETUP GUIDES (selector chips + live detail pane) =====
@@ -4997,7 +4933,7 @@ function mspSessionBanner() {
       guideSel = key;
       guideNav.querySelectorAll('.svc-guide-chip').forEach((b) => b.setAttribute('aria-pressed', b.dataset.guide === key ? 'true' : 'false'));
       guideBody.innerHTML = guideDetailHtml(key);
-      if (key === 'moonfin') { try { window.mspGuidePinFill(); } catch (e) {} }
+      if (key === 'moonfin') { try { window.mspGuidePinFill(); } catch (e) {} try { hydrateDlLinks(); } catch (e) {} }
       if (key === 'vaultwarden') vaultRefresh();
       const dd = document.getElementById('m-guide-dd');
       if (dd) {
@@ -5654,6 +5590,8 @@ function relFuture(v) {
   function open()  { palReturn = document.activeElement; mspCmdCache = null; filtered = mspFilter(mspAllCommands(), ''); sel = 0; pal.classList.add('open'); input.setAttribute('aria-expanded', 'true'); input.value = ''; render(); setTimeout(() => input.focus(), 0); }
   function close() { const wasOpen = pal.classList.contains('open'); pal.classList.remove('open'); input.setAttribute('aria-expanded', 'false'); input.blur(); if (wasOpen && palReturn && palReturn.getClientRects().length) palReturn.focus(); palReturn = null; }
   window.mspPalette = { open, close };
+  const palCloseBtn = pal.querySelector('.pal-close');
+  if (palCloseBtn) palCloseBtn.addEventListener('click', close);
   input.addEventListener('input', () => {
     filtered = mspFilter(mspAllCommands(), input.value);
     sel = 0; render();
@@ -5670,7 +5608,13 @@ function relFuture(v) {
   document.addEventListener('keydown', (e) => {
     if (!pal.classList.contains('open')) return;
     if (e.key === 'Escape') { e.preventDefault(); close(); }
-    else if (e.key === 'Tab') { e.preventDefault(); input.focus(); }
+    else if (e.key === 'Tab') {
+      e.preventDefault();
+      var focusables = [input, pal.querySelector('.pal-close')].filter(function (el) { return el && el.offsetParent !== null; });
+      var idx = focusables.indexOf(document.activeElement);
+      if (e.shiftKey) focusables[(idx <= 0 ? focusables.length : idx) - 1].focus();
+      else focusables[(idx + 1) % focusables.length].focus();
+    }
   });
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.classList.contains('open') ? close() : open(); }
@@ -5807,6 +5751,8 @@ function relFuture(v) {
       var fresh = (updData.updates || []).filter(function (u) { return u.date > seen; });
       if (fresh.length) { dot.textContent = fresh.length > 9 ? '9+' : String(fresh.length); dot.hidden = false; }
       else dot.hidden = true;
+      var mdot = document.getElementById('nav-toggle-dot');
+      if (mdot) mdot.hidden = dot.hidden;
     }
     function updRowInner(u) {
       var ic = UPD_ICONS[u.service];
@@ -5998,10 +5944,6 @@ function relFuture(v) {
 @media(max-width:768px){.msp-sbar{top:auto;bottom:14px}}
 .mp-note{margin:12px 0 0;font-size:.82rem;line-height:1.5;color:var(--text-dim);max-width:64ch}
 .mp-note strong{color:var(--text)}
-.gp-vid,.mp-vid{margin:18px 0 0;padding:0;max-width:360px}
-.gp-vid video,.mp-vid{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--border);background:#0B0C15}
-.gp-vid figcaption{margin-top:8px;font-size:.74rem;color:var(--text-faint);line-height:1.45}
-@media (prefers-reduced-motion:reduce){.gp-vid video,.mp-vid{/* poster only; nothing moves until the member presses play */}}
 #stats-services{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 28px;margin-top:18px}
 /* uniform ledger rows: groups carry 2 or 3 tiles, so pin a floor or the
    two-column grid reads as ragged rather than composed */
@@ -6226,17 +6168,6 @@ dialog#rf-dialog .sgf-actions .sgf-submit{width:100%}
 .md-mood .md-mood-chip{font-weight:600}
 .md-mood-cap{margin-top:12px;font-size:.78rem}
 
-/* ===== MEDIA less-scroll: 2-col desktop + slim hero ===== */
-@media(min-width:981px){
-  #sec-media-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
-  #sec-media-m .card{height:100%}
-  #sec-media-m .card{margin-bottom:0;min-width:0;max-width:100%;overflow:hidden}
-  /* Browse card: center the chip block vertically so the stretched height reads naturally */
-  #sec-media-m .card.md-browse{display:flex;flex-direction:column;justify-content:center;gap:14px}
-  #sec-media-m .card.md-browse .m-genre-row{gap:12px}
-  #sec-media-m .card.md-browse .m-genre{padding:11px 18px;font-size:.82rem}
-
-}
 .md-browse-or{color:var(--text-faint);font-weight:400}
 
 /* ===== LIBRARY DONUT ===== */
@@ -6527,72 +6458,188 @@ body.st-top-absent .st3-hero{grid-column:1/-1}
    every surface that hardcodes a dark colour kept it while its text flipped
    dark: the nav, mobile menus, dialogs, form fields, modals, the command
    palette and toasts. This is the last stylesheet, so it wins ties. */
-@media (prefers-color-scheme: light) {
-  :root { --v:#6B5BD2; --c:#2E7D74; --up:#2F6B4E; --down:#A33B3B; --warn:#8A6428; }
 
-  .top-nav, .top-nav.nav-scrolled {
+  :root[data-theme="light"]{ --v:#6B5BD2; --c:#2E7D74; --up:#2F6B4E; --down:#A33B3B; --warn:#8A6428; }
+
+  html[data-theme="light"] .top-nav, html[data-theme="light"] .top-nav.nav-scrolled{
     background: linear-gradient(180deg, rgba(233,239,240,.94), rgba(233,239,240,.82));
     border-bottom-color: rgba(20,32,36,.12);
     box-shadow: 0 8px 28px rgba(16,25,28,.08);
   }
-  .top-nav.nav-scrolled {
+  html[data-theme="light"] .top-nav.nav-scrolled{
     background: linear-gradient(180deg, rgba(233,239,240,.97), rgba(233,239,240,.9));
     box-shadow: 0 10px 34px rgba(16,25,28,.12);
   }
-  .nav-tabs { background:#FBFCFC; box-shadow:none; }
-  .dh-panel {
+  html[data-theme="light"] .nav-tabs{ background:#FBFCFC; box-shadow:none; }
+  html[data-theme="light"] .dh-panel{
     background: linear-gradient(168deg, rgba(251,252,252,.97), rgba(238,243,244,.98));
     border-left-color: rgba(20,32,36,.14);
   }
 
-  .mcard, .palette { background:#FBFCFC; border-color: rgba(20,32,36,.14); }
-  dialog#sg-dialog, dialog#rf-dialog, dialog#bug-dialog {
+  html[data-theme="light"] .mcard, html[data-theme="light"] .palette{ background:#FBFCFC; border-color: rgba(20,32,36,.14); }
+  html[data-theme="light"] dialog#sg-dialog, html[data-theme="light"] dialog#rf-dialog, html[data-theme="light"] dialog#bug-dialog{
     background: linear-gradient(150deg, rgba(107,91,210,.08) 0%, transparent 45%), #FBFCFC;
   }
-  dialog#sg-dialog .sgf input, dialog#sg-dialog .sgf select, dialog#sg-dialog .sgf textarea,
-  #rf-dialog .sgf input, #rf-dialog .sgf textarea,
-  #bug-dialog .sgf input, #bug-dialog .sgf textarea,
-  .sgf input, .sgf select, .sgf textarea, .mcard input {
+  html[data-theme="light"] dialog#sg-dialog .sgf input, html[data-theme="light"] dialog#sg-dialog .sgf select, html[data-theme="light"] dialog#sg-dialog .sgf textarea, html[data-theme="light"] #rf-dialog .sgf input, html[data-theme="light"] #rf-dialog .sgf textarea, html[data-theme="light"] #bug-dialog .sgf input, html[data-theme="light"] #bug-dialog .sgf textarea, html[data-theme="light"] .sgf input, html[data-theme="light"] .sgf select, html[data-theme="light"] .sgf textarea, html[data-theme="light"] .mcard input{
     background-color:#FFFFFF;
     border-color: rgba(20,32,36,.18);
     color: var(--text);
     box-shadow:none;
   }
-  dialog#sg-dialog .sgf input:focus, dialog#sg-dialog .sgf select:focus, dialog#sg-dialog .sgf textarea:focus,
-  #rf-dialog .sgf input:focus, #rf-dialog .sgf textarea:focus,
-  #bug-dialog .sgf input:focus, #bug-dialog .sgf textarea:focus,
-  .sgf input:focus, .sgf select:focus, .sgf textarea:focus, .mcard input:focus {
+  html[data-theme="light"] dialog#sg-dialog .sgf input:focus, html[data-theme="light"] dialog#sg-dialog .sgf select:focus, html[data-theme="light"] dialog#sg-dialog .sgf textarea:focus, html[data-theme="light"] #rf-dialog .sgf input:focus, html[data-theme="light"] #rf-dialog .sgf textarea:focus, html[data-theme="light"] #bug-dialog .sgf input:focus, html[data-theme="light"] #bug-dialog .sgf textarea:focus, html[data-theme="light"] .sgf input:focus, html[data-theme="light"] .sgf select:focus, html[data-theme="light"] .sgf textarea:focus, html[data-theme="light"] .mcard input:focus{
     background-color:#FFFFFF;
     border-color: var(--primary);
     box-shadow: var(--ring);
   }
-  .sgf input::placeholder, .sgf textarea::placeholder, .mcard input::placeholder { color:#6B7F85; }
+  html[data-theme="light"] .sgf input::placeholder, html[data-theme="light"] .sgf textarea::placeholder, html[data-theme="light"] .mcard input::placeholder{ color:#6B7F85; }
 
-  .toast { background:#FFFFFF; border-color: rgba(20,32,36,.14); color: var(--text); box-shadow: var(--e2); }
+  html[data-theme="light"] .toast{ background:#FFFFFF; border-color: rgba(20,32,36,.14); color: var(--text); box-shadow: var(--e2); }
 
   /* filled primary buttons: --bg label on --primary was borderline here */
-  .sgf-submit, .b-go, a.btn { background: var(--primary-dim); color: #FFFFFF; }
+  html[data-theme="light"] .sgf-submit, html[data-theme="light"] .b-go, html[data-theme="light"] a.btn{ background: var(--primary-dim); color: #FFFFFF; }
 
   /* drawer quick-action chips: fixed lavender on a light tint */
-  .dh-chip { color:#3F3A72; border-color: rgba(107,91,210,.22); background: rgba(107,91,210,.08); }
-  .dh-chip:hover { background: rgba(107,91,210,.14); }
+  html[data-theme="light"] .dh-chip{ color:#3F3A72; border-color: rgba(107,91,210,.22); background: rgba(107,91,210,.08); }
+  html[data-theme="light"] .dh-chip:hover{ background: rgba(107,91,210,.14); }
 
-  #sv-spot .sv-refresh { background: rgba(255,255,255,.85); }
-  #panel-services .sv-card.isdev, .hm-svcrow.isdev, .svc-guide-chip.isdev { background: rgba(20,32,36,.04); }
-  #panel-services .sv-live.dev { color:#4A5568; border-color: rgba(74,85,104,.35); background: rgba(74,85,104,.08); }
-  #panel-services .sv-livedot.dev { background:#4A5568; box-shadow:none; }
+  html[data-theme="light"] #sv-spot .sv-refresh{ background: rgba(255,255,255,.85); }
+  html[data-theme="light"] #panel-services .sv-card.isdev, html[data-theme="light"] .hm-svcrow.isdev, html[data-theme="light"] .svc-guide-chip.isdev{ background: rgba(20,32,36,.04); }
+  html[data-theme="light"] #panel-services .sv-live.dev{ color:#4A5568; border-color: rgba(74,85,104,.35); background: rgba(74,85,104,.08); }
+  html[data-theme="light"] #panel-services .sv-livedot.dev{ background:#4A5568; box-shadow:none; }
 
   /* Moonfin setup block sits on page content, so it needs light tokens — the
      dark-theme colours were invisible on the light card (measured 1.05:1). */
-  .gpin { background: rgba(107,91,210,.07); border-color: rgba(107,91,210,.24); }
-  .gpin-cap { color:#5B4CC4; }
-  .gpin-row > span { color:#5A6079; }
-  .gpin-row code { color:#10191C; }
-  .gpin-row .gpin-code { color:#2E7D74; }
-  .gpin-hint { color:#3F4657; }
-  .gpin-hint b { color:#7A5A20; }
-  .gpin-err { color:#7A5A20; }
-  .gpin-copies .mp-btn { color:#2A2F45; border-color: rgba(20,32,36,.20); background:#FFFFFF; }
+  html[data-theme="light"] .gpin{ background: rgba(107,91,210,.07); border-color: rgba(107,91,210,.24); }
+  html[data-theme="light"] .gpin-cap{ color:#5B4CC4; }
+  html[data-theme="light"] .gpin-row > span{ color:#5A6079; }
+  html[data-theme="light"] .gpin-in{ background:rgba(255,255,255,.72); border-color:rgba(91,76,196,.3); color:#1B2033; }
+  html[data-theme="light"] .gpin-in::placeholder{ color:#7A809B; }
+  html[data-theme="light"] .gpin-row code{ color:#10191C; }
+  html[data-theme="light"] .gpin-hint{ color:#3F4657; }
+  html[data-theme="light"] .gpin-hint b{ color:#7A5A20; }
+  html[data-theme="light"] .gpin-err{ color:#7A5A20; }
+  html[data-theme="light"] .gpin-copies .mp-btn{ color:#2A2F45; border-color: rgba(20,32,36,.20); background:#FFFFFF; }
+  html[data-theme="light"] .gpin .mp-btn{ color:#1B2B31; border-color: rgba(20,32,36,.22); background:#FFFFFF; }
+  html[data-theme="light"] .gpin .mp-btn:hover{ background:rgba(20,32,36,.05); }
+
+
+/* ===== LIGHT THEME REPAIR 2 (2026-12-15): dark surfaces & theme toggle ===== */
+.ti-sun{display:none}
+html[data-theme="light"] .ti-sun{display:block}
+html[data-theme="light"] .ti-moon{display:none}
+@media(max-width:760px){#theme-toggle{display:none!important}}
+
+/* filled gradient CTAs: label was #0C1316 (dark) over a dark teal gradient */
+html[data-theme="light"] .svc-guide-btn,
+html[data-theme="light"] #rf-dialog .sgf-submit,
+html[data-theme="light"] .ct3-cta{color:#FFFFFF}
+html[data-theme="light"] .svc-guide-btn{background:linear-gradient(135deg,#3E6670,#2E5560)}
+html[data-theme="light"] .ct3-cta{background:linear-gradient(135deg,#3E6670,#2E5560)}
+
+/* continue-watching hero + wide cards keep their dark scrim over art in light
+   mode, so their overlaid text must stay light (was flipping to dark ink) */
+html[data-theme="light"] .hm-hero .hm-kicker{color:#8CEBE0}
+html[data-theme="light"] .hm-hero .hm-hero-title{color:#F5F7FC}
+html[data-theme="light"] .hm-hero .hm-hero-meta,
+html[data-theme="light"] .hm-hero .hm-pl{color:rgba(238,240,251,.84)}
+html[data-theme="light"] .hm-hero .hm-play{color:#FFFFFF}
+html[data-theme="light"] .hm-wide .hm-glyph{color:#EEF0FB}
+html[data-theme="light"] .hm-wide .hm-wide-t{color:#F5F7FC}
+html[data-theme="light"] .hm-wide .hm-wide-e{color:rgba(238,240,251,.80)}
+html[data-theme="light"] .hm-un-type{color:#EEF0FB;border-color:rgba(255,255,255,.28)}
+html[data-theme="light"] .mtype{color:#EEF0FB}
+html[data-theme="light"] .mplays{color:#8FF0E6}
+
+/* service rail percent pill, avatar camera badge, bell count, dev note,
+   contact mail row, guide check + pin copy feedback */
+html[data-theme="light"] .hm-svcrow .hm-orb-up{background:rgba(20,32,36,.06);border-color:rgba(20,32,36,.12);color:#3E5259}
+html[data-theme="light"] .av-badge{background:#121d21;color:#EEF0FB;border-color:rgba(238,240,251,.35)}
+html[data-theme="light"] .bell-dot{color:#FFFFFF;border-color:#FBFCFC}
+html[data-theme="light"] .gp-dev{color:#6E5119}
+html[data-theme="light"] .gp-devnote{background:rgba(20,32,36,.035);border-color:rgba(20,32,36,.12)}
+html[data-theme="light"] .gp-devnote span{color:#6E5119}
+html[data-theme="light"] .ct3-mailrow{background:rgba(20,32,36,.035);border-color:rgba(20,32,36,.14)}
+html[data-theme="light"] .ct3-copy{color:#2E5560;border-color:rgba(20,32,36,.2)}
+html[data-theme="light"] .ct3-copy:hover{background:rgba(20,32,36,.06)}
+html[data-theme="light"] .mp-ok{color:#1F8A72}
+html[data-theme="light"] .sv-cat,
+html[data-theme="light"] #panel-services .sv-card .sv-cat{opacity:1}
+</style>
+
+<style id="mobile-audit-fix">
+/* ===== MOBILE AUDIT FIXES (2026-12-16) ===== */
+@media (max-width:760px){
+  /* desktop horizontal-rail right-edge fade was washing out the right column
+     of the 2-column mobile poster grids */
+  #panel-home .hm-rail{-webkit-mask-image:none;mask-image:none}
+  .top-nav .nav-logo{display:inline-flex;align-items:center;min-height:44px}
+  .m-genre,.md-mood-chip{display:inline-flex;align-items:center;justify-content:center;min-height:36px}
+  .ct3-mail{display:inline-flex;align-items:center;min-height:44px}
+  .sv-orb-shell .unpin{width:28px;height:28px;top:-6px;right:-6px}
+  .top-nav .acct-trigger{height:44px;min-height:44px}
+  .top-nav .nav-toggle{width:44px;height:44px;min-height:44px}
+  .hm-svcrow-more{min-height:44px}
+  .sv-orb-shell .unpin::before{content:'';position:absolute;inset:-10px;border-radius:50%}
+  .st-row-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+  .gp-jump{display:inline-block;padding:8px 4px;margin:-8px -4px;border-radius:6px}
+  #acct-pop{max-height:calc(100dvh - 88px);overflow-y:auto}
+  #acct-pop a{min-height:44px;padding-top:10px;padding-bottom:10px}
+  a.upd-row{min-height:44px;padding-top:10px;padding-bottom:10px}
+  .pal-item{min-height:44px}
+  .pal-list{max-height:min(420px,58dvh);padding-bottom:12px}
+  .pal-backdrop{padding-top:6vh}
+  .dh-panel{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  .dash-footer .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}
+  .dash-footer .footer-brand{grid-column:1/-1}
+  .dash-footer .footer-brand p{max-width:none}
+  .dash-footer .nav-logo{display:inline-flex;align-items:center;min-height:44px}
+  .pw-eye{width:40px;height:40px;padding:0;right:4px}
+  .mini{min-height:44px}
+  /* hybrid mobile bar: search left, avatar (opens the drawer) right */
+  #tour-open, #upd-bell, .acct-menu{display:none!important}
+  .top-nav .nav-toggle{margin-left:auto;width:44px;height:44px;min-height:44px;padding:3px;gap:0;
+    border-radius:50%;border:1px solid var(--border-primary);background:var(--card);position:relative;
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:border-color .25s ease,background .25s ease,transform .25s ease}
+  .top-nav .nav-toggle:hover,.top-nav .nav-toggle:active{border-color:var(--border-primary);background:var(--card)}
+  .top-nav .nav-toggle:active{transform:scale(.96)}
+  .top-nav.nav-open .nav-toggle{border-color:var(--primary);box-shadow:0 0 0 2px rgba(139,126,246,.22)}
+  html[data-theme="light"] .top-nav.nav-open .nav-toggle{border-color:var(--primary);box-shadow:0 0 0 2px rgba(62,106,116,.18)}
+  .top-nav .nav-toggle .nav-toggle-av{width:36px;height:36px;font-size:.82rem;line-height:1;flex:none;cursor:pointer}
+  .nav-toggle-dot{position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;
+    background:#F0B457;border:2px solid var(--bg);box-shadow:0 0 0 1px rgba(240,180,87,.35);pointer-events:none}
+  .nav-toggle-dot[hidden]{display:none}
+  html[data-theme="light"] .top-nav .nav-toggle{border-color:rgba(20,32,36,.22);background:rgba(255,255,255,.72)}
+  html[data-theme="light"] .nav-toggle-dot{border-color:var(--bg);background:#B45309;box-shadow:0 0 0 1px rgba(180,83,9,.2)}
 }
+@media(hover:none){#panel-services .sv-card .sv-pin{opacity:.7}}
+#panel-services .sv-card .sv-cat{color:var(--text-dim)}
+html[data-theme="light"] #panel-services .sv-card .sv-cat{color:var(--text-faint)}
+html[data-theme="light"] .gp-jump{color:#1F5F66}
+html[data-theme="light"] .dh-row.on{background:rgba(62,124,95,.14);box-shadow:inset 3px 0 0 var(--primary)}
+html[data-theme="light"] .dh-row.on svg{color:var(--primary)}
+html[data-theme="light"] .dh-chip{background:rgba(107,91,210,.12);border-color:rgba(107,91,210,.35)}
+html[data-theme="light"] .pal-item.sel{background:rgba(62,124,95,.14);box-shadow:inset 2px 0 0 var(--primary)}
+.pal-close{position:absolute;top:6px;right:8px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:transparent;color:var(--text-dim);cursor:pointer;z-index:2}
+.pal-close:hover{color:var(--text);background:rgba(151,146,255,.1)}
+.palette{position:relative}
+.palette input{padding-right:60px}
+@media (max-width:640px){
+  dialog#sg-dialog, dialog#rf-dialog, dialog#bug-dialog{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  dialog#sg-dialog .dlg-x, dialog#rf-dialog .dlg-x, dialog#bug-dialog .dlg-x{width:44px;height:44px;min-width:44px;min-height:44px}
+  dialog#sg-dialog form.sgf{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+  dialog#sg-dialog .sgf textarea, dialog#bug-dialog .sgf textarea{resize:none}
+  .gpin-qc-row .mp-btn{min-height:44px;padding:.6rem 1.1rem}
+  .pal-list{padding-bottom:18px}
+}
+/* dark services header CTA: white on #8B7EF6 was 3.27:1; darker lavender */
+html:not([data-theme="light"]) #panel-services .svhead .sv-ghostbtn{background:linear-gradient(135deg,#6C5CE0,#5644C8)}
+/* light-mode mp-btn inside the light setup panels only — the dark #pw-gate /
+   #goh-dialog cards keep their own ghost button styling */
+html[data-theme="light"] .mp-panel .mp-btn{background:#FFFFFF;border-color:rgba(20,32,36,.22);color:#1B2B31}
+html[data-theme="light"] .mp-panel .mp-btn:hover{background:rgba(20,32,36,.05)}
+html[data-theme="light"] .mp-panel .mp-btn-primary{background:linear-gradient(135deg,var(--primary),var(--sage));color:#FFFFFF;border-color:transparent}
+html[data-theme="light"] .mp-panel .gpin-in::placeholder{color:#5E667E}
+
 </style>
 </body></html>
