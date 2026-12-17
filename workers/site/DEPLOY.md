@@ -74,8 +74,7 @@ sed -i "s/mysweetpea-v[0-9]*/mysweetpea-v3/" sw.js
 
 The site auto-deploys via Cloudflare Workers Git integration. `main` is the
 only branch and the production branch; the `stable` and `experimental` branches
-were retired. See `docs/release-channels.md`. Never deploy `workers/site-astro/`
-to the production routes.
+were retired. See `docs/release-channels.md`.
 
 Need a throwaway preview? From `workers/site` on `main`, run
 `npx wrangler versions upload` (optionally with a preview alias); the Worker's
