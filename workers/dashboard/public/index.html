@@ -2567,6 +2567,15 @@ function ceremony(flowSlug, label) {
 const TABS = ['home', 'services', 'stats', 'guides', 'contact'];
 // API lists are untrusted: drop null/scalar entries once, before any renderer.
 const validObjects = (v) => Array.isArray(v) ? v.filter((x) => x && typeof x === 'object' && !Array.isArray(x)) : [];
+// Authentik's session list also holds service rows — empty user agents from
+// in-cluster workers and the goauthentik.io LDAP outpost. Members only care
+// about their real devices, so the hero count and the sessions list drop them.
+const realSessions = (v) => validObjects(v).filter((s) => {
+  const ua = (s.user_agent && typeof s.user_agent === 'object' && s.user_agent.string)
+    ? String(s.user_agent.string)
+    : (typeof s.user_agent === 'string' ? s.user_agent : String(s.last_user_agent || ''));
+  return ua.trim() !== '' && !/^goauthentik\.io\//i.test(ua);
+});
 const safeHttpUrl = (v) => { try { const u = new URL(String(v || '')); return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : ''; } catch (e) { return ''; } };
 // Tabs reachable from the account dropdown (not in the nav row). Hoisted to
 // module scope — the hashchange handler needs it too (was function-scoped
@@ -5021,7 +5030,7 @@ function mspSessionBanner() {
     let stats = {}, devCount = null;
     const jobs = [
       fetch('/api/stats').then((r) => (r.ok ? r.json() : {})).then((d) => { stats = d || {}; }).catch(() => {}),
-      fetch('/api/sessions').then((r) => (r.ok ? r.json() : {})).then((d) => { devCount = ((d && d.results) || []).length; }).catch(() => {}),
+      fetch('/api/sessions').then((r) => (r.ok ? r.json() : {})).then((d) => { devCount = realSessions(d && d.results).length; }).catch(() => {}),
     ];
     try { await Promise.all(jobs); } catch (e) {}
     const per = (stats && stats.jf_periods) || {};
@@ -5700,7 +5709,7 @@ function relFuture(v) {
     return 'in ' + Math.floor(sec / 86400) + 'd';
   }
   fetch('/api/sessions').then(r => r.json()).then(d => {
-    const el = $('#sec-sessions'); const list = (d && d.results) || [];
+    const el = $('#sec-sessions'); const rawList = validObjects(d && d.results); const list = realSessions(rawList);
     if (!list.length) { el.innerHTML = '<p class="eyebrow">Sessions</p><h3>Your sessions</h3><p class="dim">No sessions found.</p>'; return; }
     const sorted = list.slice().sort((a, b) => (new Date(b.last_used || 0)) - (new Date(a.last_used || 0)));
     el.innerHTML = '<p class="eyebrow">Sessions</p><h3>Your sessions</h3>' +
@@ -5736,7 +5745,7 @@ function relFuture(v) {
       modal('<h3>Sign out everywhere?</h3><p class="sub">This ends every session except the one you are using now.</p><div class="mrow"><button class="b-cancel" onclick="closeModal()">Cancel</button><button class="b-go" id="confirm-all">Sign them out</button></div>');
       $('#confirm-all').onclick = async () => {
         closeModal();
-        const others = list.filter(s => !s.current);
+        const others = rawList.filter(s => !s.current);
         const results = await revokeSessionSet(others);
         const count = results.filter(Boolean).length, failed = results.length - count;
         if (count) toast('Signed out ' + count + ' session' + (count === 1 ? '' : 's') + (failed ? '; ' + failed + ' failed' : ''));
