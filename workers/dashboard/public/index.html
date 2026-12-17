@@ -1906,6 +1906,35 @@ html[data-theme="light"] #mf-dialog .mf-btn.primary{background:linear-gradient(1
  #mf-dialog .dlg-x{width:44px;height:44px}
 }
 @media(prefers-reduced-motion:reduce){#mf-dialog[open]{animation:none}#mf-dialog .dlg-x:hover{transform:none}}
+/* Edit profile modal: profile + password + username */
+.mcard.pf-wide{width:min(580px,94vw);max-height:88vh;max-height:88dvh;overflow-y:auto}
+.pf-tabs{display:flex;gap:18px;border-bottom:1px solid var(--border);margin:0 0 16px}
+.pf-tab{background:none;border:0;border-bottom:2px solid transparent;padding:8px 2px 10px;font:inherit;font-size:.86rem;font-weight:600;color:var(--text-dim);cursor:pointer;margin-bottom:-1px}
+.pf-tab:hover{color:var(--text)}
+.pf-tab.on{color:var(--text);border-bottom-color:var(--primary)}
+.pf-panel[hidden]{display:none}
+.pf-hint{color:var(--text-dim);font-size:.84rem;line-height:1.55;margin:0 0 14px}
+.pf-field{margin-bottom:12px}
+.pf-field label{display:block;font-size:.8rem;font-weight:600;margin-bottom:6px}
+.mcard .pf-field input,.mcard .pf-field .pw-wrap input{margin-bottom:0}
+.pf-panel .pwf{margin:0}
+.pf-panel .pwf input{margin-bottom:0}
+.pf-one{grid-template-columns:1fr}
+.pf-panel .pwf-actions{margin-top:14px;gap:10px}
+.pf-panel .pwf-adv{margin-right:auto}
+.pf-panel .pwf-actions .b-cancel,.pf-panel .pwf-actions .b-go{padding:10px 18px;font-size:.88rem}
+.pf-panel .pwf-actions .b-cancel{border:1px solid rgba(151,146,255,.2)!important;background:transparent;color:var(--text-dim);border-radius:10px;cursor:pointer;font-weight:600}
+.pf-panel .pwf-actions .b-go{border:0;border-radius:10px;cursor:pointer;font-weight:600;background:var(--primary);color:var(--bg)}
+.pf-panel .pwf-actions .b-go:hover:not(:disabled){background:var(--primary-bright)}
+.pf-panel .pwf-actions .b-go:disabled{opacity:.55;cursor:wait}
+@media(max-width:640px){
+ .mcard.pf-wide{width:calc(100vw - 24px);padding:22px 18px}
+ .pf-tabs{gap:12px}
+ .pf-tab{padding:8px 1px 9px;font-size:.82rem}
+ .pf-panel .pwf-actions{gap:8px}
+ .pf-panel .pwf-actions .b-cancel,.pf-panel .pwf-actions .b-go{flex:1 1 0;min-width:0;padding:10px 12px}
+ .pf-panel .pwf-adv{order:3;flex:1 1 100%;text-align:center;margin:4px 0 0}
+}
 </style>
 <div id="pw-gate" hidden>
   <div class="pwg-card" role="dialog" aria-modal="true" aria-labelledby="pwg-h" tabindex="-1">
@@ -1984,8 +2013,9 @@ window.mspPwGate = function (username) {
   document.getElementById('pwg-go').addEventListener('click', function () {
     close();
     try { setTab('account'); } catch (e) { location.hash = '#account'; }
-    var f = document.getElementById('pw-current');
-    if (f) setTimeout(function () { try { f.focus(); f.scrollIntoView({ block: 'center' }); } catch (e) {} }, 350);
+    try {
+      if (typeof window.openProfileModal === 'function') window.openProfileModal('password');
+    } catch (e) {}
   });
   ok.addEventListener('click', close);
 };
@@ -2257,6 +2287,7 @@ let modalReturn = null;
 function modal(html) {
   const root = $('#modal'), card = $('#mbody');
   if (!root.classList.contains('open')) modalReturn = document.activeElement;
+  card.className = 'mcard';
   card.innerHTML = html; root.classList.add('open'); root.setAttribute('aria-hidden', 'false');
   const title = card.querySelector('h1,h2,h3');
   if (title) { if (!title.id) title.id = 'modal-title'; root.setAttribute('aria-labelledby', title.id); }
@@ -3597,32 +3628,12 @@ function mspSessionBanner() {
     '<div style="flex:1;min-width:220px">' +
     '<div class="row"><div class="left"><b>Display name</b><span id="acct-name">' + esc(me.name || me.username) + '</span></div></div>' +
     '<div class="row"><div class="left"><b>Email</b><span id="acct-email">' + esc(me.email) + '</span></div></div>' +
-    '<div class="row"><div class="left"><b>Username</b><span class="dim">@' + esc(me.username) + ' &middot; You can request a change below.</span></div></div>' +
+    '<div class="row"><div class="left"><b>Username</b><span class="dim">@' + esc(me.username) + ' &middot; You can request a change from Edit profile.</span></div></div>' +
     '</div>' +
     '<button class="mini primary" onclick="openProfileModal()">Edit profile</button>' +
     '<button class="mini" onclick="setTab(\'services\')">Your services</button>' +
     '</div></section>' +
-    '<section class="card" id="sec-password" style="--i:1"><p class="eyebrow">Password</p><h3>Change password</h3>' +
-    '<p class="dim" style="margin-bottom:14px">At least 12 characters. This updates your sign-in password for every MySweetPea service.</p>' +
-    '<form id="pwf" class="pwf" novalidate>' +
-    '<div><label for="pw-current">Current password</label><span class="pw-wrap"><input type="password" id="pw-current" autocomplete="current-password"/><button type="button" class="pw-eye" data-eye="pw-current" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></span></div>' +
-    '<div><label for="pw-new">New password</label><span class="pw-wrap"><input type="password" id="pw-new" autocomplete="new-password" minlength="12" aria-describedby="pw-req-t"/><button type="button" class="pw-eye" data-eye="pw-new" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></span><span class="pw-req" id="pw-req"><span id="pw-req-t">At least 12 characters</span><span id="pw-req-c"></span></span><span class="sr-only" id="pw-req-live" aria-live="polite"></span><span class="pw-meter" aria-hidden="true"><i id="pw-meter-bar"></i></span></div>' +
-    '<div><label for="pw-confirm">Confirm new password</label><span class="pw-wrap"><input type="password" id="pw-confirm" autocomplete="new-password"/><button type="button" class="pw-eye" data-eye="pw-confirm" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></span><span class="pw-req" id="pw-match" aria-live="polite">Must match the new password</span></div>' +
-    '</form>' +
-    '<div class="merr" id="pw-err" aria-live="polite" style="margin-top:8px"></div>' +
-    '<div class="pw-ok" id="pw-ok" aria-live="polite" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Password updated &mdash; use it next time you sign in.<button type="button" class="mini primary pw-next" onclick="setTab(\'services\')">Open your services</button></div>' +
-    '<div class="pwf-actions"><a class="pwf-adv" href="#" onclick="ceremony(\'password\',\'Password change\');return false">Advanced options</a>' +
-    '<button type="submit" form="pwf" class="sgf-submit" id="pw-save">Update password</button></div></section>' +
-    '<section class="card" id="sec-username" style="--i:2"><p class="eyebrow">Username</p><h3>Change username</h3>' +
-    '<p class="dim" style="margin-bottom:14px">Your username is the name you sign in with everywhere. Send a request and it is approved by hand — you will get an email the moment it changes.</p>' +
-    '<form id="unf" class="pwf" novalidate>' +
-    '<div><label for="un-input">New username</label><input type="text" id="un-input" name="username" autocomplete="off" spellcheck="false" maxlength="30" placeholder="lowercase letters, digits, . - _"/></div>' +
-    '</form>' +
-    '<div class="merr" id="un-err" aria-live="polite" style="margin-top:8px"></div>' +
-    '<div class="pw-ok" id="un-ok" aria-live="polite" hidden>Request sent — I will email you once it is approved.</div>' +
-    '<div class="pwf-actions"><span class="dim" id="un-state" style="margin-right:auto;font-size:13px"></span>' +
-    '<button type="submit" form="unf" class="sgf-submit" id="un-send">Request change</button></div></section>' +
-    '<section class="card" id="sec-spirit" style="--i:2"><p class="eyebrow">Behind the garden</p><h3>The spirit of MySweetPea</h3>' +
+    '<section class="card" id="sec-spirit" style="--i:1"><p class="eyebrow">Behind the garden</p><h3>The spirit of MySweetPea</h3>' +
     '<p class="dim">The little spirit tending the garden &mdash; drawn by us, for you.</p>' +
     '<div class="portal-embed"><figure class="portal-frame"><video id="spirit-video" autoplay muted loop playsinline preload="metadata" aria-label="The MySweetPea garden spirit, a small animated drawing"><source src="/videos/hermes-girl-orb.webm" type="video/webm"><source src="/videos/hermes-girl-orb.mp4" type="video/mp4"></video></figure></div></section>' +
     '<pre class="ripple-strip" id="ripple-strip" aria-hidden="true"></pre>' +
@@ -4153,16 +4164,89 @@ function mspSessionBanner() {
       } catch (e) { rm.disabled = false; err.textContent = 'Could not remove avatar.'; }
     };
   };
-  // ===== PHASE 8: PROFILE EDIT MODAL (name + email, password step-up) =====
-  window.openProfileModal = () => {
-    modal('<h3>Edit profile</h3>' +
-      '<p class="sub">Your name and email are used by every MySweetPea service. Changing them here updates your account everywhere (media, files, photos, sign-in). Your password is required.</p>' +
-      '<label for="pf-name" style="display:none">Display name</label><input id="pf-name" type="text" maxlength="80" placeholder="Display name" value="' + esc(me.name || '') + '"/>' +
-      '<label for="pf-email" style="display:none">Email address</label><input id="pf-email" type="email" maxlength="254" placeholder="Email address" value="' + esc(me.email || '') + '"/>' +
-      '<label for="pf-pass" style="display:none">Current password</label><span class="pw-wrap pf-pass-wrap"><input id="pf-pass" type="password" placeholder="Current password" autocomplete="current-password"/>' + '<button type="button" class="pw-eye" data-eye="pf-pass" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>' + '</span>' +
-      '<p class="sub" style="margin:-2px 0 10px">Want a new password instead? <a href="#" onclick="closeModal();ceremony(\'password\',\'Password change\');return false" style="color:var(--gold)">Change password instead</a></p>' +
-      '<div class="merr" id="pf-err" aria-live="polite"></div>' +
-      '<div class="mrow"><button class="b-cancel" onclick="closeModal()">Cancel</button><button class="b-go" id="pf-save" disabled>Save changes</button></div>');
+  // ===== PHASE 8: PROFILE EDIT MODAL (profile + password + username) =====
+  window.openProfileModal = (startTab) => {
+    const eyeBtn = (id) => '<button type="button" class="pw-eye" data-eye="' + id + '" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>';
+    modal(
+      '<h3>Edit profile</h3>' +
+      '<p class="sub">Your profile, password and username — all in one place.</p>' +
+      '<div class="pf-tabs" role="tablist" aria-label="Edit profile sections">' +
+        '<button type="button" class="pf-tab" id="pf-tab-profile" role="tab" aria-selected="false" aria-controls="pf-panel-profile">Profile</button>' +
+        '<button type="button" class="pf-tab" id="pf-tab-password" role="tab" aria-selected="false" aria-controls="pf-panel-password">Password</button>' +
+        '<button type="button" class="pf-tab" id="pf-tab-username" role="tab" aria-selected="false" aria-controls="pf-panel-username">Username</button>' +
+      '</div>' +
+      // ---- profile ----
+      '<div class="pf-panel" id="pf-panel-profile" role="tabpanel" aria-labelledby="pf-tab-profile" tabindex="0" hidden>' +
+        '<p class="pf-hint">Your name and email are used by every MySweetPea service. Changing them here updates your account everywhere (media, files, photos, sign-in). Your password is required.</p>' +
+        '<div class="pf-field"><label for="pf-name">Display name</label><input id="pf-name" type="text" maxlength="80" placeholder="Display name" value="' + esc(me.name || '') + '"/></div>' +
+        '<div class="pf-field"><label for="pf-email">Email address</label><input id="pf-email" type="email" maxlength="254" placeholder="Email address" value="' + esc(me.email || '') + '"/></div>' +
+        '<div class="pf-field"><label for="pf-pass">Current password</label><span class="pw-wrap pf-pass-wrap"><input id="pf-pass" type="password" placeholder="Current password" autocomplete="current-password"/>' + eyeBtn('pf-pass') + '</span></div>' +
+        '<div class="merr" id="pf-err" aria-live="polite"></div>' +
+        '<div class="mrow"><button class="b-cancel" id="pf-cancel" type="button">Cancel</button><button class="b-go" id="pf-save" type="button" disabled>Save changes</button></div>' +
+      '</div>' +
+      // ---- password ----
+      '<div class="pf-panel" id="pf-panel-password" role="tabpanel" aria-labelledby="pf-tab-password" tabindex="0" hidden>' +
+        '<p class="pf-hint">At least 12 characters. This updates your sign-in password for every MySweetPea service.</p>' +
+        '<form id="pwf" class="pwf" novalidate>' +
+          '<div><label for="pw-current">Current password</label><span class="pw-wrap"><input type="password" id="pw-current" autocomplete="current-password"/>' + eyeBtn('pw-current') + '</span></div>' +
+          '<div><label for="pw-new">New password</label><span class="pw-wrap"><input type="password" id="pw-new" autocomplete="new-password" minlength="12" aria-describedby="pw-req-t"/>' + eyeBtn('pw-new') + '</span><span class="pw-req" id="pw-req"><span id="pw-req-t">At least 12 characters</span><span id="pw-req-c"></span></span><span class="sr-only" id="pw-req-live" aria-live="polite"></span><span class="pw-meter" aria-hidden="true"><i id="pw-meter-bar"></i></span></div>' +
+          '<div><label for="pw-confirm">Confirm new password</label><span class="pw-wrap"><input type="password" id="pw-confirm" autocomplete="new-password"/>' + eyeBtn('pw-confirm') + '</span><span class="pw-req" id="pw-match" aria-live="polite">Must match the password</span></div>' +
+        '</form>' +
+        '<div class="merr" id="pw-err" aria-live="polite" style="margin-top:8px"></div>' +
+        '<div class="pw-ok" id="pw-ok" aria-live="polite" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Password updated.</div>' +
+        '<div class="pwf-actions"><a class="pwf-adv" href="#" id="pw-adv">Advanced options</a><button type="button" class="b-cancel" id="pw-cancel">Cancel</button><button type="submit" form="pwf" class="b-go" id="pw-save">Update password</button></div>' +
+      '</div>' +
+      // ---- username ----
+      '<div class="pf-panel" id="pf-panel-username" role="tabpanel" aria-labelledby="pf-tab-username" tabindex="0" hidden>' +
+        '<p class="pf-hint">Your username is the name you sign in with everywhere. Send a request and it is approved by hand — you will get an email the moment it changes.</p>' +
+        '<form id="unf" class="pwf pf-one" novalidate><div class="pf-field"><label for="un-input">New username</label><input type="text" id="un-input" name="username" autocomplete="off" spellcheck="false" maxlength="30" placeholder="lowercase letters, digits, . - _"/></div></form>' +
+        '<div class="merr" id="un-err" aria-live="polite" style="margin-top:8px"></div>' +
+        '<div class="pw-ok" id="un-ok" aria-live="polite" hidden>Request sent — I will email you once it is approved.</div>' +
+        '<div class="pwf-actions"><span class="dim" id="un-state" style="margin-right:auto;font-size:13px"></span><button type="button" class="b-cancel" id="un-cancel">Cancel</button><button type="submit" form="unf" class="b-go" id="un-send">Request change</button></div>' +
+      '</div>'
+    );
+    $('#mbody').classList.add('pf-wide');
+    const tabs = {
+      profile: document.getElementById('pf-tab-profile'),
+      password: document.getElementById('pf-tab-password'),
+      username: document.getElementById('pf-tab-username')
+    };
+    const panels = {
+      profile: document.getElementById('pf-panel-profile'),
+      password: document.getElementById('pf-panel-password'),
+      username: document.getElementById('pf-panel-username')
+    };
+    const focusIds = { profile: 'pf-name', password: 'pw-current', username: 'un-input' };
+    let activePfTab = 'profile';
+    const showTab = (key, focus) => {
+      if (!tabs[key]) return;
+      activePfTab = key;
+      Object.keys(tabs).forEach((k) => {
+        const on = k === key;
+        if (tabs[k]) { tabs[k].classList.toggle('on', on); tabs[k].setAttribute('aria-selected', on ? 'true' : 'false'); tabs[k].tabIndex = on ? 0 : -1; }
+        if (panels[k]) panels[k].hidden = !on;
+      });
+      if (focus) setTimeout(() => { const el = document.getElementById(focusIds[key]); if (el) { try { el.focus(); } catch (e) {} } }, 30);
+    };
+    Object.keys(tabs).forEach((k) => { if (tabs[k]) tabs[k].addEventListener('click', () => showTab(k, true)); });
+    const tabbar = document.querySelector('.pf-tabs');
+    if (tabbar) tabbar.addEventListener('keydown', (e) => {
+      const order = ['profile', 'password', 'username'];
+      const i = order.indexOf(activePfTab);
+      let next = -1;
+      if (e.key === 'ArrowRight') next = (i + 1) % order.length;
+      else if (e.key === 'ArrowLeft') next = (i + order.length - 1) % order.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = order.length - 1;
+      if (next < 0) return;
+      e.preventDefault();
+      showTab(order[next], true);
+    });
+    ['pf-cancel', 'pw-cancel', 'un-cancel'].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener('click', closeModal); });
+    const adv = document.getElementById('pw-adv');
+    if (adv) adv.addEventListener('click', (e) => { e.preventDefault(); closeModal(); ceremony('password', 'Password change'); });
+
+    // profile form
     const err = $('#pf-err');
     const btn = $('#pf-save');
     const nm = $('#pf-name'), em = $('#pf-email'), pw = $('#pf-pass');
@@ -4205,8 +4289,6 @@ function mspSessionBanner() {
           window.applyProfile();
           closeModal();
           if (renamed) {
-            // Drop the cached setup card so the next Media visit refetches with
-            // the new persona name (no extra provisioning call now).
             if (typeof window.mpPinInvalidate === 'function') window.mpPinInvalidate();
             toast(d.mediaName === false
               ? 'Name saved. Moonfin may still show the old name; it retries when you open the Media tab.'
@@ -4224,9 +4306,12 @@ function mspSessionBanner() {
         btn.disabled = false; err.textContent = 'Update failed.';
       }
     };
+    try { if (typeof window.mspInitPasswordForm === 'function') window.mspInitPasswordForm(); } catch (e) {}
+    try { if (typeof window.mspInitUsernameForm === 'function') window.mspInitUsernameForm(); } catch (e) {}
+    showTab((startTab === 'password' || startTab === 'username') ? startTab : 'profile', true);
   };
-  // ===== PHASE 14: INLINE PASSWORD CHANGE (writes through to authentik) =====
-  (function initPasswordForm() {
+  // ===== PHASE 14: PASSWORD CHANGE (inside Edit profile modal) =====
+  window.mspInitPasswordForm = function initPasswordForm() {
     const cur = document.getElementById('pw-current');
     const nw = document.getElementById('pw-new');
     const cf = document.getElementById('pw-confirm');
@@ -4273,7 +4358,7 @@ function mspSessionBanner() {
             : '';
         }
       }
-      if (match) { match.classList.toggle('met', okMatch); match.textContent = okMatch ? 'Matches \u2713' : 'Must match the new password'; }
+      if (match) { match.classList.toggle('met', okMatch); match.textContent = okMatch ? 'Matches \u2713' : 'Must match the password'; }
       // strength meter: width + hue by score (error -> gold -> sage)
       if (meterBar) {
         const v = nw.value || '';
@@ -4285,7 +4370,7 @@ function mspSessionBanner() {
     };
     [cur, nw, cf].forEach((el) => el.addEventListener('input', () => { okMsg.hidden = true; err.textContent = ''; validate(); }));
     // eye toggles: unhide any of the three fields
-    document.querySelectorAll('.pw-eye[data-eye]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('#pwf .pw-eye[data-eye]').forEach((b) => b.addEventListener('click', () => {
       const inp = document.getElementById(b.dataset.eye);
       if (!inp) return;
       const show = inp.type === 'password';
@@ -4297,7 +4382,7 @@ function mspSessionBanner() {
     const mfDlg = document.getElementById('mf-dialog');
     const mfClose = () => { try { if (mfDlg && mfDlg.open) mfDlg.close(); } catch (e) {} };
     const mfYes = document.getElementById('mf-yes');
-    if (mfDlg && mfYes) {
+    if (!window.mspMoonfinPrompt && mfDlg && mfYes) {
       const mfOpen = () => {
         try { if (!mfDlg.open) mfDlg.showModal(); } catch (e) {}
         setTimeout(() => { try { mfYes.focus(); } catch (e) {} }, 60);
@@ -4352,7 +4437,8 @@ function mspSessionBanner() {
         if (r.ok && d.ok) {
           cur.value = ''; nw.value = ''; cf.value = '';
           validate();
-          okMsg.hidden = false; // inline success right under the form
+          try { closeModal(); } catch (e) {}
+          try { setTab('account'); } catch (e) {}
           toast('Password updated — use it everywhere you sign in.', { ok: true });
           try { if (typeof window.mspMoonfinPrompt === 'function') window.mspMoonfinPrompt(); } catch (e) {}
         } else {
@@ -4368,9 +4454,9 @@ function mspSessionBanner() {
         btn.disabled = false;
       }
     });
-  })();
+  };
   // ===== username change request (the owner approves it from the Gardener bot) =====
-  (function () {
+  window.mspInitUsernameForm = function initUsernameForm() {
     const form = document.getElementById('unf');
     if (!form) return;
     const inp = document.getElementById('un-input');
@@ -4430,7 +4516,7 @@ function mspSessionBanner() {
       btn.removeAttribute('aria-busy');
       btn.textContent = 'Request change';
     });
-  })();
+  };
   // ===== SERVICES LAUNCHER =====
   /* ===== SERVICE CATALOG — the single source of truth for every service
      list in the SPA. key = stable id (GUIDES/GUIDE_ORDER keys), mon =
@@ -5346,7 +5432,7 @@ function mspSessionBanner() {
       (i.act ? '<button type="button" class="ob-btn" onclick="' + i.act[1] + '">' + esc(i.act[0]) + '</button>' : '') + '</div>').join('') +
     '<div class="sec2-row"><span class="sec2-ico" aria-hidden="true">&#9998;</span>' +
     '<span class="sec2-main"><b>Change password</b><span class="sec2-why">A strong, unique password is the foundation the rest of the circle stands on.</span></span>' +
-    '<button type="button" class="ob-btn" onclick="setTab(\'account\')">Change</button></div>' +
+    '<button type="button" class="ob-btn" onclick="openProfileModal(\'password\')">Change</button></div>' +
     '</div>' +
     ((hasTotp || hasWebauthn) ? '<div style="margin-top:10px"><div class="row"><div class="left"><b>MFA devices</b><span class="dim">' + (devices.totp.length + devices.webauthn.length) + ' enrolled</span></div>' +
       '<button class="mini" onclick="manageDevices()">Manage</button></div></div>' : '');
@@ -5656,7 +5742,7 @@ function relFuture(v) {
     });
     /* Account/security actions — no data structure exists for these */
     cmds.push(
-      { t: 'Change password', d: 'Account tab · inline form', k: 'password change login credential', run: function () { setTab('account'); var el = document.getElementById('pw-current'); if (el) el.focus(); } },
+      { t: 'Change password', d: 'Account · Edit profile → Password', k: 'password change login credential', run: function () { setTab('account'); if (typeof openProfileModal === 'function') openProfileModal('password'); } },
       { t: 'Set up TOTP', d: 'Authentik · MFA', k: 'two factor authenticator 2fa', run: function () { ceremony('mfa', 'TOTP setup'); } },
       { t: 'Add a passkey', d: 'Authentik · MFA', k: 'webauthn fingerprint face', run: function () { ceremony('mfa', 'Passkey setup'); } },
       { t: 'Recovery codes', d: 'Authentik · MFA', k: 'backup codes 2fa', run: function () { ceremony('mfa', 'Recovery codes'); } },
