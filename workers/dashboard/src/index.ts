@@ -1199,6 +1199,10 @@ export default {
       authorizeUrl.searchParams.set('state', state);
       authorizeUrl.searchParams.set('code_challenge', challenge);
       authorizeUrl.searchParams.set('code_challenge_method', 'S256');
+      /* Preview aliases share the production Authentik SSO session; force the
+         credential prompt there so a preview visit never silently becomes the
+         owner's production account. */
+      if (url.hostname.endsWith('.workers.dev')) authorizeUrl.searchParams.set('prompt', 'login');
       const loginHeaders = new Headers({ 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store' });
       loginHeaders.append('set-cookie', `msp_login=${binding}; Path=/auth; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
       const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signing you in…</title></head><body><p>Signing you in…</p><script>location.replace(${JSON.stringify(authorizeUrl.toString())});</script></body></html>`;
