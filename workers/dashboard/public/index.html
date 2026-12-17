@@ -413,6 +413,8 @@ html[data-theme="light"] .aurora::before{opacity:.14}html[data-theme="light"] .a
 .pw-eye.on{color:var(--c)}
 .pw-req{display:block;margin-top:6px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.62rem;letter-spacing:.06em;color:var(--text-faint);transition:color .25s}
 .pw-req.met{color:var(--sage)}
+.pw-req.short{color:var(--gold)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .pw-ok{display:flex;align-items:center;gap:8px;color:var(--sage);font-size:.86rem;margin-top:8px;flex-wrap:wrap}
 .pw-ok[hidden]{display:none}
 .pw-ok .pw-next{margin-left:auto}
@@ -1692,44 +1694,64 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
 /* ===== MOBILE MENU DRAWER (dh-*) - Split Glass x App Sheet hybrid ===== */
 #dh-menu{display:none}
 @media(max-width:760px){
-  /* old nav-tabs dropdown retired at mobile - the drawer is the menu */
+  /* old nav-tabs dropdown retired at mobile — the Midnight Sheet is the menu */
   .top-nav .nav-tabs{display:none!important}
   #dh-menu{display:block;position:fixed;inset:0;z-index:120;pointer-events:none}
   #dh-menu.dh-open{pointer-events:auto}
-  .dh-scrim{position:absolute;inset:0;background:rgba(4,5,10,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .3s ease}
+  .dh-scrim{position:absolute;inset:0;background:rgba(4,5,10,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;transition:opacity .3s ease}
   #dh-menu.dh-open .dh-scrim{opacity:1}
   body.dh-lock{overflow:hidden}
-  .dh-panel{position:absolute;top:0;right:0;bottom:0;width:min(344px,88vw);display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(151,146,255,.35) transparent;padding:calc(14px + env(safe-area-inset-top)) 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(168deg,rgba(30,26,60,.94),rgba(13,14,26,.96));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-left:1px solid rgba(151,146,255,.22);transform:translateX(102%);opacity:.6;visibility:hidden;transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .3s ease,visibility 0s linear .42s}
-  #dh-menu.dh-open .dh-panel{transform:none;opacity:1;visibility:visible;transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .3s ease,visibility 0s}
-  /* panel children must never flex-shrink (they were compressing the hero
-     into its own overflow:hidden clip); overflow scrolls instead */
-  .dh-panel>*{flex:none}
+  .dh-panel{position:absolute;left:0;right:0;bottom:0;top:max(54px,calc(env(safe-area-inset-top) + 38px));width:auto;display:flex;flex-direction:column;overflow:hidden;padding:0 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(168deg,rgba(30,26,60,.96),rgba(13,14,26,.98));backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);border:1px solid rgba(151,146,255,.20);border-bottom:0;border-radius:28px 28px 0 0;box-shadow:0 -24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(197,213,216,.08);transform:translateY(104%);opacity:1;visibility:hidden;transition:transform .44s cubic-bezier(.22,1,.36,1),opacity .25s ease,visibility 0s linear .44s}
+  .dh-panel::before{content:'';position:absolute;left:0;right:0;top:0;height:190px;background:radial-gradient(62% 100% at 82% -18%,rgba(139,126,246,.30),transparent 72%);pointer-events:none}
+  #dh-menu.dh-open .dh-panel{transform:none;opacity:1;visibility:visible;transition:transform .44s cubic-bezier(.22,1,.36,1),opacity .25s ease,visibility 0s}
+  .dh-handle{width:38px;height:4px;border-radius:99px;background:var(--text-faint);opacity:.42;margin:9px auto 2px;flex:none;position:relative}
   .dh-i{opacity:0;transform:translateY(12px);transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i,0)*30ms)}
   #dh-menu.dh-open .dh-i{opacity:1;transform:none}
   #dh-menu:not(.dh-open) .dh-i{transition-delay:0ms;transition-duration:.18s}
-  .dh-hero{position:relative;overflow:hidden;padding:14px 20px 8px}
-  .dh-hero::before{content:'';position:absolute;inset:-40% -20% auto -20%;height:190px;background:radial-gradient(closest-side,rgba(139,126,246,.32),transparent);pointer-events:none}
-  .dh-av{width:54px;height:54px;font-size:1.05rem;position:relative;box-shadow:0 0 0 3px rgba(139,126,246,.35),0 12px 34px rgba(139,126,246,.35)}
-  .dh-av img{width:54px;height:54px;border-radius:50%;object-fit:cover}
-  .dh-hello{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.35rem;line-height:1.15;margin:6px 0 0;position:relative}
-  .dh-tier{display:inline-flex;margin-top:8px;position:relative}
-  .dh-chips{display:flex;gap:8px;padding:2px 20px 6px}
-  .dh-chip{flex:1;height:48px;border-radius:14px;border:1px solid rgba(151,146,255,.2);background:rgba(139,126,246,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.72rem;color:#C9C2FF;cursor:pointer;transition:background .22s ease,transform .15s ease}
-  .dh-chip:hover{background:rgba(139,126,246,.18)}
+  .dh-panel>*{flex:none;position:relative}
+  .dh-panel>.dh-scroll{flex:1 1 auto;min-height:0}
+  .dh-hero{display:flex;align-items:center;gap:12px;padding:8px 18px 10px;flex:none}
+  .dh-av{width:46px;height:46px;font-size:1.05rem;flex:none;box-shadow:0 0 0 2.5px rgba(139,126,246,.40),0 10px 26px rgba(69,214,200,.25)}
+  .dh-av img{width:46px;height:46px;border-radius:50%;object-fit:cover}
+  .dh-id{display:flex;flex-direction:column;min-width:0}
+  .dh-hello{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.45rem;line-height:1.05;margin:0;letter-spacing:.005em}
+  .dh-tier{display:inline-flex;margin-top:6px;align-self:flex-start}
+  .dh-close{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid rgba(151,146,255,.18);background:rgba(139,126,246,.08);color:var(--text-dim);display:grid;place-items:center;cursor:pointer;flex:none;transition:background .2s,color .2s,border-color .2s}
+  .dh-close:hover{background:rgba(139,126,246,.16);color:var(--text);border-color:rgba(151,146,255,.32)}
+  .dh-close svg{width:15px;height:15px}
+  .dh-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 16px 4px;flex:none}
+  .dh-chip{height:44px;border-radius:12px;border:1px solid rgba(151,146,255,.20);background:rgba(139,126,246,.10);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 6px;font-family:inherit;font-size:.68rem;font-weight:600;color:#C9C2FF;cursor:pointer;white-space:nowrap;transition:background .22s ease,transform .15s ease,border-color .2s}
+  .dh-chip:hover{background:rgba(139,126,246,.18);border-color:rgba(151,146,255,.30)}
   .dh-chip:active{transform:scale(.96)}
-  .dh-chip svg{width:16px;height:16px}
-  .dh-grp{padding:2px 0 0}
-  .dh-gl{display:flex;justify-content:space-between;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text-faint);padding:7px 20px 5px}
-  .dh-row{display:flex;align-items:center;gap:13px;min-height:44px;padding:0 20px;color:var(--text);text-decoration:none;font-size:.93rem;cursor:pointer;background:none;border:0;width:100%;text-align:left;font-family:inherit;transition:background .2s ease,color .2s ease,transform .15s ease}
-  .dh-row:hover{background:rgba(139,126,246,.1)}
-  .dh-row:active{transform:scale(.985)}
-  .dh-row svg{width:16px;height:16px;color:var(--text-dim);flex:none}
-  .dh-row.on{background:rgba(139,126,246,.16);color:var(--primary-bright)}
-  .dh-row.on svg{color:var(--primary)}
-  .dh-badge{margin-left:auto;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.7rem;background:rgba(217,168,108,.18);color:var(--gold);border-radius:999px;padding:2px 9px}
-  .dh-foot{margin-top:auto;padding-top:6px;border-top:1px solid rgba(151,146,255,.12)}
-  .dh-out{color:var(--gold)}
-  .dh-out svg{color:var(--gold)}
+  .dh-chip svg{width:14px;height:14px;flex:none}
+  .dh-scroll{overflow-y:auto;padding:2px 16px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .dh-scroll::-webkit-scrollbar{display:none}
+  .dh-gl{display:flex;align-items:center;gap:9px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.58rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-faint);padding:10px 2px 6px}
+  .dh-gl::after{content:'';height:1px;flex:1;background:rgba(151,146,255,.12)}
+  .dh-grp{background:rgba(20,22,38,.58);border:1px solid rgba(151,146,255,.14);border-radius:17px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 22px -14px rgba(0,0,0,.5);margin:0 0 2px}
+  .dh-row{display:flex;align-items:center;gap:11px;min-height:46px;padding:0 12px;color:var(--text);text-decoration:none;font-size:.87rem;font-weight:500;cursor:pointer;background:none;border:0;width:100%;text-align:left;font-family:inherit;position:relative;transition:background .2s ease,color .2s ease,transform .15s ease}
+  .dh-row + .dh-row{border-top:1px solid rgba(151,146,255,.09)}
+  .dh-row:hover{background:rgba(139,126,246,.10)}
+  .dh-row:active{transform:scale(.99)}
+  .dh-row>svg:first-child{width:15px;height:15px;color:var(--text-dim);flex:none;padding:7px;border-radius:9px;background:rgba(139,126,246,.10);box-sizing:content-box}
+  .dh-row.on{background:linear-gradient(90deg,rgba(139,126,246,.24),rgba(139,126,246,.05));color:var(--primary-bright)}
+  .dh-row.on>svg:first-child{color:var(--primary-bright);background:rgba(139,126,246,.22)}
+  .dh-row.on::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 4px 4px 0;background:var(--primary);box-shadow:0 0 12px rgba(139,126,246,.7)}
+  .dh-row[data-dh-tab]::after,.dh-row[data-msp-site]::after{content:'';margin-left:auto;width:6px;height:6px;border-top:1.6px solid currentColor;border-right:1.6px solid currentColor;transform:rotate(45deg);opacity:.45;flex:none}
+  .dh-badge{margin-left:auto;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.58rem;font-weight:600;background:rgba(217,168,108,.18);color:var(--gold);border:1px solid rgba(217,168,108,.35);border-radius:999px;padding:2px 7px;min-width:20px;text-align:center}
+  .dh-foot{flex:none;padding:8px 16px 0;display:flex;flex-direction:column;gap:8px}
+  .dh-utils{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .dh-util{height:46px;border-radius:12px;border:1px solid rgba(151,146,255,.16);background:rgba(20,22,38,.58);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:inherit;font-size:.58rem;font-weight:500;color:var(--text-dim);cursor:pointer;position:relative;transition:background .2s,color .2s,border-color .2s}
+  .dh-util:hover{color:var(--text);border-color:rgba(151,146,255,.30);background:rgba(139,126,246,.10)}
+  .dh-util svg{width:14px;height:14px}
+  .dh-util .ti-sun{display:block}
+  .dh-util .ti-moon{display:none}
+  html[data-theme="light"] .dh-util .ti-sun{display:none}
+  html[data-theme="light"] .dh-util .ti-moon{display:block}
+  .dh-util .dh-badge{position:absolute;top:6px;right:8px;margin:0;padding:0 5px;min-width:0;font-size:.52rem}
+  .dh-out{height:44px;border-radius:12px;border:1px solid rgba(217,168,108,.36);background:rgba(217,168,108,.12);color:var(--gold);display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:.78rem;font-weight:600;cursor:pointer;transition:background .2s}
+  .dh-out:hover{background:rgba(217,168,108,.20)}
+  .dh-out svg{width:14px;height:14px;color:currentColor}
   @media (prefers-reduced-motion: reduce){#dh-menu .dh-i,#dh-menu .dh-panel,.dh-scrim{transition:none!important}#dh-menu .dh-i{opacity:1;transform:none}}
 }
 </style>
@@ -1870,6 +1892,142 @@ body.pwg-lock{overflow:hidden}
 .gp-jump{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:#45D6C8;
   text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 </style>
+<style>
+#mf-dialog{margin:auto;border:1px solid var(--border-primary);border-radius:var(--radius);background:linear-gradient(150deg,var(--v-soft) 0%,transparent 45%),#12142A;color:var(--text);padding:0;max-width:460px;width:calc(100vw - 40px);box-shadow:0 24px 80px rgba(0,0,0,.55);overflow:hidden}
+#mf-dialog::before{content:'';position:absolute;inset:0 0 auto 0;height:1px;background:var(--card-edge);z-index:1}
+#mf-dialog::after{content:'';position:absolute;inset:0;background:radial-gradient(420px 200px at 85% -10%,var(--v-soft),transparent 60%),radial-gradient(320px 180px at -10% 110%,var(--c-soft),transparent 55%);pointer-events:none}
+#mf-dialog > *{position:relative;z-index:1}
+#mf-dialog::backdrop{background:rgba(8,9,15,.72);backdrop-filter:blur(4px)}
+#mf-dialog[open]{animation:sgDlgIn .32s cubic-bezier(.16,1,.3,1)}
+#mf-dialog .dlg-h{padding:22px 26px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+#mf-dialog .dlg-h h3{margin:0;font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.75rem;line-height:1}
+#mf-dialog .dlg-h h3::after{content:'';display:block;width:44px;height:2px;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--sage));margin-top:8px}
+#mf-dialog .dlg-x{width:36px;height:36px;flex:none;border-radius:11px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-size:.85rem;cursor:pointer;transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .2s,color .2s}
+#mf-dialog .dlg-x:hover{transform:rotate(90deg);color:var(--text);border-color:var(--border-primary)}
+#mf-dialog .mf-body{padding:15px 26px 22px}
+#mf-dialog .mf-eyebrow{margin:0 0 6px;font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;color:var(--sage)}
+#mf-dialog .mf-copy{margin:0 0 4px;font-size:.9rem;line-height:1.6;color:var(--text-dim)}
+#mf-dialog .mf-actions{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0 11px}
+#mf-dialog .mf-btn{flex:1 1 130px;min-height:42px;border-radius:12px;padding:0 16px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;border:1px solid var(--border-primary);background:transparent;color:var(--text);transition:border-color .2s,transform .2s,box-shadow .2s}
+#mf-dialog .mf-btn:hover{border-color:var(--primary)}
+#mf-dialog .mf-btn.primary{border-color:transparent;background:linear-gradient(135deg,var(--primary),var(--primary-dim));color:#fff;box-shadow:0 6px 22px rgba(139,126,246,.35)}
+#mf-dialog .mf-btn.primary:hover{transform:translateY(-1px);box-shadow:0 9px 28px rgba(139,126,246,.45)}
+#mf-dialog .mf-btn:active{transform:translateY(0) scale(.98)}
+#mf-dialog .mf-note{margin:0;font-size:.75rem;line-height:1.5;color:var(--text-faint)}
+#mf-dialog .mf-note b{color:var(--text-dim);font-weight:600}
+html[data-theme="light"] #mf-dialog{background:linear-gradient(150deg,rgba(107,91,210,.08) 0%,transparent 45%),#FBFCFC}
+html[data-theme="light"] #mf-dialog .mf-btn{background:#FFFFFF;border-color:rgba(20,32,36,.2);color:var(--text)}
+html[data-theme="light"] #mf-dialog .mf-btn.primary{background:linear-gradient(135deg,var(--primary),var(--sage));color:#FFFFFF;border-color:transparent}
+@media(max-width:640px){
+ #mf-dialog{width:calc(100vw - 32px);max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);border-radius:18px;border:1px solid var(--border-primary);overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
+ #mf-dialog .dlg-h{padding:18px 18px 12px}
+ #mf-dialog .mf-body{padding:14px 18px 18px}
+ #mf-dialog .mf-actions .mf-btn{flex:1 1 100%;min-height:44px}
+ #mf-dialog .dlg-x{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){#mf-dialog[open]{animation:none}#mf-dialog .dlg-x:hover{transform:none}}
+/* Edit profile modal — Split Studio (polished) */
+.mcard.pf-wide{width:min(680px,95vw);padding:0;display:flex;flex-direction:column;overflow:hidden;max-height:88vh;max-height:88dvh;position:relative}
+.pf-shell{position:relative;display:flex;min-height:0;flex:1;overflow:hidden}
+.pf-rail{width:196px;flex:none;padding:24px 18px;background:linear-gradient(170deg,rgba(139,126,246,.18),rgba(69,214,200,.06) 58%,rgba(20,22,38,.5));border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;position:relative;overflow:hidden}
+.pf-rail::before{content:'';position:absolute;right:-36px;top:-42px;width:140px;height:140px;background:radial-gradient(circle,rgba(139,126,246,.24),transparent 68%);pointer-events:none}
+.pf-rail-id{display:flex;flex-direction:column;gap:10px;min-width:0;position:relative}
+.pf-rail-av{width:56px;height:56px;font-size:1.6rem;flex:none;box-shadow:0 0 0 2px rgba(139,126,246,.35),0 10px 26px -10px rgba(69,214,200,.45)}
+.pf-rail-copywrap{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pf-rail-name{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.55rem;line-height:1;margin:0;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-rail-tier{display:inline-flex;align-self:flex-start;min-width:0}
+.pf-main{flex:1;min-width:0;display:flex;flex-direction:column;padding:20px 22px 16px;overflow:hidden}
+.pf-main-head{flex:none;padding-right:34px;margin-bottom:11px}
+.pf-main h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.62rem;line-height:1.02;margin:0 0 3px;color:var(--text)}
+.pf-main .sub{color:var(--text-dim);font-size:.78rem;line-height:1.45;margin:0}
+.pf-close{position:absolute;top:14px;right:14px;z-index:4;width:36px;height:36px;border-radius:50%;border:1px solid var(--border-primary);background:rgba(139,126,246,.10);color:var(--text-dim);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.pf-close:hover{background:rgba(139,126,246,.18);color:var(--text);border-color:var(--primary)}
+.pf-close svg{width:14px;height:14px}
+.mcard.pf-wide .pf-form{display:flex;flex-direction:column;min-height:0;flex:1}
+.pf-scroll{overflow-y:auto;min-height:0;flex:1;padding:1px 4px 3px 0;margin-right:-4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.pf-group{border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.025);padding:12px 13px 2px;margin-bottom:9px}
+.pf-group-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.pf-gtitle{font-size:.84rem;font-weight:600;line-height:1.25;color:var(--text)}
+.pf-ghint{font-size:.72rem;line-height:1.4;color:var(--text-dim);margin:2px 0 0}
+.pf-field{margin-bottom:10px}
+.pf-field label,.pf-lbl{display:block;font-size:.74rem;font-weight:600;margin-bottom:4px;color:var(--text)}
+.mcard .pf-field input,.mcard .pf-field .pw-wrap input{margin-bottom:0}
+.pf-main .pf-field input{width:100%;padding:9px 12px;font-size:.88rem;border-radius:10px;background:var(--bg);border:1px solid rgba(151,146,255,.2);color:var(--text);outline:none;transition:border-color .25s}
+.pf-main .pf-field input:focus{border-color:var(--primary)}
+.pf-main .pf-field input.pf-bad{border-color:var(--error)}
+.pf-note{display:block;color:var(--text-dim);font-size:.72rem;line-height:1.4;margin-top:4px}
+.pf-confirm{border:1px solid var(--border-primary);border-radius:14px;background:linear-gradient(160deg,rgba(139,126,246,.10),rgba(20,22,38,.35));padding:10px 12px 0;margin-bottom:9px}
+.pf-confirm[hidden]{display:none}
+.pf-confirm-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.pf-confirm-head svg{width:15px;height:15px;flex:none;margin-top:1px;color:var(--sage)}
+.pf-confirm-head b{display:block;font-size:.8rem;font-weight:600;line-height:1.25;color:var(--text)}
+.pf-confirm-head span{display:block;font-size:.71rem;line-height:1.4;color:var(--text-dim);margin-top:1px}
+.pf-pwgroup{padding-bottom:12px}
+.pf-pw-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:0;flex-wrap:wrap}
+.pf-pw-head>div{min-width:0}
+.pf-pw-toggle{flex:none;height:30px;padding:0 11px;border-radius:9px;border:1px solid var(--border-primary);background:transparent;color:var(--text);font:inherit;font-size:.66rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.pf-pw-toggle:hover{background:rgba(139,126,246,.10)}
+.pf-pw-toggle[aria-expanded="true"]{border-color:var(--border);color:var(--text-dim)}
+.pf-pw-body[hidden]{display:none}
+.pf-pw-body{padding-top:10px;margin-top:10px;border-top:1px solid var(--border)}
+.pwf.pf-pwgrid{grid-template-columns:1fr 1fr;gap:12px;margin:0}
+.pf-pwgrid>div{min-width:0}
+.pf-pwgrid label{display:block;font-size:.74rem;font-weight:600;margin-bottom:4px;color:var(--text)}
+.pf-pwgrid input{width:100%;background:var(--bg);border:1px solid rgba(151,146,255,.2);border-radius:10px;color:var(--text);padding:9px 12px;font:inherit;font-size:.88rem;outline:none;transition:border-color .25s}
+.pf-pwgrid input:focus{border-color:var(--primary)}
+.pf-save-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;flex:none}
+.pf-save-note{font-size:.7rem;color:var(--text-dim);line-height:1.35;margin-right:auto}
+.pf-btns{display:flex;gap:8px;margin-left:auto}
+.pf-save-row .b-cancel,.pf-save-row .b-go{border-radius:10px;padding:9px 16px;font-size:.8rem;cursor:pointer;font-weight:600}
+.pf-save-row .b-cancel{border:1px solid rgba(151,146,255,.2)!important;background:transparent;color:var(--text-dim)}
+.pf-save-row .b-go{border:0;background:var(--primary);color:var(--bg)}
+.pf-save-row .b-go:hover:not(:disabled){background:var(--primary-bright)}
+.pf-save-row .b-go:disabled{opacity:.55;cursor:wait}
+html[data-theme="light"] .pf-group{background:rgba(255,255,255,.6);border-color:rgba(20,32,36,.12)}
+html[data-theme="light"] .pf-confirm{background:linear-gradient(160deg,rgba(62,102,112,.10),rgba(255,255,255,.62));border-color:rgba(62,102,112,.24)}
+html[data-theme="light"] .pf-confirm-head svg{color:var(--sage)}
+html[data-theme="light"] .pf-pw-toggle:hover{background:rgba(62,102,112,.10)}
+html[data-theme="light"] .pf-save-row .b-cancel{border-color:rgba(20,32,36,.18)!important;color:var(--text-dim)}
+@media(max-width:700px){
+  .mcard.pf-wide{width:calc(100vw - 24px);max-height:90dvh}
+  .pf-shell{flex-direction:column}
+  .pf-rail{width:auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:12px 58px 11px 16px;border-right:0;border-bottom:1px solid var(--border);overflow:visible}
+  .pf-rail::before{height:140px}
+  .pf-rail-id{flex-direction:row;align-items:center;gap:10px}
+  .pf-rail-av{width:44px;height:44px;font-size:1.25rem}
+  .pf-rail-name{font-size:1.28rem}
+  .pf-main{padding:11px 14px max(12px, env(safe-area-inset-bottom))}
+  .pf-main-head{margin-bottom:8px;padding-right:30px}
+  .pf-main h3{font-size:1.42rem}
+  .pf-main .sub{font-size:.73rem}
+  .pf-close{top:8px;right:8px;width:44px;height:44px}
+  .pf-group{padding:11px 11px 1px;border-radius:13px;margin-bottom:8px}
+  .pf-group-head{margin-bottom:8px}
+  .pf-gtitle{font-size:.8rem}
+  .pf-ghint{font-size:.66rem}
+  .pf-field{margin-bottom:9px}
+  .pf-field label,.pf-pwgrid label{font-size:.72rem;margin-bottom:4px}
+  .pf-note{font-size:.65rem;margin-top:4px}
+  .pf-main .pf-field input,.pf-pwgrid input{padding:9px 11px;font-size:.88rem;border-radius:9px}
+  .pf-confirm{padding:9px 10px 0;border-radius:13px;margin-bottom:8px}
+  .pf-confirm-head{margin-bottom:7px}
+  .pf-confirm-head b{font-size:.78rem}
+  .pf-confirm-head span{font-size:.65rem}
+  .pf-pwgroup{padding-bottom:11px}
+  .pf-pw-head{gap:8px}
+  .pf-pw-toggle{height:36px;padding:0 11px;font-size:.66rem}
+  .pf-pw-body{padding-top:9px;margin-top:9px}
+  .pf-pwgrid{grid-template-columns:1fr;gap:10px}
+  .pwf.pf-pwgrid{grid-template-columns:1fr}
+  .pf-save-row{gap:8px;margin-top:8px;padding-top:9px}
+  .pf-save-note{display:none}
+  .pf-btns{flex:1;margin-left:0;width:100%}
+  .pf-save-row .b-cancel,.pf-save-row .b-go{flex:1 1 0;min-width:0;padding:10px 12px;min-height:42px}
+}
+.rc-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.rc-list code{background:rgba(10,11,16,.6);border:1px solid rgba(151,146,255,.18);border-radius:9px;padding:10px 8px;text-align:center;font-family:var(--mono);font-size:.96rem;letter-spacing:.04em;color:var(--text)}
+@media(max-width:520px){.rc-list{grid-template-columns:1fr}}
+</style>
 <div id="pw-gate" hidden>
   <div class="pwg-card" role="dialog" aria-modal="true" aria-labelledby="pwg-h" tabindex="-1">
     <p class="pwg-eyebrow">One thing first</p>
@@ -1899,6 +2057,18 @@ body.pwg-lock{overflow:hidden}
     </div>
   </div>
 </div>
+<dialog id="mf-dialog" aria-labelledby="mf-h">
+  <div class="dlg-h"><h3 id="mf-h">Set up Moonfin?</h3><button type="button" class="dlg-x" id="mf-close" aria-label="Close">&#10005;</button></div>
+  <div class="mf-body">
+    <p class="mf-eyebrow">Password updated</p>
+    <p class="mf-copy">Your password is live. Want to set up Moonfin now? It takes about a minute — we&rsquo;ll take you to the Moonfin guide in Guides.</p>
+    <div class="mf-actions">
+      <button type="button" class="mf-btn primary" id="mf-yes">Set up Moonfin</button>
+      <button type="button" class="mf-btn" id="mf-no">Not now</button>
+    </div>
+    <p class="mf-note">You can always find this later under <b>Guides &rarr; Moonfin</b>.</p>
+  </div>
+</dialog>
 <script>
 /* First-run gate. Sits above the page and cannot be dismissed for 8 seconds, so
    the one instruction that matters (change the temp password) is actually read.
@@ -1935,8 +2105,9 @@ window.mspPwGate = function (username) {
   document.getElementById('pwg-go').addEventListener('click', function () {
     close();
     try { setTab('account'); } catch (e) { location.hash = '#account'; }
-    var f = document.getElementById('pw-current');
-    if (f) setTimeout(function () { try { f.focus(); f.scrollIntoView({ block: 'center' }); } catch (e) {} }, 350);
+    try {
+      if (typeof window.openProfileModal === 'function') window.openProfileModal('password');
+    } catch (e) {}
   });
   ok.addEventListener('click', close);
 };
@@ -2021,7 +2192,7 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('.gp-jump');
   if (!b) return;
   e.preventDefault();
-  var tab = b.getAttribute('data-jump') || 'media';
+  var tab = b.getAttribute('data-jump') || 'guides';
   try { setTab(tab); } catch (err) { location.hash = '#' + tab; }
 });
 </script>
@@ -2208,6 +2379,7 @@ let modalReturn = null;
 function modal(html) {
   const root = $('#modal'), card = $('#mbody');
   if (!root.classList.contains('open')) modalReturn = document.activeElement;
+  card.className = 'mcard';
   card.innerHTML = html; root.classList.add('open'); root.setAttribute('aria-hidden', 'false');
   const title = card.querySelector('h1,h2,h3');
   if (title) { if (!title.id) title.id = 'modal-title'; root.setAttribute('aria-labelledby', title.id); }
@@ -2390,15 +2562,15 @@ function ceremony(flowSlug, label) {
   toast(label + ' opened — complete it in the popup');
 }
 // ===== PHASE 9: TABS + shared pure helpers (top-level: palette block reuses them) =====
-const TABS = ['home', 'media', 'services', 'stats', 'guides', 'contact'];
+const TABS = ['home', 'services', 'stats', 'guides', 'contact'];
 // API lists are untrusted: drop null/scalar entries once, before any renderer.
 const validObjects = (v) => Array.isArray(v) ? v.filter((x) => x && typeof x === 'object' && !Array.isArray(x)) : [];
 const safeHttpUrl = (v) => { try { const u = new URL(String(v || '')); return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : ''; } catch (e) { return ''; } };
 // Tabs reachable from the account dropdown (not in the nav row). Hoisted to
 // module scope — the hashchange handler needs it too (was function-scoped
 // inside setTab, so hash navigation threw ReferenceError. Fixed Sep 14.)
-const EXTRA_TABS = ['security', 'account'];
-const TAB_LABELS = { home: 'Home', stats: 'Statistics', media: 'Media', services: 'Services', guides: 'Guides', contact: 'Contact', security: 'Security', account: 'Account' };
+const EXTRA_TABS = ['account'];
+const TAB_LABELS = { home: 'Home', stats: 'Statistics', services: 'Services', guides: 'Guides', contact: 'Contact', account: 'Account' };
 let currentTab = 'home';
 // Mirror onto window for observability/tests (the module-scoped let is otherwise
 // invisible to devtools probes). Kept in sync by setTab.
@@ -2450,6 +2622,8 @@ function retireBootAnim() {
 }
 function setTab(name, opts) {
   opts = opts || {};
+  if (name === 'security') name = 'account';
+  if (name === 'media') name = 'guides';
   if (TABS.indexOf(name) < 0 && EXTRA_TABS.indexOf(name) < 0) name = 'home';
   const prev = currentTab;
   currentTab = name;
@@ -2460,14 +2634,6 @@ function setTab(name, opts) {
     if (b) { b.classList.toggle('active', t === name); b.setAttribute('aria-selected', t === name ? 'true' : 'false'); }
     if (p) p.hidden = t !== name;
   });
-  // The Moonfin setup card loads on the first Media visit — deferred from boot so a
-  // home-only session never provisions anything. It sits OUTSIDE the change
-  // check below: a session that restores straight into Media (or a link that
-  // lands there) never fires a tab CHANGE, so the card sat on its skeleton
-  // forever. mpLoadPin guards itself, so calling it on every sync is free.
-  if (name === 'media') {
-    try { if (typeof window.mpLoadPin === 'function') window.mpLoadPin(); } catch (e) {}
-  }
   if (prev !== name) {
     // BLINK FIX (Sep 15): the moment a switch happens, retire the boot entrance
     // animation so that when .tp-enter is removed 750ms later, control can never
@@ -2531,7 +2697,7 @@ window.setTab = setTab;
   };
   window.updateFooterStatus();
 function goSection(id) {
-  const map = { 'sec-media': 'media', 'sec-services': 'services', 'sec-uptime': 'services', 'sec-security': 'security', 'sec-sessions': 'security', 'sec-apps': 'security', 'sec-account': 'account', 'sec-status': 'home', 'stats': 'stats', 'sec-spirit': 'account' };
+  const map = { 'sec-media': 'guides', 'sec-services': 'services', 'sec-uptime': 'services', 'sec-recovery': 'account', 'sec-sessions': 'account', 'sec-apps': 'account', 'sec-activity': 'account', 'sec-account': 'account', 'sec-status': 'home', 'stats': 'stats', 'sec-spirit': 'account' };
   if (map[id]) setTab(map[id]);
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2591,6 +2757,7 @@ const GUIDE_COLORS = [
   { fg: 'var(--gold)',           bg: 'rgba(217,168,108,.15)' },
 ];
 let guideSel = 'moonfin';
+let guideStepIdx = 0;
 // ---- phase 14: platform download chips (per-guide; renamed DL_ in phase 3b-3 to free the PLATFORMS name for the guides platform picker) ----
 const PLAT_ICONS = {
   apple: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.7 12.9c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-0.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3.1 2.4 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.7-3.9zM14.4 5.6c.7-.8 1.1-1.9 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>',
@@ -3012,15 +3179,35 @@ const PLATFORMS = {
 function svcDev(key) {
   try { return !!((window.SERVICES || []).find((x) => x.key === key) || {}).dev; } catch (e) { return false; }
 }
-function guideChipHtml(key, sel) {
+function guideIcoHtml(key, extra) {
   const g = GUIDES[key];
   if (!g) return '';
   const c = GUIDE_COLORS[Math.max(0, GUIDE_ORDER.indexOf(key)) % GUIDE_COLORS.length];
   const icon = GUIDE_ICONS[key];
-  const inner = icon
-    ? '<img class="svc-guide-ico" src="' + esc(icon) + '" alt="" width="28" height="28" loading="lazy">'
-    : '<span class="svc-guide-ico" style="color:' + c.fg + ';background:' + c.bg + '">' + esc(g.name[0].toUpperCase()) + '</span>';
-  const gpCount = (PLATFORMS[key] && PLATFORMS[key].length) ? '<span class="gp-count" title="' + PLATFORMS[key].length + ' platforms">' + PLATFORMS[key].length + '</span>' : '';
+  const cls = 'svc-guide-ico' + (extra ? ' ' + extra : '');
+  return icon
+    ? '<img class="' + cls + '" src="' + esc(icon) + '" alt="" width="28" height="28" loading="lazy">'
+    : '<span class="' + cls + '" style="color:' + c.fg + ';background:' + c.bg + '">' + esc(g.name[0].toUpperCase()) + '</span>';
+}
+function guideStepsFor(key) {
+  const g = GUIDES[key];
+  if (!g) return [];
+  const plats = PLATFORMS[key];
+  if (plats && plats.length) {
+    if (!plats.some((x) => x.p === guidePlatSel[key])) guidePlatSel[key] = plats[0].p;
+    const sel = plats.find((x) => x.p === guidePlatSel[key]);
+    if (sel && Array.isArray(sel.platformSteps) && sel.platformSteps.length) return sel.platformSteps;
+    return g.steps || [];
+  }
+  if (Array.isArray(g.variants) && g.variants.length) return g.variants[0].steps || [];
+  return g.steps || [];
+}
+function guideChipHtml(key, sel) {
+  const g = GUIDES[key];
+  if (!g) return '';
+  const inner = guideIcoHtml(key);
+  const nSteps = guideStepsFor(key).length;
+  const gpCount = nSteps ? '<span class="gp-count sf-steps-pill" title="' + nSteps + ' steps">' + nSteps + ' steps</span>' : '';
   const dev = svcDev(key);
   return '<button type="button" class="svc-guide-chip' + (dev ? ' isdev' : '') + '" data-guide="' + esc(key) + '" aria-pressed="' + (key === sel ? 'true' : 'false') + '">' + inner +
     '<span>' + esc(g.name) + '</span>' + (dev ? '<span class="gp-dev">Soon</span>' : '') + gpCount + '</button>';
@@ -3130,6 +3317,31 @@ function qcWireApprove(prefix) {
     setTimeout(() => { btn.textContent = o; btn.disabled = false; }, 2600);
   };
 }
+function moonfinServerHtml() {
+  return '<div class="sf-action" id="gpin" data-gpin-part="server">' +
+    '<div class="sf-action-lbl">Your server address</div>' +
+    '<div class="sf-urlrow"><code class="sf-url" id="gpin-addr">Loading\u2026</code><button type="button" class="sf-copy" id="gpin-copy-addr">Copy</button></div>' +
+    '<p class="gpin-err" id="gpin-err" hidden>Could not load your setup just now. <button type="button" class="mp-btn pwg-ghost" id="gpin-retry" onclick="mspGuidePinFill(true)">Try again</button></p>' +
+    '</div>';
+}
+function moonfinQcHtml() {
+  return '<div class="sf-action sf-qcbox" id="gpin" data-gpin-part="qc">' +
+    '<div class="sf-action-lbl">Moonfin Quick Connect</div>' +
+    '<p class="sf-qc-hint">Open Quick Connect in Moonfin on your device \u2014 it shows a 6-digit code. Enter that code here and tap Approve; the device signs in by itself.</p>' +
+    qcApproveHtml('gpin') +
+    '<p class="gpin-err" id="gpin-err" hidden>Could not load your setup just now. <button type="button" class="mp-btn pwg-ghost" id="gpin-retry" onclick="mspGuidePinFill(true)">Try again</button></p>' +
+    '</div>';
+}
+function moonfinQuickCardHtml() {
+  return '<details class="sf-qc-strip" id="gqc">' +
+    '<summary class="sf-qc-sum"><span class="sf-qc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>' +
+    '<span class="sf-qc-text"><b>Add another device</b><span>Quick Connect — sign in a new device without redoing the guide.</span></span><span class="sf-qc-chev" aria-hidden="true">\u25BE</span></summary>' +
+    '<div class="sf-qc-body">' +
+      '<div class="sf-qc-field"><div class="sf-qc-lbl">Server address</div><div class="sf-qc-urlrow"><code id="gqc-addr">Loading\u2026</code><button type="button" class="sf-copy" id="gqc-copy-addr">Copy</button></div>' +
+      '<p class="gpin-err" id="gqc-err" hidden>Could not load your setup just now. <button type="button" class="mp-btn pwg-ghost" onclick="mspGuidePinFill(true,\'gqc\')">Try again</button></p></div>' +
+      '<div class="sf-qc-approve"><div class="sf-qc-lbl">Sign in with Quick Connect</div><p class="sf-qc-hint">Open Quick Connect in Moonfin on the new device — it shows a 6-digit code. Enter it here and tap Approve.</p>' + qcApproveHtml('gqc') + '</div>' +
+    '</div></details>';
+}
 function guidePinBlockHtml() {
   return '<div class="gpin" id="gpin">' +
     '<p class="gpin-cap">Your Moonfin setup</p>' +
@@ -3140,22 +3352,22 @@ function guidePinBlockHtml() {
     '<p class="gpin-cap gpin-qc-cap">Moonfin Quick Connect</p>' +
     '<p class="gpin-hint">Open Quick Connect in Moonfin on your device \u2014 it shows a 6-digit code. Enter that code here and tap Approve; the device signs in by itself.</p>' +
     qcApproveHtml('gpin') +
-    '<p class="gpin-err" id="gpin-err" hidden>Could not load your setup just now. <button type="button" class="gp-jump" data-jump="media">Open the Media tab</button></p>' +
+    '<p class="gpin-err" id="gpin-err" hidden>Could not load your setup just now. <button type="button" class="mp-btn pwg-ghost" id="gpin-retry" onclick="mspGuidePinFill(true)">Try again</button></p>' +
     '</div>';
 }
-let gpinLoaded = false;
-async function mspGuidePinFill(force) {
-  const box = document.getElementById('gpin');
+async function mspGuidePinFill(force, prefix) {
+  const p = prefix || 'gpin';
+  const box = document.getElementById(p);
   /* Only skip when a previous run actually painted — an early bail (guide not
      rendered yet, endpoint not ready) must not freeze the block on "Loading…". */
-  if (!box || (gpinLoaded && !force && box.dataset.ready === '1')) return;
-  const addr = document.getElementById('gpin-addr');
-  if (!addr) return;
-  qcWireApprove('gpin');
+  if (!box || (!force && box.dataset.ready === '1')) return;
+  qcWireApprove(p);
+  const addr = document.getElementById(p + '-addr');
+  if (!addr) { box.dataset.ready = '1'; return; } /* Quick Connect-only block */
   function paint(d) {
     addr.textContent = d.mount || '';
     box.dataset.ready = '1';
-    const b = document.getElementById('gpin-copy-addr');
+    const b = document.getElementById(p + '-copy-addr');
     if (b) b.onclick = async () => {
       const o = b.textContent;
       try { await navigator.clipboard.writeText(addr.textContent); b.textContent = 'Copied'; }
@@ -3171,20 +3383,19 @@ async function mspGuidePinFill(force) {
   }
   try {
     const d = await window.mpPinData(!!force);
-    gpinLoaded = true;
     if (!d || d.ok === false || !d.mount) throw new Error('no-setup');
     paint(d);
-    const err = document.getElementById('gpin-err'); if (err) err.hidden = true;
+    const err = document.getElementById(p + '-err'); if (err) err.hidden = true;
   } catch (e) {
-    gpinLoaded = true;
-    addr.textContent = '\u2014';
-    const err = document.getElementById('gpin-err'); if (err) err.hidden = false;
+    box.dataset.ready = 'err';
+    if (addr) addr.textContent = '\u2014';
+    const err = document.getElementById(p + '-err'); if (err) err.hidden = false;
   }
 }
 window.mspGuidePinFill = mspGuidePinFill;   /* the guides wiring lives in a nested scope */
 function guideStepHtml(s, i) {
   return '<div class="svc-guide-step"><span class="svc-guide-num">' + (i + 1) + '</span><div class="svc-guide-body"><h4>' + esc(s.title) + '</h4><p>' +
-      esc(s.text).replace(/\[\[from here\]\]/g, '<button type="button" class="gp-jump" data-jump="media">from here</button>') + '</p>' +
+      esc(s.text).replace(/\[\[from here\]\]/g, '<button type="button" class="gp-jump" data-jump="guides">from here</button>') + '</p>' +
     (s.url && s.btn ? '<a class="svc-guide-btn" href="' + esc(mspCfgUrl(s.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(s.btn) + '</a>' : '') +
     '</div></div>';
 }
@@ -3238,38 +3449,70 @@ async function vaultRefresh() {
   vaultLoaded = true;
   vaultSwapCard();
 }
+function guideStepText(s) {
+  let t = esc(s.text || '');
+  t = t.replace(/\[\[from here\]\]/g, '<button type="button" class="gp-jump" data-jump="guides">from here</button>');
+  if (guideSel === 'moonfin') {
+    t = t.replace(/shown at the top of this page/gi, 'shown in this step').replace(/at the top of this page/gi, 'in this step');
+  }
+  return t;
+}
+function guideStepAction(s) {
+  if (!(s.url && s.btn)) return '';
+  return '<a class="svc-guide-btn sf-step-link" href="' + esc(mspCfgUrl(s.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(s.btn) + '</a>';
+}
 function guideDetailHtml(key) {
   const g = GUIDES[key];
   if (!g) return '';
-  let h = '<div class="svc-guide-title">' + esc(g.name) + '</div><p class="svc-guide-intro">' + esc(g.plain) + '</p>';
-  if (key === 'vaultwarden') h += vaultCardHtml();
+  const plats = PLATFORMS[key] || [];
+  if (plats.length && !plats.some((x) => x.p === guidePlatSel[key])) guidePlatSel[key] = plats[0].p;
+  const steps = guideStepsFor(key);
+  if (!steps.length) return '<p class="dim">Steps for this guide are on the way.</p>';
+  if (!Number.isFinite(guideStepIdx) || guideStepIdx < 0 || guideStepIdx >= steps.length) guideStepIdx = 0;
+  const idx = guideStepIdx, total = steps.length, step = steps[idx];
+  let h = '<div class="sf-guide-head"><div class="sf-guide-id">' + guideIcoHtml(key, 'sf-guide-ico') +
+    '<div><h3>' + esc(g.name) + '</h3><p>' + esc(g.plain) + '</p></div></div>' +
+    '<span class="sf-step-count">Step ' + (idx + 1) + ' of ' + total + '</span></div>';
   if (svcDev(key)) {
     h += '<p class="gp-devnote"><span aria-hidden="true">\u25CB</span> Still being built — these steps are written down here, but the service is not open to every member yet.</p>';
   }
-  if (g.note) {
-    h += '<p class="gp-devnote"><span aria-hidden="true">\u24D8</span> ' + esc(g.note) + '</p>';
-  }
-  const plats = PLATFORMS[key];
-  if (plats && plats.length) {
-    if (!plats.some((x) => x.p === guidePlatSel[key])) guidePlatSel[key] = plats[0].p;
-    const sel = plats.find((x) => x.p === guidePlatSel[key]);
-    h += '<div class="gp-picker"><p class="gp-cap">Where will you use it?</p><div class="gp-row" role="tablist" aria-label="Choose your platform">' +
+  if (g.note) h += '<p class="gp-devnote"><span aria-hidden="true">\u24D8</span> ' + esc(g.note) + '</p>';
+  if (key === 'vaultwarden') h += vaultCardHtml();
+  if (key === 'moonfin') h += moonfinQuickCardHtml();
+  if (plats.length) {
+    h += '<div class="sf-plat-row"><span class="gp-cap">Where will you use it?</span><div class="gp-row" role="tablist" aria-label="Choose your platform">' +
       plats.map((pl) => gpPillHtml(pl, pl.p === guidePlatSel[key])).join('') + '</div></div>';
-    h += '<div class="gp-steps">';
-    const steps = (sel && Array.isArray(sel.platformSteps) && sel.platformSteps.length) ? sel.platformSteps : (g.steps || []);
-    /* The setup values belong to the steps, not above them: they land right
-       after "get the app" and before "add the server", which is the moment a
-       member needs to type them. */
-    const pinCard = key === 'moonfin' ? guidePinBlockHtml() : '';
-    h += steps.map((st, i) => guideStepHtml(st, i) + (i === 0 ? pinCard : '')).join('');
-    if (pinCard && !steps.length) h += pinCard;
-    h += '</div>';
-  } else if (Array.isArray(g.variants) && g.variants.length) {
-    h += guideVariantsHtml(g);
-  } else {
-    (g.steps || []).forEach((s, i) => { h += guideStepHtml(s, i); });
   }
-  h += platformsHtml(key);
+  h += '<div class="sf-stepper" role="list" aria-label="Guide steps">';
+  steps.forEach((st, i) => {
+    if (i) h += '<span class="sf-line" aria-hidden="true"></span>';
+    const cls = i < idx ? ' done' : (i === idx ? ' cur' : '');
+    h += '<button type="button" class="sf-node' + cls + '" data-sf-step="' + i + '" role="listitem"' + (i === idx ? ' aria-current="step"' : '') + '>' +
+      '<span class="n">' + (i < idx ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : (i + 1)) + '</span>' +
+      '<span class="sf-node-l">' + esc(st.title) + '</span></button>';
+  });
+  h += '</div>';
+  h += '<div class="sf-stage"><div class="sf-stage-inner">' +
+    '<div class="sf-kick">Step ' + (idx + 1) + ' of ' + total + '</div>' +
+    '<h2>' + esc(step.title) + '</h2>' +
+    '<p class="sf-desc">' + guideStepText(step) + '</p>';
+  const t = String(step.title || '').toLowerCase();
+  if (key === 'moonfin' && (idx === 1 || t.indexOf('add the server') >= 0)) h += moonfinServerHtml();
+  if (key === 'moonfin' && (idx === 2 || t.indexOf('sign in') >= 0)) h += moonfinQcHtml();
+  const act = guideStepAction(step);
+  if (act) h += '<div class="sf-step-action">' + act + '</div>';
+  h += '<div class="sf-btns">';
+  if (idx > 0) h += '<button type="button" class="sf-btn-ghost" data-sf-back="1">Back</button>';
+  if (idx < total - 1) {
+    h += '<button type="button" class="sf-btn-primary" data-sf-next="1">Next step <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>' +
+      '<span class="sf-next-hint">Next up: <b>' + esc(steps[idx + 1].title) + '</b></span>';
+  } else {
+    h += '<button type="button" class="sf-btn-primary" data-sf-done="1">Done <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>' +
+      '<span class="sf-next-hint">All steps done</span>';
+  }
+  h += '</div></div></div>';
+  const dl = platformsHtml(key);
+  if (dl) h += '<div class="sf-downloads">' + dl + '</div>';
   return h;
 }
 /* A member whose session or Cloudflare check lapses gets 401/403 on the API
@@ -3321,7 +3564,7 @@ function mspSessionBanner() {
   try { if (me.temp_password === true && window.mspPwGate) window.mspPwGate(me.username); } catch (e) {}
   const initialsOf = (n, u) => (n || u || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   const CAM = '<span class="av-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>';
-  const avatarInner = () => (me.has_avatar && me.avatar_ts ? '<img src="/api/avatar?v=' + me.avatar_ts + '" alt="Profile picture"/>' : esc(initialsOf(me.name, me.username)));
+  const avatarInner = () => (me.has_avatar && me.avatar_ts ? '<img src="/api/avatar?v=' + me.avatar_ts + '" alt="Profile picture"/>' : esc(initialsOf(me.username, me.username)));
   window.setAvatars = () => {
     ['hero-avatar', 'acct-avatar'].forEach(id => {
       const el = document.getElementById(id);
@@ -3352,25 +3595,25 @@ function mspSessionBanner() {
     if (trig) trig.classList.toggle('tier-sweetpea', me.tier === 'sweetpea');
   };
   window.applyProfile = () => {
-    const hn = $('#hero-name'); if (hn) hn.textContent = me.name || me.username;
+    const hn = $('#hero-name'); if (hn) hn.textContent = me.username;
     const ht = document.getElementById('hero-tier');
     if (ht) ht.innerHTML = tierBadge(me.tier, true) + '<span class="tier-copy">' + esc(TIER_COPY[(me.tier === 'sweetpea') ? 'sweetpea' : 'seedling']) + '</span>';
-    const hs = $('#hero-sub'); if (hs) hs.innerHTML = esc(me.email) + ' &middot; @' + esc(me.username);
+    const hs = $('#hero-sub'); if (hs) hs.innerHTML = esc(me.email);
     const wt = document.getElementById('who-tier'); if (wt) wt.remove();
     const es = document.getElementById('tier-echo-services'); if (es) es.innerHTML = tierBadge(me.tier);
     const eg = document.getElementById('tier-echo-guides'); if (eg) eg.innerHTML = tierBadge(me.tier);
-    const an = $('#acct-name'); if (an) an.textContent = me.name || me.username;
+    const an = $('#acct-name'); if (an) an.textContent = '@' + me.username;
     const ae = $('#acct-email'); if (ae) ae.textContent = me.email;
     window.setAvatars(); if (window.applyAcctMenu) window.applyAcctMenu(); if (window.applyTierRing) window.applyTierRing();
   };
   // ===== account dropdown (nav) + tier-pill wrap (P15) =====
   window.applyAcctMenu = () => {
-    const an = document.getElementById('pop-name'); if (an) an.textContent = me.name || me.username;
+    const an = document.getElementById('pop-name'); if (an) an.textContent = me.username;
     const ae = document.getElementById('pop-email'); if (ae) ae.textContent = me.email || '';
-    const nn = document.getElementById('acct-name-nav'); if (nn) nn.textContent = String(me.name || me.username || '').split(' ')[0];
+    const nn = document.getElementById('acct-name-nav'); if (nn) nn.textContent = me.username || '';
     const at = document.getElementById('acct-tier'); if (at) at.innerHTML = tierBadge(me.tier, false);
     const pt = document.getElementById('pop-tier'); if (pt) { pt.innerHTML = tierBadge(me.tier, false); pt.hidden = false; }
-    const dn = document.getElementById('dh-name'); if (dn) dn.textContent = me.name || me.username || 'friend';
+    const dn = document.getElementById('dh-name'); if (dn) dn.textContent = me.username || 'friend';
     const dt = document.getElementById('dh-tier'); if (dt) dt.innerHTML = tierBadge(me.tier, false);
     window.setAvatars && window.setAvatars();
   };
@@ -3410,8 +3653,7 @@ function mspSessionBanner() {
       '</button>' +
       '<div class="acct-pop" id="acct-pop" role="menu" aria-label="Account menu" hidden>' +
         '<div class="acct-pop-head"><span class="nav-avatar sm" id="pop-avatar">' + avatarInner() + '</span><div><b id="pop-name"></b><span class="dim" id="pop-email"></span><span class="tier-pill" id="pop-tier" hidden></span></div></div>' +
-        '<a role="menuitem" href="#security" data-goto="security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"/></svg>Security settings</a>' +
-        '<a role="menuitem" href="#account" data-goto="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Account profile</a>' +
+        '<a role="menuitem" href="#account" data-goto="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Account &amp; security</a>' +
         '<a role="menuitem" href="#" id="mi-bug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>Report a bug</a>' +
         '<a role="menuitem" href="#contact" data-goto="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 6L22 7"/></svg>Contact us</a>' +
         '<a role="menuitem" href="#" id="mi-tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.6 2.6 0 1 1 3.3 2.6c-.6.2-.9.7-.9 1.3v.5"/><path d="M12 17h.01"/></svg>Replay the tour</a>' +
@@ -3425,39 +3667,43 @@ function mspSessionBanner() {
     '<div class="dh-menu" id="dh-menu" aria-label="Menu">' +
     '<div class="dh-scrim" id="dh-scrim"></div>' +
     '<div class="dh-panel" role="dialog" aria-modal="true" aria-label="Dashboard menu">' +
-    '<div class="dh-hero dh-i" style="--i:0"><span class="nav-avatar dh-av" id="dh-avatar"></span><h3 class="dh-hello">Welcome back,<br><span id="dh-name">friend</span>.</h3><span class="dh-tier" id="dh-tier"></span></div>' +
+    '<div class="dh-handle" aria-hidden="true"></div>' +
+    '<div class="dh-hero dh-i" style="--i:0"><span class="nav-avatar dh-av" id="dh-avatar"></span><div class="dh-id"><h3 class="dh-hello"><span id="dh-name">friend</span></h3><span class="dh-tier" id="dh-tier"></span></div><button type="button" class="dh-close" id="dh-close" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
     '<div class="dh-chips dh-i" style="--i:1">' +
     '<button type="button" class="dh-chip" data-dh-act="refer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>Refer</button>' +
-    '<button type="button" class="dh-chip" data-dh-act="bug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/></svg>Bug</button>' +
+    '<button type="button" class="dh-chip" data-dh-act="bug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/></svg>Report bug</button>' +
     '<button type="button" class="dh-chip" data-dh-act="suggest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Suggest</button>' +
     '</div>' +
-    '<div class="dh-grp"><div class="dh-gl dh-i" style="--i:2"><span>Navigate</span><span>6</span></div>' +
-    '<a class="dh-row dh-i" style="--i:3" href="#home" data-dh-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a>' +
-    '<a class="dh-row dh-i" style="--i:4" href="#media" data-dh-tab="media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg><span>Media</span></a>' +
-    '<a class="dh-row dh-i" style="--i:5" href="#services" data-dh-tab="services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Services</span></a>' +
-    '<a class="dh-row dh-i" style="--i:6" href="#stats" data-dh-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Statistics</span></a>' +
-    '<a class="dh-row dh-i" style="--i:7" href="#guides" data-dh-tab="guides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Guides</span></a>' +
-    '<a class="dh-row dh-i" style="--i:8" href="#contact" data-dh-tab="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 6L22 7"/></svg><span>Contact</span></a>' +
+    '<div class="dh-scroll">' +
+    '<div class="dh-gl dh-i" style="--i:2">Navigate</div>' +
+    '<nav class="dh-grp dh-i" style="--i:3" aria-label="Dashboard">' +
+    '<a class="dh-row" href="#home" data-dh-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a>' +
+    '<a class="dh-row" href="#services" data-dh-tab="services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Services</span></a>' +
+    '<a class="dh-row" href="#stats" data-dh-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Statistics</span></a>' +
+    '<a class="dh-row" href="#guides" data-dh-tab="guides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Guides</span></a>' +
+    '<a class="dh-row" href="#contact" data-dh-tab="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 6L22 7"/></svg><span>Contact</span></a>' +
+    '</nav>' +
+    '<div class="dh-gl dh-i" style="--i:8">Your account</div>' +
+    '<div class="dh-grp dh-i" style="--i:9">' +
+    '<a class="dh-row" href="#account" data-dh-tab="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Account &amp; security</span></a>' +
+    '<a class="dh-row" data-msp-site="/" href="https://mysweetpea.cc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Back to site</span></a>' +
     '</div>' +
-    '<div class="dh-grp"><div class="dh-gl dh-i" style="--i:9"><span>Your account</span><span>4</span></div>' +
-    '<a class="dh-row dh-i" style="--i:10" href="#security" data-dh-tab="security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"/></svg><span>Security settings</span></a>' +
-    '<a class="dh-row dh-i" style="--i:10" href="#account" data-dh-tab="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Account profile</span></a>' +
-    '<a class="dh-row dh-i" style="--i:10" href="#" data-dh-act="bug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/></svg><span>Report a bug</span></a>' +
-    '<a class="dh-row dh-i" style="--i:10" data-msp-site="/" href="https://mysweetpea.cc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Back to site</span></a>' +
     '</div>' +
-    '<div class="dh-foot dh-i" style="--i:11">' +
-    '<button type="button" class="dh-row" data-dh-act="theme"><svg class="ti-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="ti-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Switch theme</span></button>' +
-    '<button type="button" class="dh-row" data-dh-act="tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.6 2.6 0 1 1 3.3 2.6c-.6.2-.9.7-.9 1.3v.5"/><path d="M12 17h.01"/></svg><span>Help &amp; tour</span></button>' +
-    '<button type="button" class="dh-row" data-dh-act="updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Service updates</span><span class="dh-badge" id="dh-badge" hidden></span></button>' +
-    '<a class="dh-row dh-out" href="/auth/logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Sign out</span></a>' +
+    '<div class="dh-foot dh-i" style="--i:10">' +
+    '<div class="dh-utils">' +
+    '<button type="button" class="dh-util" data-dh-act="theme"><svg class="ti-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="ti-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Switch theme</span></button>' +
+    '<button type="button" class="dh-util" data-dh-act="tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.6 2.6 0 1 1 3.3 2.6c-.6.2-.9.7-.9 1.3v.5"/><path d="M12 17h.01"/></svg><span>Help &amp; tour</span></button>' +
+    '<button type="button" class="dh-util" data-dh-act="updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Updates</span><span class="dh-badge" id="dh-badge" hidden></span></button>' +
+    '</div>' +
+    '<a class="dh-out" href="/auth/logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Sign out</span></a>' +
     '</div>' +
     '</div></div>' +
     '<main class="grid" id="main">' +
     '<div class="tabpanel" id="panel-home" role="tabpanel" aria-labelledby="tab-home">' +
     '<div class="hm-banner" style="--i:0"><div class="hm-banner-row">' +
     '<div class="hm-avatar" id="hero-avatar" role="button" tabindex="0" aria-label="Change profile picture" onclick="openAvatarModal()" title="Change profile picture">' + avatarInner() + CAM + '</div>' +
-    '<div class="hm-id"><div class="hm-id-head"><img class="hm-seal" src="/icons/seal.png" alt="" width="46" height="46"><h2 class="hm-greet"><span id="hm-greet-word"></span><span id="hero-name">' + esc(me.name || me.username) + '</span></h2></div>' +
-    '<div class="hm-sub" id="hero-sub">' + esc(me.email) + ' &middot; @' + esc(me.username) + '</div>' +
+    '<div class="hm-id"><div class="hm-id-head"><img class="hm-seal" src="/icons/seal.png" alt="" width="46" height="46"><h2 class="hm-greet"><span id="hm-greet-word"></span><span id="hero-name">' + esc(me.username) + '</span></h2></div>' +
+    '<div class="hm-sub" id="hero-sub">' + esc(me.email) + '</div>' +
     '<div class="hm-date" id="hm-date"></div>' +
     '<div class="tier-line" id="hero-tier"></div></div>' +
     '<div class="hm-stats" aria-label="Your week at a glance">' +
@@ -3490,10 +3736,6 @@ function mspSessionBanner() {
     '<div id="stats-services" aria-live="polite"></div></section>' +
     '</div>' +
     '</div>' +
-    '<div class="tabpanel" id="panel-media" role="tabpanel" aria-labelledby="tab-media">' +
-    '<div class="md-head"><p class="eyebrow">Media</p><h2 class="md-title">Watch in Moonfin<span class="md-dot">.</span></h2></div>' +
-    '<section class="card mp-card" id="sec-pin"><p class="eyebrow">Watch on your devices</p><h3>Your Moonfin setup</h3><div id="pin-body"><div class="skel"></div></div></section>' +
-    '</div>' +
     '<div class="tabpanel" id="panel-services" role="tabpanel" aria-labelledby="tab-services">' +
     '<section class="card" id="sec-services"><div class="svhead"><p class="eyebrow">Services</p><h3>Services<span class="tier-echo" id="tier-echo-services"></span></h3><span class="spacer"></span><span class="sv-upsum" id="sv-upsum" hidden><span class="sdot ok"></span><span id="sv-upsum-txt"></span></span><button type="button" class="sv-ghostbtn" onclick="window.openSuggestDialog()">+ Suggest a service</button></div>' +
     '<div class="bento1"><div class="sv-spot" id="sv-spot"></div>' +
@@ -3512,8 +3754,12 @@ function mspSessionBanner() {
     '<div class="tabpanel" id="panel-guides" role="tabpanel" aria-labelledby="tab-guides">' +
     '<section class="card" id="sec-guides"><p class="eyebrow">Setup guides</p><h3>Setup guides<span class="tier-echo" id="tier-echo-guides"></span></h3><p class="dim" style="margin:10px 0 4px">How to get started with each MySweetPea service — step by step.</p>' +
     '<p class="dim gp-key" style="margin:0 0 16px"><span class="gp-dev">Soon</span> means the service is still being built. The steps are here early so nothing is a surprise later.</p>' +
-    '<div class="svc-guide"><div class="svc-guide-nav" id="guide-nav" role="group" aria-label="Choose a service"></div>' +
-    '<details class="m-guide-dd" id="m-guide-dd"><summary class="m-guide-sum"><span class="m-guide-sum-t" id="m-guide-sum-t">Guide</span><span class="m-guide-chev" aria-hidden="true">&rarr;</span></summary><div class="svc-guide-detail" id="guide-body" aria-live="polite"></div></details></section>' +
+    '<div class="sf-guides">' +
+    '<aside class="sf-rail" aria-label="Setup guides"><div class="sf-rail-head"><span class="eyebrow">Find a guide</span><p class="dim">One step at a time — pick a service and follow the path.</p></div>' +
+    '<input type="search" id="sf-search" class="sf-search" placeholder="Find a guide…" aria-label="Find a guide" autocomplete="off"/>' +
+    '<div class="svc-guide-nav sf-list" id="guide-nav" role="group" aria-label="Choose a service"></div></aside>' +
+    '<div class="sf-focus" id="guide-body" aria-live="polite"></div>' +
+    '</div></section>' +
     '</div>' +
     '<div class="tabpanel" id="panel-contact" role="tabpanel" aria-labelledby="tab-contact">' +
     '<div class="ct3-wrap">' +
@@ -3535,45 +3781,22 @@ function mspSessionBanner() {
     '</div></section>' +
     '</div>' +
     '</div>' +
-    '<div class="tabpanel" id="panel-security" role="tabpanel" aria-labelledby="tab-security">' +
-    '<section class="card" id="sec-security"><p class="eyebrow">Security</p><h3>Security</h3><div class="skel"></div></section>' +
-    '<section class="card" id="sec-sessions"><p class="eyebrow">Sessions</p><h3>Your sessions</h3><div class="skel"></div></section>' +
-    '<section class="card" id="sec-activity" style="--i:5" aria-live="polite"><p class="eyebrow">Recent activity</p><h3>Recent activity</h3><div class="skel"></div></section>' +
-    '<section class="card" id="sec-apps"><p class="eyebrow">Connected apps</p><h3>Connected apps</h3><div class="skel"></div></section>' +
-    '</div>' +
     '<div class="tabpanel" id="panel-account" role="tabpanel" aria-labelledby="tab-account">' +
     '<section class="card" id="sec-account"><p class="eyebrow">Your account</p><h3>Account</h3>' +
     '<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">' +
     '<div class="avatar" id="acct-avatar" role="button" tabindex="0" aria-label="Change profile picture" onclick="openAvatarModal()" title="Change profile picture">' + avatarInner() + CAM + '</div>' +
     '<div style="flex:1;min-width:220px">' +
-    '<div class="row"><div class="left"><b>Display name</b><span id="acct-name">' + esc(me.name || me.username) + '</span></div></div>' +
+    '<div class="row"><div class="left"><b>Username</b><span id="acct-name">@' + esc(me.username) + '</span></div></div>' +
     '<div class="row"><div class="left"><b>Email</b><span id="acct-email">' + esc(me.email) + '</span></div></div>' +
-    '<div class="row"><div class="left"><b>Username</b><span class="dim">@' + esc(me.username) + ' &middot; You can request a change below.</span></div></div>' +
     '</div>' +
     '<button class="mini primary" onclick="openProfileModal()">Edit profile</button>' +
     '<button class="mini" onclick="setTab(\'services\')">Your services</button>' +
     '</div></section>' +
-    '<section class="card" id="sec-password" style="--i:1"><p class="eyebrow">Password</p><h3>Change password</h3>' +
-    '<p class="dim" style="margin-bottom:14px">At least 12 characters. This updates your sign-in password for every MySweetPea service.</p>' +
-    '<form id="pwf" class="pwf" novalidate>' +
-    '<div><label for="pw-current">Current password</label><span class="pw-wrap"><input type="password" id="pw-current" autocomplete="current-password"/><button type="button" class="pw-eye" data-eye="pw-current" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></span></div>' +
-    '<div><label for="pw-new">New password</label><span class="pw-wrap"><input type="password" id="pw-new" autocomplete="new-password" minlength="12"/><button type="button" class="pw-eye" data-eye="pw-new" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></span><span class="pw-req" id="pw-req" aria-live="polite">At least 12 characters</span><span class="pw-meter" aria-hidden="true"><i id="pw-meter-bar"></i></span></div>' +
-    '<div><label for="pw-confirm">Confirm new password</label><span class="pw-wrap"><input type="password" id="pw-confirm" autocomplete="new-password"/><button type="button" class="pw-eye" data-eye="pw-confirm" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></span><span class="pw-req" id="pw-match" aria-live="polite">Must match the new password</span></div>' +
-    '</form>' +
-    '<div class="merr" id="pw-err" aria-live="polite" style="margin-top:8px"></div>' +
-    '<div class="pw-ok" id="pw-ok" aria-live="polite" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Password updated &mdash; use it next time you sign in.<button type="button" class="mini primary pw-next" onclick="setTab(\'services\')">Open your services</button></div>' +
-    '<div class="pwf-actions"><a class="pwf-adv" href="#" onclick="ceremony(\'password\',\'Password change\');return false">Advanced options</a>' +
-    '<button type="submit" form="pwf" class="sgf-submit" id="pw-save" disabled>Update password</button></div></section>' +
-    '<section class="card" id="sec-username" style="--i:2"><p class="eyebrow">Username</p><h3>Change username</h3>' +
-    '<p class="dim" style="margin-bottom:14px">Your username is the name you sign in with everywhere. Send a request and it is approved by hand — you will get an email the moment it changes.</p>' +
-    '<form id="unf" class="pwf" novalidate>' +
-    '<div><label for="un-input">New username</label><input type="text" id="un-input" name="username" autocomplete="off" spellcheck="false" maxlength="30" placeholder="lowercase letters, digits, . - _"/></div>' +
-    '</form>' +
-    '<div class="merr" id="un-err" aria-live="polite" style="margin-top:8px"></div>' +
-    '<div class="pw-ok" id="un-ok" aria-live="polite" hidden>Request sent — I will email you once it is approved.</div>' +
-    '<div class="pwf-actions"><span class="dim" id="un-state" style="margin-right:auto;font-size:13px"></span>' +
-    '<button type="submit" form="unf" class="sgf-submit" id="un-send">Request change</button></div></section>' +
-    '<section class="card" id="sec-spirit" style="--i:2"><p class="eyebrow">Behind the garden</p><h3>The spirit of MySweetPea</h3>' +
+    '<section class="card" id="sec-recovery"><p class="eyebrow">Security</p><h3>Recovery codes</h3><div class="skel"></div></section>' +
+    '<section class="card" id="sec-sessions"><p class="eyebrow">Sessions</p><h3>Your sessions</h3><div class="skel"></div></section>' +
+    '<section class="card" id="sec-activity" style="--i:5" aria-live="polite"><p class="eyebrow">Recent activity</p><h3>Recent activity</h3><div class="skel"></div></section>' +
+    '<section class="card" id="sec-apps"><p class="eyebrow">Connected apps</p><h3>Connected apps</h3><div class="skel"></div></section>' +
+    '<section class="card" id="sec-spirit" style="--i:1"><p class="eyebrow">Behind the garden</p><h3>The spirit of MySweetPea</h3>' +
     '<p class="dim">The little spirit tending the garden &mdash; drawn by us, for you.</p>' +
     '<div class="portal-embed"><figure class="portal-frame"><video id="spirit-video" autoplay muted loop playsinline preload="metadata" aria-label="The MySweetPea garden spirit, a small animated drawing"><source src="/videos/hermes-girl-orb.webm" type="video/webm"><source src="/videos/hermes-girl-orb.mp4" type="video/mp4"></video></figure></div></section>' +
     '<pre class="ripple-strip" id="ripple-strip" aria-hidden="true"></pre>' +
@@ -3604,7 +3827,7 @@ function mspSessionBanner() {
     '<dialog id="bug-dialog"><div class="dlg-h"><h3>Report a bug</h3><button type="button" class="dlg-x" id="bug-close" aria-label="Close">&#10005;</button></div>' +
     '<p class="dim sgf-note">Something broken? Tell me what happened — it lands straight on my desk.</p>' +
     '<form id="bug-form" class="sgf">' +
-    '<div><label for="bug-where">Where did it happen?<span class="req">required</span></label><input type="text" id="bug-where" name="where" maxlength="80" placeholder="e.g. Media tab, search box"/></div>' +
+    '<div><label for="bug-where">Where did it happen?<span class="req">required</span></label><input type="text" id="bug-where" name="where" maxlength="80" placeholder="e.g. Services tab, search box"/></div>' +
     '<div><label for="bug-what">What went wrong?<span class="req">required</span></label><textarea id="bug-what" name="what" rows="5" maxlength="2000" placeholder="What you did, what you expected, what happened instead"></textarea></div>' +
     '<div class="rf-actions"><button type="submit" class="sgf-submit" id="bug-send" disabled>Send report</button></div>' +
     '</form></dialog></div>';
@@ -3782,6 +4005,7 @@ function mspSessionBanner() {
     if (drawer) drawer.addEventListener('click', (e) => {
       if (e.target && e.target.id === 'dh-scrim') { close(); return; }
       const find = (sel) => (e.target && e.target.closest) ? e.target.closest(sel) : null;
+      if (find('#dh-close')) { close(); return; }
       const tab = find('[data-dh-tab]');
       const act = find('[data-dh-act]');
       if (tab) {
@@ -4023,18 +4247,23 @@ function mspSessionBanner() {
   let initialTab = 'home';
   try {
     const hAll = (location.hash || '').replace(/^#/, '');
-    const h = hAll.split('/')[0];   /* #guides/<key> selects the tab too */
+    let h = hAll.split('/')[0];   /* #guides/<key> selects the tab too */
+    if (h === 'security') h = 'account';
+    if (h === 'media') h = 'guides';
     const ALL_TABS = TABS.concat(EXTRA_TABS);
     if (ALL_TABS.indexOf(h) >= 0) initialTab = h;
     else {
-      const saved = localStorage.getItem('msp-tab');
+      const rawSaved = localStorage.getItem('msp-tab');
+      const saved = rawSaved === 'security' ? 'account' : (rawSaved === 'media' ? 'guides' : rawSaved);
       if (saved && ALL_TABS.indexOf(saved) >= 0) initialTab = saved;
     }
   } catch (e) {}
   setTab(initialTab, { fromHash: true });
   window.addEventListener('hashchange', () => {
     const hAll = (location.hash || '').replace(/^#/, '');
-    const h = hAll.split('/')[0];
+    let h = hAll.split('/')[0];
+    if (h === 'security') h = 'account';
+    if (h === 'media') h = 'guides';
     if ((TABS.concat(EXTRA_TABS)).indexOf(h) >= 0 && h !== currentTab) setTab(h, { fromHash: true });
     /* #guides/<key> = land on that service's setup guide */
     const gk = hAll.split('/')[1];
@@ -4053,7 +4282,7 @@ function mspSessionBanner() {
     let b64 = '';
     modal('<h3>Profile picture</h3>' +
       '<p class="sub">PNG, JPEG or WebP &middot; up to 512KB. Shown next to your name across MySweetPea.</p>' +
-      '<div style="display:flex;justify-content:center;margin-bottom:14px"><div class="avatar noact" style="width:96px;height:96px;font-size:1.9rem" id="av-prev">' + (meta.has && meta.updated ? '<img src="/api/avatar?v=' + meta.updated + '" alt=""/>' : esc(initialsOf(me.name, me.username))) + '</div></div>' +
+      '<div style="display:flex;justify-content:center;margin-bottom:14px"><div class="avatar noact" style="width:96px;height:96px;font-size:1.9rem" id="av-prev">' + (meta.has && meta.updated ? '<img src="/api/avatar?v=' + meta.updated + '" alt=""/>' : esc(initialsOf(me.username, me.username))) + '</div></div>' +
       '<input type="file" id="av-file" accept="image/png,image/jpeg,image/webp,image/*" style="padding:9px 0" aria-label="Profile picture file"/>' +
       '<div class="merr" id="av-err"></div>' +
       '<div class="mrow">' + (meta.has ? '<button class="b-cancel" id="av-remove">Remove avatar</button>' : '') + '<button class="b-go" id="av-upload" disabled>Upload</button></div>');
@@ -4104,229 +4333,317 @@ function mspSessionBanner() {
       } catch (e) { rm.disabled = false; err.textContent = 'Could not remove avatar.'; }
     };
   };
-  // ===== PHASE 8: PROFILE EDIT MODAL (name + email, password step-up) =====
-  window.openProfileModal = () => {
-    modal('<h3>Edit profile</h3>' +
-      '<p class="sub">Your name and email are used by every MySweetPea service. Changing them here updates your account everywhere (media, files, photos, sign-in). Your password is required.</p>' +
-      '<label for="pf-name" style="display:none">Display name</label><input id="pf-name" type="text" maxlength="80" placeholder="Display name" value="' + esc(me.name || '') + '"/>' +
-      '<label for="pf-email" style="display:none">Email address</label><input id="pf-email" type="email" maxlength="254" placeholder="Email address" value="' + esc(me.email || '') + '"/>' +
-      '<label for="pf-pass" style="display:none">Current password</label><span class="pw-wrap pf-pass-wrap"><input id="pf-pass" type="password" placeholder="Current password" autocomplete="current-password"/>' + '<button type="button" class="pw-eye" data-eye="pf-pass" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>' + '</span>' +
-      '<p class="sub" style="margin:-2px 0 10px">Want a new password instead? <a href="#" onclick="closeModal();ceremony(\'password\',\'Password change\');return false" style="color:var(--gold)">Change password instead</a></p>' +
-      '<div class="merr" id="pf-err" aria-live="polite"></div>' +
-      '<div class="mrow"><button class="b-cancel" onclick="closeModal()">Cancel</button><button class="b-go" id="pf-save" disabled>Save changes</button></div>');
-    const err = $('#pf-err');
-    const btn = $('#pf-save');
-    const nm = $('#pf-name'), em = $('#pf-email'), pw = $('#pf-pass');
-    const orig = { name: (me.name || ''), email: (me.email || '') };
-    let posting = false;
-    const validate = () => {
-      const name = nm.value.trim(), email = em.value.trim();
-      const nameOk = name.length >= 1 && name.length <= 80;
-      const emailOk = email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      const dirty = name !== orig.name || email !== orig.email;
-      nm.classList.toggle('pf-bad', nm.value.length > 0 && !nameOk);
-      em.classList.toggle('pf-bad', em.value.length > 0 && !emailOk);
-      err.textContent = '';
-      btn.disabled = posting || !(dirty && nameOk && emailOk && pw.value.length > 0);
-      return dirty && nameOk && emailOk;
-    };
-    [nm, em, pw].forEach((el) => el.addEventListener('input', validate));
-    const eb = document.querySelector('.pw-eye[data-eye="pf-pass"]');
-    if (eb) eb.addEventListener('click', () => {
-      const inp = document.getElementById('pf-pass');
-      const show = inp.type === 'password';
-      inp.type = show ? 'text' : 'password';
-      eb.classList.toggle('on', show);
-      eb.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-    });
-    btn.onclick = async () => {
-      if (posting) return;
-      const name = nm.value.trim(), email = em.value.trim(), password = pw.value;
-      if (!validate()) return;
-      if (!password) { err.textContent = 'Your password is required to save changes.'; return; }
-      posting = true; btn.disabled = true; btn.classList.add('loading'); btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Saving\u2026';
-      try {
-        const r = await fetch('/api/profile/update', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: name, email: email, password: password }) });
-        const d = await r.json().catch(() => ({}));
-        posting = false; btn.classList.remove('loading'); btn.removeAttribute('aria-busy'); btn.textContent = 'Save changes';
-        if (r.ok && d.ok) {
-          const renamed = (d.name || name) !== me.name;
-          me.name = d.name || name;
-          me.email = d.email || email;
-          window.applyProfile();
-          closeModal();
-          if (renamed) {
-            // Drop the cached setup card so the next Media visit refetches with
-            // the new persona name (no extra provisioning call now).
-            if (typeof window.mpPinInvalidate === 'function') window.mpPinInvalidate();
-            toast(d.mediaName === false
-              ? 'Name saved. Moonfin may still show the old name; it retries when you open the Media tab.'
-              : 'Name updated — Moonfin shows it the next time it loads.',
-              { ok: d.mediaName !== false, err: d.mediaName === false });
-          } else {
-            toast('Profile updated — your account is changed everywhere');
-          }
-        } else {
-          btn.disabled = false;
-          err.textContent = d.error || 'Update failed.';
-        }
-      } catch (e) {
-        posting = false; btn.classList.remove('loading'); btn.removeAttribute('aria-busy'); btn.textContent = 'Save changes';
-        btn.disabled = false; err.textContent = 'Update failed.';
+  // ===== PHASE 8: EDIT PROFILE MODAL (one combined form) =====
+  window.openProfileModal = (startTab) => {
+    const eyeBtn = (id) => '<button type="button" class="pw-eye" data-eye="' + id + '" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>';
+    modal(
+      '<div class="pf-shell">' +
+        '<button type="button" class="pf-close" id="pf-x" aria-label="Close edit profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+        '<aside class="pf-rail" aria-label="Account identity">' +
+          '<div class="pf-rail-id">' +
+            '<span class="avatar noact pf-rail-av" aria-hidden="true">' + avatarInner() + '</span>' +
+            '<div class="pf-rail-copywrap"><h3 class="pf-rail-name">' + esc(me.username || '') + '</h3><span class="pf-rail-tier">' + tierBadge(me.tier, false) + '</span></div>' +
+          '</div>' +
+        '</aside>' +
+        '<div class="pf-main">' +
+          '<div class="pf-main-head"><h3>Edit profile</h3><p class="sub">Update your details or password.</p></div>' +
+          '<form id="pf-form" class="pf-form" novalidate>' +
+            '<div class="pf-scroll">' +
+              '<div class="pf-group">' +
+                '<div class="pf-group-head"><div><div class="pf-gtitle">Your details</div><p class="pf-ghint">Used to sign in and reach you.</p></div></div>' +
+                '<div class="pf-field"><label for="pf-un-input">Username</label><input id="pf-un-input" type="text" autocomplete="off" spellcheck="false" maxlength="30" value="' + esc(String(me.username || '').toLowerCase()) + '" aria-describedby="pf-un-state"/><span class="pf-note" id="pf-un-state">Your sign-in name. Changing it sends a request for approval.</span></div>' +
+                '<div class="pf-field"><label for="pf-email">Email</label><input id="pf-email" type="email" maxlength="254" placeholder="Email address" value="' + esc(me.email || '') + '"/><span class="pf-note">Used for sign-in and account emails.</span></div>' +
+              '</div>' +
+              '<div class="pf-group pf-pwgroup">' +
+                '<div class="pf-pw-head"><div><div class="pf-gtitle">Password</div><p class="pf-ghint">Leave this alone unless you want a new password.</p></div><button type="button" class="pf-pw-toggle" id="pf-pw-toggle" aria-expanded="false" aria-controls="pf-pw-body">Change password</button></div>' +
+                '<div class="pf-pw-body" id="pf-pw-body" hidden>' +
+                  '<div class="pwf pf-pwgrid">' +
+                    '<div><label for="pw-new">New password</label><span class="pw-wrap"><input type="password" id="pw-new" autocomplete="new-password" minlength="12" aria-describedby="pw-req-t"/>' + eyeBtn('pw-new') + '</span><span class="pw-req" id="pw-req"><span id="pw-req-t">At least 12 characters</span><span id="pw-req-c"></span></span><span class="sr-only" id="pw-req-live" aria-live="polite"></span><span class="pw-meter" aria-hidden="true"><i id="pw-meter-bar"></i></span></div>' +
+                    '<div><label for="pw-confirm">Confirm new password</label><span class="pw-wrap"><input type="password" id="pw-confirm" autocomplete="new-password"/>' + eyeBtn('pw-confirm') + '</span><span class="pw-req" id="pw-match" aria-live="polite">Must match new password</span></div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="pf-confirm" id="pf-confirm" hidden>' +
+                '<div class="pf-confirm-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><b>Confirm it is you</b><span>Enter your current password to save your changes.</span></div></div>' +
+                '<div class="pf-field"><label for="pf-pass">Current password</label><span class="pw-wrap pf-pass-wrap"><input id="pf-pass" type="password" placeholder="Current password" autocomplete="current-password"/>' + eyeBtn('pf-pass') + '</span></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="merr" id="pf-err" aria-live="polite"></div>' +
+            '<div class="pf-save-row"><span class="pf-save-note">Nothing changes until you save.</span><div class="pf-btns"><button class="b-cancel" id="pf-cancel" type="button">Cancel</button><button class="b-go" id="pf-save" type="submit" disabled>Save changes</button></div></div>' +
+          '</form>' +
+        '</div>' +
+      '</div>'
+    );
+    $('#mbody').classList.add('pf-wide');
+
+    // Moonfin prompt wiring (kept here because password changes now only live in this modal)
+    try {
+      const mfDlg = document.getElementById('mf-dialog');
+      const mfYes = document.getElementById('mf-yes');
+      if (!window.mspMoonfinPrompt && mfDlg && mfYes) {
+        const mfClose = () => { try { if (mfDlg.open) mfDlg.close(); } catch (e) {} };
+        const mfOpen = () => {
+          try { if (!mfDlg.open) mfDlg.showModal(); } catch (e) {}
+          setTimeout(() => { try { mfYes.focus(); } catch (e) {} }, 60);
+        };
+        mfYes.addEventListener('click', () => {
+          mfClose();
+          try { if (typeof window.mspOpenGuide === 'function') window.mspOpenGuide('moonfin'); else setTab('guides'); } catch (e) {}
+        });
+        ['mf-no', 'mf-close'].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener('click', mfClose); });
+        let mfDown = null;
+        mfDlg.addEventListener('pointerdown', (e) => { mfDown = e.target; });
+        mfDlg.addEventListener('click', (e) => { if (e.target === mfDlg && mfDown === mfDlg) mfClose(); mfDown = null; });
+        window.mspMoonfinPrompt = mfOpen;
       }
-    };
-  };
-  // ===== PHASE 14: INLINE PASSWORD CHANGE (writes through to authentik) =====
-  (function initPasswordForm() {
-    const cur = document.getElementById('pw-current');
+    } catch (e) {}
+
+    const form = document.getElementById('pf-form');
+    const un = document.getElementById('pf-un-input');
+    const unState = document.getElementById('pf-un-state');
+    const em = document.getElementById('pf-email');
+    const cur = document.getElementById('pf-pass');
     const nw = document.getElementById('pw-new');
     const cf = document.getElementById('pw-confirm');
-    const btn = document.getElementById('pw-save');
-    const err = document.getElementById('pw-err');
-    if (!cur || !nw || !cf || !btn) return;
+    const err = document.getElementById('pf-err');
+    const btn = document.getElementById('pf-save');
     const req = document.getElementById('pw-req');
+    const reqT = document.getElementById('pw-req-t');
+    const reqC = document.getElementById('pw-req-c');
+    const liveReq = document.getElementById('pw-req-live');
     const match = document.getElementById('pw-match');
-    const okMsg = document.getElementById('pw-ok');
-    let posting = false;
     const meterBar = document.getElementById('pw-meter-bar');
+    const PW_MIN = 12;
+    const UN_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
+    const orig = { email: (me.email || ''), username: String(me.username || '').toLowerCase() };
+    let posting = false;
+    let unPending = null;
+    let lenState = '';
+    let pwOpen = false;
+    const confirmWrap = document.getElementById('pf-confirm');
+    const pwBody = document.getElementById('pf-pw-body');
+    const pwToggle = document.getElementById('pf-pw-toggle');
     const scorePw = (v) => {
-              if (!v) return 0;
-              let sc = 0;
-              if (v.length >= 12) sc++;
-              if (v.length >= 16) sc++;
-              if (/[a-z]/.test(v) && /[A-Z]/.test(v)) sc++;
-              if (/\d/.test(v)) sc++;
-              if (/[^A-Za-z0-9]/.test(v)) sc++;
-              return Math.min(sc, 5);
-            };
-      const validate = () => {
-      const okLen = nw.value.length >= 12;
+      if (!v) return 0;
+      let sc = 0;
+      if (v.length >= PW_MIN) sc++;
+      if (v.length >= PW_MIN + 4) sc++;
+      if (/[a-z]/.test(v) && /[A-Z]/.test(v)) sc++;
+      if (/\d/.test(v)) sc++;
+      if (/[^A-Za-z0-9]/.test(v)) sc++;
+      return Math.min(sc, 5);
+    };
+    const renderPending = () => {
+      if (unPending && unPending.desired) {
+        un.value = orig.username;
+        un.disabled = true;
+        unState.textContent = 'Requested change: @' + unPending.desired + ' — waiting for approval. You will get an email when it changes.';
+      } else {
+        un.disabled = false;
+        unState.textContent = 'Your sign-in name. Changing it sends a request for approval.';
+      }
+    };
+    const validatePwHints = () => {
+      const okLen = nw.value.length >= PW_MIN;
       const okMatch = cf.value.length > 0 && cf.value === nw.value;
-      btn.disabled = posting || !(cur.value.length > 0 && okLen && okMatch);
-      // live requirement chips (flip to sage + check as each rule is met)
-      if (req) { req.classList.toggle('met', okLen); req.textContent = okLen ? '12+ characters \u2713' : 'At least 12 characters'; }
-      if (match) { match.classList.toggle('met', okMatch); match.textContent = okMatch ? 'Matches \u2713' : 'Must match the new password'; }
-      // strength meter: width + hue by score (error -> gold -> sage)
+      if (req) {
+        req.classList.toggle('met', okLen);
+        req.classList.toggle('short', nw.value.length > 0 && !okLen);
+        const left = Math.max(0, PW_MIN - nw.value.length);
+        if (reqT) reqT.textContent = okLen ? (PW_MIN + '+ characters ✓') : ('At least ' + PW_MIN + ' characters');
+        if (reqC) reqC.textContent = (!okLen && nw.value.length) ? (' — ' + nw.value.length + '/' + PW_MIN + ' (' + left + ' more)') : '';
+        const st = okLen ? 'met' : (nw.value.length ? 'short' : 'empty');
+        if (liveReq && st !== lenState) {
+          lenState = st;
+          liveReq.textContent = st === 'met' ? ('New password meets the ' + PW_MIN + ' character minimum.')
+            : st === 'short' ? ('New password is too short. At least ' + PW_MIN + ' characters required.') : '';
+        }
+      }
+      if (match) { match.classList.toggle('met', okMatch); match.textContent = okMatch ? 'Matches ✓' : 'Must match new password'; }
       if (meterBar) {
         const v = nw.value || '';
         const sc = scorePw(v);
         meterBar.style.width = okLen ? (20 * sc) + '%' : (v.length ? Math.min(18, v.length * 1.5) + '%' : '0%');
         meterBar.style.background = sc < 2 ? 'var(--error)' : sc < 4 ? 'var(--gold)' : 'var(--sage)';
       }
-      return okLen && okMatch;
     };
-    [cur, nw, cf].forEach((el) => el.addEventListener('input', () => { okMsg.hidden = true; validate(); }));
-    // eye toggles: unhide any of the three fields
-    document.querySelectorAll('.pw-eye[data-eye]').forEach((b) => b.addEventListener('click', () => {
-      const inp = document.getElementById(b.dataset.eye);
-      if (!inp) return;
-      const show = inp.type === 'password';
-      inp.type = show ? 'text' : 'password';
-      b.classList.toggle('on', show);
-      b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-    }));
-    document.getElementById('pwf').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (posting) return;
-      err.textContent = '';
-      okMsg.hidden = true;
-      if (!validate()) {
-        err.textContent = nw.value.length < 12 ? 'New password must be at least 12 characters.' : 'Passwords do not match.';
-        return;
+    const state = () => {
+      const email = em.value.trim();
+      const emailOk = email.length > 0 && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      const emailDirty = email !== orig.email;
+      const rawUn = (un.value || '').trim().toLowerCase();
+      const unWanted = !unPending && rawUn.length > 0 && rawUn !== orig.username;
+      const unOk = !unWanted || UN_RE.test(rawUn);
+      const wantPw = !!(nw.value.length || cf.value.length);
+      em.classList.toggle('pf-bad', email.length > 0 && !emailOk);
+      un.classList.toggle('pf-bad', unWanted && !unOk);
+      const needCur = emailDirty || wantPw;
+      if (confirmWrap) confirmWrap.hidden = !needCur;
+      if (!needCur) cur.value = '';
+      const curOk = !needCur || cur.value.length > 0;
+      if (!unPending) {
+        if (unWanted && UN_RE.test(rawUn)) unState.textContent = 'Requested name: @' + rawUn + ' — we will email you when it is approved.';
+        else if (unWanted) unState.textContent = 'Use 3-30 characters: lowercase letters, digits, dot, dash or underscore.';
+        else unState.textContent = 'Your sign-in name. Changing it sends a request for approval.';
       }
-      posting = true;
-      btn.disabled = true;
-      btn.classList.add('loading');
-      btn.setAttribute('aria-busy', 'true');
-      btn.textContent = 'Updating\u2026';
-      try {
-        const r = await fetch('/api/password/change', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ currentPassword: cur.value, newPassword: nw.value }) });
-        const d = await r.json().catch(() => ({}));
-        posting = false;
-        btn.classList.remove('loading');
-        btn.removeAttribute('aria-busy');
-        btn.textContent = 'Update password';
-        if (r.ok && d.ok) {
-          cur.value = ''; nw.value = ''; cf.value = '';
-          validate();
-          okMsg.hidden = false; // inline success right under the form
-          toast('Password updated — use it everywhere you sign in.', { ok: true });
-        } else {
-          err.textContent = d.error || 'Password change failed.';
-          btn.disabled = false;
-        }
-      } catch (e) {
-        posting = false;
-        btn.classList.remove('loading');
-        btn.removeAttribute('aria-busy');
-        btn.textContent = 'Update password';
-        err.textContent = 'Password change failed.';
-        btn.disabled = false;
-      }
-    });
-  })();
-  // ===== username change request (the owner approves it from the Gardener bot) =====
-  (function () {
-    const form = document.getElementById('unf');
-    if (!form) return;
-    const inp = document.getElementById('un-input');
-    const btn = document.getElementById('un-send');
-    const err = document.getElementById('un-err');
-    const ok = document.getElementById('un-ok');
-    const state = document.getElementById('un-state');
-    let posting = false;
-    const render = (req) => {
-      if (req && req.desired) {
-        state.textContent = 'Requested: @' + req.desired + ' — waiting for approval';
-        inp.disabled = true;
-        btn.disabled = true;
-      } else {
-        state.textContent = '';
-        inp.disabled = false;
-        btn.disabled = false;
-      }
+      validatePwHints();
+      const dirty = emailDirty || unWanted || wantPw;
+      btn.disabled = posting || !dirty || !curOk;
+      return { email, emailOk, emailDirty, rawUn, unWanted, unOk, wantPw, dirty };
     };
-    fetch('/api/username/request').then((r) => r.json()).then((d) => render(d && d.request)).catch(() => {});
+    const setPwOpen = (open) => {
+      pwOpen = !!open;
+      if (pwBody) pwBody.hidden = !pwOpen;
+      if (pwToggle) {
+        pwToggle.setAttribute('aria-expanded', pwOpen ? 'true' : 'false');
+        pwToggle.textContent = pwOpen ? 'Keep current' : 'Change password';
+        pwToggle.setAttribute('aria-label', pwOpen ? 'Cancel password change' : 'Change password');
+      }
+      if (!pwOpen) {
+        nw.value = ''; cf.value = '';
+        validatePwHints();
+      }
+      state();
+    };
+    if (pwToggle) pwToggle.addEventListener('click', () => setPwOpen(!pwOpen));
+    const setBusy = (on, label) => {
+      posting = on;
+      btn.classList.toggle('loading', on);
+      if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy');
+      btn.textContent = on ? (label || 'Saving…') : 'Save changes';
+      btn.disabled = on;
+    };
+    [un, em, cur, nw, cf].forEach((el) => el.addEventListener('input', () => { err.textContent = ''; state(); }));
+    try {
+      document.querySelectorAll('#mbody .pw-eye[data-eye]').forEach((b) => b.addEventListener('click', () => {
+        const inp = document.getElementById(b.dataset.eye);
+        if (!inp) return;
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        b.classList.toggle('on', show);
+        b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      }));
+    } catch (e) {}
+    const cancel = document.getElementById('pf-cancel');
+    if (cancel) cancel.onclick = closeModal;
+    const pfx = document.getElementById('pf-x');
+    if (pfx) pfx.onclick = closeModal;
+
+    fetch('/api/username/request').then((r) => r.ok ? r.json() : null).then((d) => {
+      if (unPending) return;
+      unPending = d && d.request ? d.request : null;
+      renderPending();
+      try { state(); } catch (e) {}
+    }).catch(() => {});
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (posting) return;
       err.textContent = '';
-      ok.hidden = true;
-      const desired = (inp.value || '').trim().toLowerCase();
-      if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(desired)) {
+      const st = state();
+      if (st.unWanted && !st.unOk) {
         err.textContent = 'Use 3-30 characters: lowercase letters, digits, dot, dash or underscore.';
+        try { un.focus(); } catch (e2) {}
         return;
       }
-      posting = true;
-      btn.disabled = true;
-      btn.classList.add('loading');
-      btn.setAttribute('aria-busy', 'true');
-      btn.textContent = 'Sending...';
-      try {
-        const r = await fetch('/api/username/request', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ desired }),
-        });
-        const d = await r.json().catch(() => ({}));
-        if (r.ok && d.ok) {
-          ok.hidden = false;
-          render({ desired: d.desired });
-          toast('Username change requested.', { ok: true });
-        } else {
-          err.textContent = d.error || 'Request failed.';
-          btn.disabled = false;
-        }
-      } catch {
-        err.textContent = 'Request failed.';
-        btn.disabled = false;
+      if (st.emailDirty && !st.emailOk) {
+        err.textContent = 'Enter a valid email address.';
+        try { em.focus(); } catch (e2) {}
+        return;
       }
-      posting = false;
-      btn.classList.remove('loading');
-      btn.removeAttribute('aria-busy');
-      btn.textContent = 'Request change';
+      if (st.wantPw) {
+        if (nw.value.length < PW_MIN) {
+          const left = PW_MIN - nw.value.length;
+          err.textContent = 'New password must be at least ' + PW_MIN + ' characters — you entered ' + nw.value.length + ' (add ' + left + ' more).';
+          try { nw.focus(); } catch (e2) {}
+          return;
+        }
+        if (!cf.value.length) { err.textContent = 'Confirm your new password.'; try { cf.focus(); } catch (e2) {} return; }
+        if (cf.value !== nw.value) { err.textContent = 'Passwords do not match.'; try { cf.focus(); } catch (e2) {} return; }
+      }
+      if ((st.emailDirty || st.wantPw) && !cur.value.length) {
+        err.textContent = 'Enter your current password to change your email or password.';
+        try { cur.focus(); } catch (e2) {}
+        return;
+      }
+      if (!st.dirty) { err.textContent = 'Nothing to change.'; return; }
+      setBusy(true);
+      let unRequested = '';
+      let emailSaved = false;
+      let pwChanged = false;
+      try {
+        if (st.unWanted) {
+          const r = await fetch('/api/username/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ desired: st.rawUn }) });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || !d.ok) {
+            setBusy(false); err.textContent = d.error || 'Username request failed.'; state();
+            return;
+          }
+          unRequested = d.desired || st.rawUn;
+          unPending = { desired: unRequested };
+          un.value = orig.username;
+          renderPending();
+        }
+        if (st.emailDirty) {
+          const r = await fetch('/api/profile/update', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: st.email, password: cur.value }) });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || !d.ok) {
+            setBusy(false);
+            err.textContent = (unRequested ? 'Username change requested, but ' : '') + (d.error || 'Email update failed.');
+            state();
+            return;
+          }
+          me.email = d.email || st.email;
+          orig.email = me.email;
+          em.value = me.email;
+          window.applyProfile();
+          emailSaved = true;
+        }
+        if (st.wantPw) {
+          const r = await fetch('/api/password/change', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ currentPassword: cur.value, newPassword: nw.value }) });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || !d.ok) {
+            setBusy(false);
+            const done = [];
+            if (unRequested) done.push('Username change requested');
+            if (emailSaved) done.push('Email updated');
+            err.textContent = (done.length ? done.join(' and ') + ', but ' : '') + (d.error || 'Password change failed.');
+            state();
+            return;
+          }
+          pwChanged = true;
+        }
+        cur.value = ''; nw.value = ''; cf.value = '';
+        try { closeModal(); } catch (e2) {}
+        if (pwChanged) {
+          try { setTab('account'); } catch (e2) {}
+          toast('Profile updated — use your new password everywhere.', { ok: true });
+          try { if (typeof window.mspMoonfinPrompt === 'function') window.mspMoonfinPrompt(); } catch (e2) {}
+        } else if (unRequested && emailSaved) {
+          toast('Profile updated · Username change requested', { ok: true });
+        } else if (unRequested) {
+          toast('Username change requested — you will get an email when it is approved.', { ok: true });
+        } else if (emailSaved) {
+          toast('Email updated — your account is changed everywhere', { ok: true });
+        }
+      } catch (e2) {
+        setBusy(false);
+        err.textContent = 'Update failed.';
+        state();
+      }
     });
-  })();
+
+    renderPending();
+    if (startTab === 'password' || me.temp_password) setPwOpen(true);
+    else state();
+    const focusEl = startTab === 'password' ? nw : (startTab === 'username' ? un : em);
+    setTimeout(() => {
+      try {
+        if (startTab === 'password' && nw) nw.scrollIntoView({ block: 'center' });
+        if (focusEl) focusEl.focus();
+      } catch (e) {}
+    }, 40);
+  };
   // ===== SERVICES LAUNCHER =====
   /* ===== SERVICE CATALOG — the single source of truth for every service
      list in the SPA. key = stable id (GUIDES/GUIDE_ORDER keys), mon =
@@ -4386,7 +4703,7 @@ function mspSessionBanner() {
   let svRecent = svLS('msp-recent-svcs', []);
   const svIsUp = (name) => svState.monmap[name] === true;
   const svStatus = (s) => {
-    if (s.dev) return '<span class="sv-live dev"><span class="sv-livedot dev"></span>IN DEVELOPMENT</span>';
+    if (s.dev) return '<span class="sv-live dev"><span class="sv-livedot dev"></span>SOON</span>';
     const v = svState.monmap[s.name], cls = v === true ? '' : v === false ? ' down' : ' unknown';
     const label = v === true ? 'LIVE' : v === false ? 'DEGRADED' : (svState.statusError ? 'UNKNOWN' : 'CHECKING');
     return '<span class="sv-live' + cls + '" title="' + (v === undefined ? 'Status not available yet' : '') + '"><span class="sv-livedot' + cls + '"></span>' + label + '</span>' + (svUp24(s.name) ? '<span class="sv-uppill">' + svUp24(s.name) + '</span>' : '');
@@ -4421,7 +4738,7 @@ function mspSessionBanner() {
       const orb = s.dev
         ? '<span class="sv-orb isdev" title="' + esc(s.name + ' — in development') + '">' + inner + '</span>'
         : '<a class="sv-orb" ' + svcLinkAttrs(s) + ' title="' + esc(s.name) + '" onclick="window.svTrack(\'' + esc(s.name) + '\')">' + inner + '</a>';
-      return '<span class="sv-orb-shell">' + orb + '<button type="button" class="unpin" aria-label="Unpin ' + esc(s.name) + '" onclick="window.svTogglePin(\'' + esc(s.name) + '\', event)">✕</button></span>';
+      return '<span class="sv-orb-shell">' + orb + '<span class="sv-orb-nm">' + esc(s.name) + '</span><button type="button" class="unpin" aria-label="Unpin ' + esc(s.name) + '" onclick="window.svTogglePin(\'' + esc(s.name) + '\', event)">✕</button></span>';
     }).join('') || '<span class="sv-chip sv-hint">Hover a service below and hit ★ to pin it here</span>';
   };
   window.svRenderRecent = function () {
@@ -4454,13 +4771,20 @@ function mspSessionBanner() {
       /* An in-development service is a promise, not a door: no href, no
          click tracking, and the status pill says what it actually is. */
       const state = svStatus(s);
+      const catLabel = (SV_CAT_LABELS.find((c) => c[0] === SV_CATS[s.name]) || ['',''])[1] || '';
+      const bookSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+      const arrowSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
+      const guideBtn = GUIDES[s.key] ? '<button type="button" class="sv-guide-btn' + (s.dev || s.noWeb ? ' sv-guide-main' : '') + '" data-gguide="' + esc(s.key) + '" aria-label="Open the ' + esc(s.name) + ' guide">' + bookSvg + (s.dev ? 'Peek at guide' : s.noWeb ? 'Open guide' : 'Guide') + '</button>' : '';
+      const cta = s.dev || (s.noWeb && GUIDES[s.key])
+        ? (guideBtn ? '<div class="sv-guide-cta">' + guideBtn + '</div>' : '')
+        : ('<div class="sv-guide-cta"><a class="sv-open-btn" ' + svcLinkAttrs(s) + ' aria-label="Open ' + esc(s.name) + '" onclick="window.svTrack(\'' + esc(s.name) + '\')">Open ' + arrowSvg + '</a>' + guideBtn + '</div>');
       const inner =
         svStar(s.name, pinned) +
         '<div class="top">' + svIcon(s, 'svc-ico') + '<div><div class="nm">' + esc(s.name) + '</div><div class="bl">' + esc(s.blurb) + '</div></div></div>' +
-        '<div class="meta">' + state + '<span class="sv-cat">' + esc((SV_CAT_LABELS.find((c) => c[0] === SV_CATS[s.name]) || ['',''])[1] || '') + '</span></div>' +
-        (GUIDES[s.key] ? '<div class="sv-guide-cta"><button type="button" class="sv-guide-btn" data-gguide="' + esc(s.key) + '" aria-label="Open the ' + esc(s.name) + ' guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Setup guide</button></div>' : '');
+        '<div class="meta">' + state + '<span class="sv-cat">' + esc(catLabel) + '</span></div>' +
+        cta;
       return '<div class="sv-card' + (s.dev ? ' isdev' : svState.monmap[s.name] === false ? ' isdown' : '') + '">' +
-        (s.dev ? '' : '<a class="sv-card-hit" ' + svcLinkAttrs(s) + ' aria-label="' + ((s.noWeb && GUIDES[s.key]) ? 'Open the ' + esc(s.name) + ' setup guide' : 'Open ' + esc(s.name)) + '" onclick="window.svTrack(\'' + esc(s.name) + '\')"></a>') + inner + '</div>';
+        (s.dev ? '' : '<a class="sv-card-hit" ' + svcLinkAttrs(s) + ' tabindex="-1" aria-hidden="true" onclick="window.svTrack(\'' + esc(s.name) + '\')"></a>') + inner + '</div>';
     }).join('');
   };
   if (!window.__svGuideWire) {
@@ -4509,14 +4833,17 @@ function mspSessionBanner() {
       setTimeout(() => host.classList.remove('spot-swap'), 300);
     }
     host.dataset.spotInit = '1';
+    const spotCat = (SV_CAT_LABELS.find((c) => c[0] === SV_CATS[s.name]) || ['',''])[1] || '';
     host.innerHTML = '<div class="sv-spot-ico">' + svIcon(s, 'spotimg') + '</div>' +
-      '<div class="sv-spot-main"><div class="sv-cat">Featured</div><div class="sv-spot-name">' + esc(s.name) + '</div>' +
+      '<div class="sv-spot-main"><div class="sv-cat">Featured' + (spotCat ? ' \u00b7 ' + esc(spotCat) : '') + '</div><div class="sv-spot-name">' + esc(s.name) + '</div>' +
       '<div class="sv-spot-blurb">' + esc(s.blurb) + '</div>' +
       '<div class="sv-spot-meta">' + svStatus(s) + '</div>' +
       '<div class="sv-dots">' + SV_FEATURED.map((n, di) => '<button type="button" class="sv-dot' + (di === svState.featured % SV_FEATURED.length ? ' on' : '') + '" aria-label="Show ' + esc(n) + '" onclick="svState.featured=' + di + ';window.svRenderSpot();window.svSpotTimerReset()"></button>').join('') + '</div></div>' +
       (s.noWeb && GUIDES[s.key]
-        ? '<a class="btn" href="#guides/' + esc(s.key) + '">Setup guide</a>'
-        : s.dev ? '' : '<a class="btn" href="' + mspCfgUrl(s.url) + '" target="_blank" rel="noopener noreferrer" onclick="window.svTrack(\'' + esc(s.name) + '\')">Open ' + esc(s.name) + '</a>') +
+        ? '<a class="btn" href="#guides/' + esc(s.key) + '">Open guide</a>'
+        : s.dev
+          ? (GUIDES[s.key] ? '<a class="btn" href="#guides/' + esc(s.key) + '">Peek at guide</a>' : '')
+          : '<a class="btn" href="' + mspCfgUrl(s.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + esc(s.name) + '" onclick="window.svTrack(\'' + esc(s.name) + '\')">Open</a>') +
       '<button type="button" class="sv-refresh" title="Next featured" aria-label="Next featured service" onclick="svState.featured++;window.svRenderSpot();window.svSpotTimerReset()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>' +
       '<span class="sv-spot-timer" aria-hidden="true"><i></i></span>';
   };
@@ -4655,13 +4982,12 @@ function mspSessionBanner() {
     const pill = document.getElementById('sv-upsum'); const txt = document.getElementById('sv-upsum-txt');
     if (!pill || !txt) return;
     if (!Object.keys(svState.monmap).length) return; /* no status data yet: keep hidden, never fake 'N/N LIVE' */
-    const total = SERVICES.length;
-    const up = SERVICES.filter(function (s) { return svIsUp(s.name); }).length;
-    const nums = SERVICES.map(function (s) { return parseFloat(svUp24(s.name)); }).filter(function (n) { return !isNaN(n); });
+    const live = SERVICES.filter(function (s) { return !s.dev; });
+    const up = live.filter(function (s) { return svIsUp(s.name); }).length;
+    const soon = SERVICES.length - live.length;
+    const nums = live.map(function (s) { return parseFloat(svUp24(s.name)); }).filter(function (n) { return !isNaN(n); });
     const avg = nums.length ? (nums.reduce(function (a, b) { return a + b; }, 0) / nums.length).toFixed(1) : null;
-    /* 'UP' not 'LIVE': five of these are in development, so the count is
-       monitoring coverage, not a claim that everything is open to members. */
-    txt.textContent = up + '/' + total + ' UP' + (avg ? ' \u00b7 ' + avg + '% \u00b7 24H' : '');
+    txt.innerHTML = up + ' live' + (soon ? ' \u00b7 ' + soon + ' soon' : '') + (avg ? '<span class="sv-us-avg"> \u00b7 ' + avg + '% 24h</span>' : '');
     pill.hidden = false;
   };
   window.svUpsum();
@@ -4741,47 +5067,7 @@ function mspSessionBanner() {
       apiGet('/api/status').then((d) => hmApplyDots((d && d.monitors) || [])).catch(() => {});
     } catch (e) {}
   }
-  /* ── Moonfin setup card ──────────────────────────────────────────────
-     Shows the member's server address and the Quick Connect approver.
-     /api/media/pin is IDEMPOTENT — the shim hands back the same persona
-     setup — so this is safe to call on every visit. */
-  let mpPinLoaded = false;
-  let mpPinGen = 0; // bumped when the cached card is invalidated
-
-  function mpPinRender(body, d) {
-    const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
-    body.innerHTML =
-      '<div class="mp-main">' +
-      '<div class="mp-panel"><p class="mp-label">Server address</p>' +
-      '<div class="mp-row"><code id="mp-server">' + esc(d.mount || '') + '</code></div>' +
-      '<button type="button" class="mp-btn mp-copybtn" id="mp-copy">' + COPY_ICON + ' Copy address</button></div>' +
-      '<div class="mp-panel"><p class="mp-label">Moonfin Quick Connect</p>' +
-      '<p class="mp-sub">Open Quick Connect in Moonfin on your TV, phone or computer \u2014 it shows a 6-digit code. Enter it here and that device signs in by itself \u2014 nothing to type on the remote.</p>' +
-      qcApproveHtml('mp') + '</div>' +
-      '<p class="mp-sub"><b>Not your MySweetPea password.</b> Quick Connect only signs you in to Moonfin. Brand-new accounts can take a minute &mdash; if Moonfin says the code is wrong, wait a moment and try again.</p>' +
-      '<ol class="mp-steps">' +
-      '<li>Open <strong>Moonfin</strong> and choose <strong>Add Server</strong> \u2192 <strong>Server Address</strong>.</li>' +
-      '<li>Paste the address above, tap <strong>Connect</strong>, then <strong>Continue</strong>.</li>' +
-      '<li>Choose <strong>Quick Connect</strong> in Moonfin \u2014 it shows a 6-digit code. Enter that code in <strong>Moonfin Quick Connect</strong> above and tap <strong>Approve</strong>.</li>' +
-      '</ol></div>';
-    const CHECK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-    function mpCopy(btn, getText, label) {
-      if (!btn) return;
-      btn.addEventListener('click', async () => {
-        const orig = btn.innerHTML;
-        try { await navigator.clipboard.writeText(getText()); btn.innerHTML = CHECK_ICON + ' Copied'; }
-        catch (e) { btn.innerHTML = CHECK_ICON + ' Select and copy'; }
-        btn.classList.add('is-copied');
-        setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('is-copied'); }, 1800);
-      });
-    }
-    mpCopy(document.getElementById('mp-copy'), () => {
-      const t = document.getElementById('mp-server');
-      return t ? t.textContent : '';
-    }, 'Copy address');
-    qcWireApprove('mp');
-  }
-
+  /* ── Moonfin setup values (Guides → Moonfin; /api/media/pin is idempotent) ── */
   const MP_CACHE_KEY = 'msp_setup_v4:' + String(me.username).toLowerCase();
   /* The cached card is a paint-in-place hint ONLY. It used to live forever in
      one tab's sessionStorage, so a changed address or a rotated code kept
@@ -4797,11 +5083,7 @@ function mspSessionBanner() {
     } catch (e) { return null; }
   }
   window.mpPinInvalidate = function () {
-    // Name changed elsewhere: drop the cached card so the next Media visit
-    // re-provisions instead of repainting a stale persona name. The generation
-    // bump makes an in-flight response unable to re-cache the old card.
-    mpPinGen++;
-    mpPinLoaded = false;
+    // Name changed elsewhere: drop the cached values so the guide re-provisions.
     try { sessionStorage.removeItem(MP_CACHE_KEY); } catch (e) { /* private mode */ }
   };
   /* One loader for the setup values — the Media card and the Moonfin guide read
@@ -4822,35 +5104,6 @@ function mspSessionBanner() {
     }
     return d;
   };
-  window.mpLoadPin = async function (force) {
-    const body = document.getElementById('pin-body');
-    if (!body || (mpPinLoaded && !force)) return;
-    mpPinLoaded = true;
-    const gen = mpPinGen;
-    // Paint the card from this session's last response before the network
-    // answers — the fetch stays authoritative and overwrites it a moment later.
-    const cached = mpCacheRead();
-    if (cached && cached.mount) mpPinRender(body, cached); // key is already scoped to this member
-    else body.innerHTML = '<div class="skel"></div>';
-    let d = {};
-    try {
-      d = await window.mpPinData(true);
-      if (gen !== mpPinGen) return; // invalidated while this request was in flight
-      if (d.ok === false) {
-        body.innerHTML = '<p class="mp-sub">' + esc(d.message || 'Media access is not part of your tier.') + '</p>';
-        return;
-      }
-      mpPinRender(body, d);
-    } catch (e) {
-      if (gen !== mpPinGen) return; // a newer load owns the card now
-      mpPinLoaded = false; // allow a retry
-      body.innerHTML = '<p class="mp-sub">' + esc(e.message || 'Something went wrong.') +
-        '</p><button type="button" class="mp-btn" id="mp-retry">Try again</button>';
-      const b = document.getElementById('mp-retry');
-      if (b) b.addEventListener('click', () => window.mpLoadPin(true));
-    }
-  };
-
   /* ONE continue-watching fetch for the hero and the rail. Two independent
      calls could disagree (SWR hands the first caller a stale entry and
      refreshes in the background), which left the rail hidden under a hero
@@ -4931,27 +5184,31 @@ function mspSessionBanner() {
       opts = opts || {};
       if (!Object.prototype.hasOwnProperty.call(GUIDES, key)) return false;  /* '#guides/constructor' and friends */
       guideSel = key;
+      guideStepIdx = 0;
       guideNav.querySelectorAll('.svc-guide-chip').forEach((b) => b.setAttribute('aria-pressed', b.dataset.guide === key ? 'true' : 'false'));
-      guideBody.innerHTML = guideDetailHtml(key);
-      if (key === 'moonfin') { try { window.mspGuidePinFill(); } catch (e) {} try { hydrateDlLinks(); } catch (e) {} }
-      if (key === 'vaultwarden') vaultRefresh();
-      const dd = document.getElementById('m-guide-dd');
-      if (dd) {
-        const lab = document.getElementById('m-guide-sum-t');
-        if (lab) lab.textContent = GUIDES[key].name;
-        dd.dataset.origin = key;
-        dd.open = true;                       /* <=760px: steps live inside this <details> */
-      }
+      mspRefreshGuide();
       if (opts.scroll) {
-        try { (dd || guideBody).scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+        try { guideBody.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
       }
       if (opts.tab) {
         try { history.replaceState(null, '', '#guides/' + encodeURIComponent(key)); } catch (e) {}
         if (typeof setTab === 'function') setTab('guides', { fromHash: true });
-        if (!dd) { try { guideBody.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+        try { guideBody.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
       }
       return true;
     }
+    function mspRenderGuideNav() {
+      const avail = GUIDE_ORDER.filter((k) => !svcDev(k));
+      const soon = GUIDE_ORDER.filter((k) => svcDev(k));
+      guideNav.innerHTML = '<div class="sf-gl">Available</div>' + avail.map((k) => guideChipHtml(k, guideSel)).join('') +
+        (soon.length ? '<div class="sf-gl">Coming soon</div>' + soon.map((k) => guideChipHtml(k, guideSel)).join('') : '');
+    }
+    function mspRefreshGuide() {
+      guideBody.innerHTML = guideDetailHtml(guideSel);
+      if (guideSel === 'moonfin') { try { window.mspGuidePinFill(); } catch (e) {} try { window.mspGuidePinFill(false, 'gqc'); } catch (e) {} try { hydrateDlLinks(); } catch (e) {} }
+      if (guideSel === 'vaultwarden') vaultRefresh();
+    }
+    window.mspRefreshGuide = mspRefreshGuide;
     window.mspOpenGuide = function (key) { return mspApplyGuide(key, { tab: true }); };
     let deepGuide = '';
     try {
@@ -4959,40 +5216,54 @@ function mspSessionBanner() {
       if (dp[0] === 'guides' && Object.prototype.hasOwnProperty.call(GUIDES, dp[1] || '')) deepGuide = dp[1];
     } catch (e) {}
     if (deepGuide) guideSel = deepGuide;
-    guideNav.innerHTML = GUIDE_ORDER.map((k) => guideChipHtml(k, guideSel)).join('');
-    guideBody.innerHTML = guideDetailHtml(guideSel);
-    if (guideSel === 'moonfin') { try { window.mspGuidePinFill(); } catch (e) {} }
+    mspRenderGuideNav();
+    mspRefreshGuide();
     if (deepGuide) mspApplyGuide(deepGuide, {});
-    const mDD0 = document.getElementById('m-guide-dd');
-    const mLab0 = document.getElementById('m-guide-sum-t');
-    if (mLab0 && GUIDES[guideSel]) mLab0.textContent = GUIDES[guideSel].name;
-    // desktop shows the detail permanently (summary hidden => can't be closed); mobile keeps it closed
-    if (mDD0 && window.matchMedia('(min-width: 761px)').matches) mDD0.open = true;
+    const sfSearch = document.getElementById('sf-search');
+    if (sfSearch) sfSearch.addEventListener('input', () => {
+      const q = String(sfSearch.value || '').trim().toLowerCase();
+      guideNav.querySelectorAll('.svc-guide-chip').forEach((b) => {
+        const g = GUIDES[b.dataset.guide] || {};
+        b.hidden = !!q && (String(g.name || '') + ' ' + String(g.plain || '')).toLowerCase().indexOf(q) < 0;
+      });
+    });
     guideNav.addEventListener('click', (e) => {
       const chip = e.target && e.target.closest ? e.target.closest('.svc-guide-chip') : null;
       if (!chip) return;
       mspApplyGuide(chip.dataset.guide, { scroll: true });
     });
-    // summary tap = "take me back": collapse AND return to the tapped service chip
-    const mSum = document.querySelector('.m-guide-sum');
-    if (mSum) mSum.addEventListener('click', () => {
-      const dd = document.getElementById('m-guide-dd');
-      if (!dd) return;
-      requestAnimationFrame(() => {
-        if (!dd.open && dd.dataset.origin) {
-          const chip = guideNav.querySelector('.svc-guide-chip[data-guide="' + dd.dataset.origin + '"]');
-          if (chip) { try { chip.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
-        }
-      });
-    });
-    // phase 3b-3: platform pill switching — re-render the steps for the chosen platform
+    // platform, step navigation and step jumps
     guideBody.addEventListener('click', (e) => {
-      const pill = e.target && e.target.closest ? e.target.closest('.gp-pill') : null;
-      if (!pill) return;
-      const id = pill.getAttribute('data-gp');
-      if (!id || id === guidePlatSel[guideSel]) return;
-      guidePlatSel[guideSel] = id;
-      guideBody.innerHTML = guideDetailHtml(guideSel);
+      const t = e.target;
+      const pill = t && t.closest ? t.closest('.gp-pill') : null;
+      if (pill) {
+        const id = pill.getAttribute('data-gp');
+        if (!id || id === guidePlatSel[guideSel]) return;
+        guidePlatSel[guideSel] = id;
+        guideStepIdx = 0;
+        mspRefreshGuide();
+        return;
+      }
+      const node = t && t.closest ? t.closest('[data-sf-step]') : null;
+      if (node) {
+        const n = parseInt(node.getAttribute('data-sf-step'), 10);
+        if (Number.isFinite(n)) { guideStepIdx = n; mspRefreshGuide(); }
+        return;
+      }
+      if (t && t.closest && t.closest('[data-sf-next]')) {
+        const max = guideStepsFor(guideSel).length - 1;
+        guideStepIdx = Math.min(max, guideStepIdx + 1);
+        mspRefreshGuide();
+        return;
+      }
+      if (t && t.closest && t.closest('[data-sf-back]')) {
+        guideStepIdx = Math.max(0, guideStepIdx - 1);
+        mspRefreshGuide();
+        return;
+      }
+      if (t && t.closest && t.closest('[data-sf-done]')) {
+        try { toast('All steps done — enjoy!'); } catch (err) {}
+      }
     });
     // Vaultwarden request controls are delegated so they survive card swaps.
     guideBody.addEventListener('click', async (e) => {
@@ -5210,64 +5481,86 @@ function mspSessionBanner() {
     upHost.innerHTML = html;
   };
   apiGet('/api/status/extended').then(renderUptime).catch(() => { if (upHost) upHost.innerHTML = '<p class="eyebrow">Uptime</p><h3>Uptime — last 24h</h3><p class="dim">Unavailable.</p>'; });
-  // ===== SECURITY CENTER (checklist + actions) =====
+  // ===== SECURITY: recovery codes (inside Account) =====
   let devices = { totp: [], webauthn: [], static: [] };
   try { const r = await fetch('/api/devices'); if (r.ok) devices = await r.json(); } catch (e) {}
-  const hasTotp = (devices.totp || []).length > 0;
-  const hasWebauthn = (devices.webauthn || []).length > 0;
-  const hasStatic = (devices.static || []).length > 0;
-  const items = [
-    { done: true,  label: 'Account created & active', d: 'You made it in — this one is already ticked off.' },
-    { done: hasTotp,    label: 'Authenticator app (TOTP)', d: 'Fresh codes every 30 seconds — a stolen password alone gets nobody in.', act: hasTotp ? null : ['Set up', "ceremony('mfa','TOTP setup')"] },
-    { done: hasWebauthn,label: 'Passkey / security key', d: 'Sign in with your face or fingerprint. Phishing-proof.', act: hasWebauthn ? null : ['Add passkey', "ceremony('mfa','Passkey setup')"] },
-    { done: hasStatic,  label: 'Recovery codes saved', d: 'One-time codes that get you back in if you ever lose every device.', act: hasStatic ? ['View info', "toast('Recovery codes were shown once at setup — regenerate via passkey/TOTP settings if lost')"] : ['Generate', "ceremony('mfa','Recovery codes')"] },
-  ];
-  const doneCount = items.filter(i => i.done).length;
-  const pct = Math.round(doneCount / items.length * 100);
-  const C = 2 * Math.PI * 24;
-  const sec = await (async () => { for (let n = 0; n < 40; n++) { const e = $('#sec-security'); if (e) return e; await new Promise(r => setTimeout(r, 100)); } return $('#sec-security'); })();
-  if (!sec) { console.warn('sec-security never mounted'); }
-  sec.innerHTML = '<p class="eyebrow">Security</p>' +
-    '<h3 class="sec2-h">Your account&rsquo;s protective circle</h3>' +
-    '<p class="sec2-sub">A few quick steps and your account is locked down tight.</p>' +
-    '<div class="sec2-head">' +
-    '<svg class="ring sec2-ring draw" viewBox="0 0 54 54" role="img" aria-label="Protection progress: ' + pct + '%"><circle class="bg" cx="27" cy="27" r="24"/><circle class="fg" cx="27" cy="27" r="24" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" data-target="' + (C * (1 - pct / 100)) + '"/><text x="27" y="31">' + pct + '%</text></svg>' +
-    '<div class="sec2-meta"><b>' + doneCount + ' of ' + items.length + ' complete</b><span>' + (pct === 100 ? 'Everything is in place.' : 'Every step makes you safer.') + '</span></div>' +
-    '</div>' +
-    (pct === 100 ? '<div class="sec2-banner">&#127793; Your circle is complete &mdash; your account is fully protected.</div>' : '') +
-    '<div class="sec2-list">' +
-    items.map((i, ix) => '<div class="sec2-row' + (i.done ? ' done' : '') + '">' +
-      '<span class="sec2-ico" aria-hidden="true">' + (i.done ? '&#10003;' : (ix + 1)) + '</span>' +
-      '<span class="sec2-main"><b>' + esc(i.label) + '</b><span class="sec2-why">' + esc(i.d || '') + '</span></span>' +
-      (i.act ? '<button type="button" class="ob-btn" onclick="' + i.act[1] + '">' + esc(i.act[0]) + '</button>' : '') + '</div>').join('') +
-    '<div class="sec2-row"><span class="sec2-ico" aria-hidden="true">&#9998;</span>' +
-    '<span class="sec2-main"><b>Change password</b><span class="sec2-why">A strong, unique password is the foundation the rest of the circle stands on.</span></span>' +
-    '<button type="button" class="ob-btn" onclick="setTab(\'account\')">Change</button></div>' +
-    '</div>' +
-    ((hasTotp || hasWebauthn) ? '<div style="margin-top:10px"><div class="row"><div class="left"><b>MFA devices</b><span class="dim">' + (devices.totp.length + devices.webauthn.length) + ' enrolled</span></div>' +
-      '<button class="mini" onclick="manageDevices()">Manage</button></div></div>' : '');
-  if (doneCount < items.length) {
-    const secTab = document.getElementById('tab-security');
-    if (secTab) secTab.classList.add('has-dot');
-  }
-  // T3c: draw the protective-circle ring in from 0 after mount (double-rAF = transition fires)
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    const fgEl = sec.querySelector('.sec2-ring .fg');
-    if (fgEl && fgEl.dataset.target) fgEl.style.strokeDashoffset = fgEl.dataset.target;
-  }));
-  // device management modal
-  window.manageDevices = async () => {
-    const rows = []
-      .concat(devices.totp.map(d => ({ kind: 'Authenticator app', name: d.name || 'TOTP', id: 'totp/' + d.pk })))
-      .concat(devices.webauthn.map(d => ({ kind: 'Passkey', name: d.name || d.device_type?.name || 'key', id: 'webauthn/' + d.pk })));
-    modal('<h3>MFA devices</h3><p class="sub">Remove devices you no longer use. Removing your last MFA device disables MFA.</p>' +
-      rows.map(r => '<div class="row"><div class="left"><b>' + esc(r.name) + '</b><span class="dim">' + esc(r.kind) + '</span></div><button class="mini" onclick="delDevice(\'' + r.id + '\')">Remove</button></div>').join('') +
-      '<div class="mrow"><button class="b-cancel" onclick="closeModal()">Close</button></div>');
+  let hasStaticCodes = (devices.static || []).length > 0;
+  const renderRecoveryCard = () => {
+    const el = document.getElementById('sec-recovery');
+    if (!el) return;
+    el.innerHTML = '<p class="eyebrow">Security</p><h3>Recovery codes</h3>' +
+      '<p class="dim" style="margin:10px 0 4px">Backup codes for your account. Store them somewhere safe — each code works once if you ever need to recover access.</p>' +
+      '<div class="row"><div class="left"><b>' + (hasStaticCodes ? 'Recovery codes are active' : 'No recovery codes yet') + '</b>' +
+      '<span class="dim">' + (hasStaticCodes ? 'One-time codes are ready. Generating new codes replaces them.' : 'Create one-time recovery codes for your account.') + '</span></div>' +
+      '<button type="button" class="mini primary" id="gen-recovery-btn">' + (hasStaticCodes ? 'Generate new codes' : 'Generate Recovery Code') + '</button></div>';
+    const b = document.getElementById('gen-recovery-btn');
+    if (b) b.onclick = window.mspGenerateRecoveryCodes;
   };
-  window.delDevice = async (id) => {
-    const r = await fetch('/api/devices/' + id, { method: 'DELETE' });
-    if (r.ok) { toast('Device removed'); location.reload(); } else toast('Failed to remove');
+  const showRecoveryModal = (codes, oldRevoked) => {
+    modal('<h3>Recovery codes</h3>' +
+      '<p class="sub">Store these somewhere safe. Each code works once, and they will not be shown again.</p>' +
+      (oldRevoked === false ? '<p class="merr">New codes are active, but the previous set could not be revoked. Generate new codes again to replace it.</p>' : '') +
+      '<div class="rc-list">' + codes.map((c) => '<code>' + esc(c) + '</code>').join('') + '</div>' +
+      '<div class="mrow" style="flex-wrap:wrap"><button type="button" class="b-cancel" id="rc-done">Done</button>' +
+      '<button type="button" class="b-cancel" id="rc-download">Download .txt</button>' +
+      '<button type="button" class="b-go" id="rc-copy">Copy all codes</button></div>');
+    const done = document.getElementById('rc-done');
+    if (done) done.onclick = closeModal;
+    const copy = document.getElementById('rc-copy');
+    if (copy) copy.onclick = async () => {
+      const text = codes.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('Recovery codes copied', { ok: true });
+      } catch (e) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+          toast('Recovery codes copied', { ok: true });
+        } catch (e2) { toast('Could not copy — select the codes manually.'); }
+      }
+    };
+    const dl = document.getElementById('rc-download');
+    if (dl) dl.onclick = () => {
+      const blob = new Blob(['MySweetPea recovery codes\nGenerated ' + new Date().toLocaleString() + '\n\n' + codes.join('\n') + '\n'], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'mysweetpea-recovery-codes.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      toast('Recovery codes downloaded', { ok: true });
+    };
   };
+  const doGenerateRecoveryCodes = async () => {
+    const btn = document.getElementById('gen-recovery-btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Generating\u2026'; }
+    try {
+      const r = await fetch('/api/recovery-codes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok || !Array.isArray(d.codes) || !d.codes.length) {
+        toast(d.error || 'Could not generate recovery codes.');
+        renderRecoveryCard();
+        return;
+      }
+      hasStaticCodes = true;
+      renderRecoveryCard();
+      showRecoveryModal(d.codes, d.oldRevoked);
+    } catch (e) {
+      toast('Could not generate recovery codes.');
+      renderRecoveryCard();
+    }
+  };
+  window.mspGenerateRecoveryCodes = () => {
+    if (!hasStaticCodes) { doGenerateRecoveryCodes(); return; }
+    modal('<h3>Replace recovery codes?</h3>' +
+      '<p class="sub">Your current codes stop working as soon as new ones are generated. Make sure you can store the new set.</p>' +
+      '<div class="mrow"><button type="button" class="b-cancel" id="rc-replace-cancel">Cancel</button><button type="button" class="b-go" id="rc-replace-ok">Generate new codes</button></div>');
+    const cancel = document.getElementById('rc-replace-cancel');
+    if (cancel) cancel.onclick = closeModal;
+    const ok = document.getElementById('rc-replace-ok');
+    if (ok) ok.onclick = () => { closeModal(); doGenerateRecoveryCodes(); };
+  };
+  renderRecoveryCard();
   // ===== RECENT ACTIVITY (audit feed — icons + verbs + relative time) =====
   const ACT_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
@@ -5283,13 +5576,14 @@ function mspSessionBanner() {
     avatar_delete: ACT_SVG + '<path d="M1 5v14a2 2 0 0 0 2 2h13a2 2 0 0 0 1.4-.6"/><path d="M10.7 5H11l2-3h6l2 3h1a2 2 0 0 1 2 2v8.7"/><path d="M9.3 9.3A4 4 0 0 0 12 17a4 4 0 0 0 3.7-2.3"/><path d="m2 2 20 20"/></svg>',
     avatar_removed: ACT_SVG + '<path d="M1 5v14a2 2 0 0 0 2 2h13a2 2 0 0 0 1.4-.6"/><path d="M10.7 5H11l2-3h6l2 3h1a2 2 0 0 1 2 2v8.7"/><path d="M9.3 9.3A4 4 0 0 0 12 17a4 4 0 0 0 3.7-2.3"/><path d="m2 2 20 20"/></svg>',
     device_removed: ACT_SVG + '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="m2 2 20 20"/></svg>',
+    recovery_codes_generated: ACT_SVG + '<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
     password_changed: ACT_SVG + '<path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>'
   };
   const ACT_LABEL = { login: 'Signed in', logout: 'Signed out', session_revoked: 'Signed out a device',
     totp_removed: 'Removed 2FA app', passkey_removed: 'Removed a passkey', device_removed: 'Device removed',
     consent_revoked: 'Revoked app access', profile_updated: 'Updated profile',
     avatar_set: 'Updated profile photo', avatar_delete: 'Removed profile photo', avatar_removed: 'Removed profile photo',
-    password_changed: 'Changed password' };
+    password_changed: 'Changed password', recovery_codes_generated: 'Generated recovery codes' };
   fetch('/api/audit').then(r => r.ok ? r.json() : []).then(list => {
     const el = $('#sec-activity');
     if (!el) return;
@@ -5529,7 +5823,6 @@ function relFuture(v) {
   /* Per-tab descriptions (restores the info the old hardcoded list had) */
   var MSP_TAB_DESC = {
     home: 'Overview, updates & quick actions',
-    media: 'Jellyfin library',
     services: 'Service launcher & status',
     stats: 'Watch time & what you watched',
     guides: 'Step-by-step setup guides',
@@ -5552,10 +5845,8 @@ function relFuture(v) {
     });
     /* Account/security actions — no data structure exists for these */
     cmds.push(
-      { t: 'Change password', d: 'Account tab · inline form', k: 'password change login credential', run: function () { setTab('account'); var el = document.getElementById('pw-current'); if (el) el.focus(); } },
-      { t: 'Set up TOTP', d: 'Authentik · MFA', k: 'two factor authenticator 2fa', run: function () { ceremony('mfa', 'TOTP setup'); } },
-      { t: 'Add a passkey', d: 'Authentik · MFA', k: 'webauthn fingerprint face', run: function () { ceremony('mfa', 'Passkey setup'); } },
-      { t: 'Recovery codes', d: 'Authentik · MFA', k: 'backup codes 2fa', run: function () { ceremony('mfa', 'Recovery codes'); } },
+      { t: 'Change password', d: 'Account · Edit profile', k: 'password change login credential', run: function () { setTab('account'); if (typeof openProfileModal === 'function') openProfileModal('password'); } },
+      { t: 'Generate recovery codes', d: 'Account & security', k: 'backup codes recovery 2fa', run: function () { setTab('account'); goSection('sec-recovery'); var b = document.getElementById('gen-recovery-btn'); if (b) b.click(); } },
       { t: 'Manage sessions', d: 'Authentik · sessions', k: 'devices logged in sign out revoke', run: function () { goSection('sec-sessions'); ceremony('sessions', 'Sessions'); } },
       { t: 'Sign out everywhere', d: 'Revoke all other sessions', k: 'logout all devices', run: function () { goSection('sec-sessions'); revokeAll(); } }
     );
@@ -6452,6 +6743,172 @@ body.st-top-absent .st3-hero{grid-column:1/-1}
     .catch(function(){});
 })();
 </script>
+<style id="step-focus-guides">
+/* ===== Guides — Step Focus (one step at a time) ===== */
+.sf-guides{display:flex;gap:18px;align-items:flex-start}
+.sf-rail{width:222px;flex:none;display:flex;flex-direction:column;gap:8px;min-width:0}
+.sf-rail-head .eyebrow{margin:0 0 4px}
+.sf-rail-head p{font-size:.78rem;line-height:1.45;margin:0}
+.sf-search{width:100%;height:36px;border-radius:10px;border:1px solid rgba(151,146,255,.22);background:rgba(8,9,15,.48);color:var(--text);padding:0 11px;font:inherit;font-size:.82rem;outline:none;transition:border-color .2s,box-shadow .2s}
+.sf-search::placeholder{color:var(--text-faint)}
+.sf-search:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(139,126,246,.16)}
+.sf-list{display:flex;flex-direction:column;gap:3px;padding:9px;background:rgba(20,22,38,.58);border:1px solid rgba(151,146,255,.16);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.sf-gl{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.54rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--text-faint);padding:6px 6px 3px}
+.sf-gl:not(:first-child){margin-top:5px;padding-top:10px;border-top:1px solid rgba(151,146,255,.1)}
+.sf-list .svc-guide-chip[hidden]{display:none}
+.sf-list .svc-guide-chip{display:flex;align-items:center;gap:9px;width:100%;padding:7px 9px;min-height:40px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--text-dim);font:inherit;font-size:.82rem;font-weight:600;text-align:left;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.sf-list .svc-guide-chip:hover{background:rgba(139,126,246,.1);color:var(--text)}
+.sf-list .svc-guide-chip[aria-pressed="true"]{background:linear-gradient(90deg,rgba(139,126,246,.22),rgba(139,126,246,.06));border-color:rgba(151,146,255,.26);color:var(--text);box-shadow:inset 2.5px 0 0 var(--primary)}
+.sf-list .svc-guide-chip .svc-guide-ico{width:26px;height:26px;border-radius:8px;font-size:.72rem}
+.sf-list .svc-guide-chip.isdev .svc-guide-ico{filter:grayscale(1) opacity(.55)}
+.sf-steps-pill{margin-left:auto;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.5rem;font-weight:500;letter-spacing:.03em;color:var(--text-dim);background:rgba(151,146,255,.1);border:1px solid rgba(151,146,255,.14);border-radius:999px;padding:2px 6px;white-space:nowrap;flex:none}
+.sf-list .svc-guide-chip .gp-dev{font-size:.46rem;padding:2px 5px;margin-left:auto}
+.sf-list .svc-guide-chip .gp-dev + .sf-steps-pill{margin-left:0}
+.sf-list .svc-guide-chip .gp-count{min-width:0}
+.sf-focus{flex:1;min-width:0}
+.sf-guide-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.sf-guide-id{display:flex;align-items:center;gap:10px;min-width:0}
+.sf-guide-ico{width:42px;height:42px;border-radius:12px;font-size:.95rem;flex:none}
+.sf-guide-head h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.85rem;line-height:1;margin:0}
+.sf-guide-head p{font-size:.85rem;line-height:1.45;color:var(--text-dim);margin:4px 0 0}
+.sf-step-count{margin-left:auto;flex:none;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.58rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);border:1px solid rgba(151,146,255,.16);background:rgba(20,22,38,.5);border-radius:999px;padding:5px 9px;white-space:nowrap}
+.sf-focus .gp-devnote{margin:0 0 10px;padding:9px 11px;border-radius:10px;border:1px solid rgba(217,168,108,.22);background:rgba(217,168,108,.06);font-size:.8rem;line-height:1.5;color:var(--text-dim)}
+.sf-plat-row{margin:0 0 12px}
+.sf-plat-row .gp-cap{margin:0 0 6px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.56rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint)}
+.sf-plat-row .gp-row{display:flex;flex-wrap:wrap;gap:6px}
+.sf-plat-row .gp-pill{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px;border-radius:999px;border:1px solid rgba(151,146,255,.2);background:rgba(20,22,38,.45);color:var(--text-dim);font:inherit;font-size:.72rem;font-weight:600;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.sf-plat-row .gp-pill:hover{color:var(--text);background:rgba(139,126,246,.12)}
+.sf-plat-row .gp-pill.active{background:linear-gradient(135deg,var(--primary),var(--primary-dim,var(--primary)));color:#08090F;border-color:transparent}
+.sf-stepper{display:flex;align-items:center;margin:4px 0 14px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
+.sf-stepper::-webkit-scrollbar{display:none}
+.sf-node{display:inline-flex;align-items:center;gap:7px;background:none;border:0;padding:0;font:inherit;font-size:.76rem;font-weight:600;color:var(--text-faint);cursor:pointer;white-space:nowrap;flex:none;transition:color .2s}
+.sf-node:hover{color:var(--text-dim)}
+.sf-node .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(151,146,255,.22);background:rgba(20,22,38,.55);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.62rem;font-weight:600;color:var(--text-dim);flex:none;transition:background .2s,color .2s,border-color .2s}
+.sf-node .sf-node-l{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.sf-node.done .n{background:rgba(69,214,200,.16);border-color:rgba(69,214,200,.42);color:var(--sage)}
+.sf-node.done{color:var(--text-dim)}
+.sf-node.cur{color:var(--text)}
+.sf-node.cur .n{background:linear-gradient(135deg,var(--primary),var(--primary-dim,var(--primary)));border-color:transparent;color:#08090F;box-shadow:0 0 0 3px rgba(139,126,246,.18)}
+.sf-line{flex:1;min-width:16px;height:1px;background:rgba(151,146,255,.16);margin:0 9px}
+.sf-stage{position:relative;border:1px solid rgba(151,146,255,.18);border-radius:20px;background:linear-gradient(165deg,rgba(139,126,246,.13),rgba(20,22,38,.62) 55%,rgba(12,13,22,.74));box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 44px -30px rgba(0,0,0,.7);padding:26px 30px 22px;overflow:hidden}
+.sf-stage::before{content:'';position:absolute;right:-80px;top:-110px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(139,126,246,.24),transparent 65%);pointer-events:none}
+.sf-stage-inner{position:relative;max-width:600px;margin:0 auto}
+.sf-kick{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.62rem;font-weight:600;letter-spacing:.17em;text-transform:uppercase;color:var(--primary-bright);margin-bottom:6px}
+.sf-stage h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:2.35rem;line-height:1;letter-spacing:.005em;margin:0 0 9px}
+.sf-desc{font-size:.94rem;line-height:1.62;color:var(--text-dim);margin:0 0 16px}
+.sf-desc b{color:var(--text);font-weight:600}
+.sf-action{border:1px solid rgba(151,146,255,.26);border-radius:14px;background:linear-gradient(155deg,rgba(139,126,246,.16),rgba(20,22,38,.55));padding:13px 14px;margin:0 0 14px}
+.sf-action-lbl{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.56rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--primary-bright);margin-bottom:8px}
+.sf-urlrow{display:flex;align-items:center;gap:8px}
+.sf-url{flex:1;min-width:0;height:42px;border-radius:10px;border:1px solid rgba(151,146,255,.22);background:rgba(8,9,15,.55);display:flex;align-items:center;padding:0 12px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.84rem;color:var(--text);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.sf-copy{height:42px;flex:none;padding:0 14px;border-radius:10px;border:1px solid rgba(151,146,255,.35);background:rgba(139,126,246,.10);color:var(--primary-bright);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
+.sf-copy:hover{background:rgba(139,126,246,.18);color:var(--text)}
+.sf-qc-hint{font-size:.82rem;line-height:1.55;color:var(--text-dim);margin:0 0 10px}
+.sf-qcbox .gpin-qc-row{margin:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sf-qcbox .gpin-qc-row>span{flex:1 1 100%;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.56rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--primary-bright);margin-bottom:0}
+.sf-qcbox .gpin-in{flex:1 1 160px;height:42px;border-radius:10px;font-size:.9rem;background:rgba(8,9,15,.55);border:1px solid rgba(151,146,255,.22);color:var(--text);padding:0 12px}
+.sf-qcbox .mp-btn{height:42px;padding:0 16px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--primary-dim,var(--primary)));color:#08090F;border:0;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.sf-qcbox .mp-btn:disabled{opacity:.55}
+.sf-step-action{margin:0 0 6px}
+.sf-step-action .svc-guide-btn{display:inline-flex;align-items:center;min-height:40px;padding:9px 18px;border-radius:999px;border:1px solid rgba(151,146,255,.4);background:rgba(139,126,246,.1);color:var(--primary-bright);font:inherit;font-size:.82rem;font-weight:600;text-decoration:none}
+.sf-step-action .svc-guide-btn:hover{border-color:var(--gold);color:var(--gold)}
+.sf-btns{display:flex;align-items:center;gap:9px;margin-top:16px;flex-wrap:wrap}
+.sf-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 18px;border-radius:11px;border:0;background:linear-gradient(135deg,var(--primary),var(--primary-dim,var(--primary)));color:#08090F;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer}
+.sf-btn-primary:hover{filter:brightness(1.06)}
+.sf-btn-ghost{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 16px;border-radius:11px;border:1px solid rgba(151,146,255,.22);background:transparent;color:var(--text-dim);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer}
+.sf-btn-ghost:hover{color:var(--text);background:rgba(139,126,246,.1)}
+.sf-next-hint{margin-left:auto;font-size:.74rem;color:var(--text-faint);line-height:1.35}
+.sf-next-hint b{color:var(--text-dim);font-weight:600}
+.sf-downloads{margin-top:14px}
+.sf-downloads .plat-cap{margin:0 0 8px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.58rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint)}
+.sf-focus .vw-card{margin:0 0 12px}
+.sf-focus .gpin-err{margin:10px 0 0;font-size:.8rem;color:var(--gold)}
+.sf-qc-strip{border:1px solid rgba(151,146,255,.24);border-radius:14px;background:linear-gradient(150deg,rgba(139,126,246,.18),rgba(20,22,38,.82));margin:0 0 12px;overflow:hidden;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.sf-qc-sum{display:flex;align-items:center;gap:9px;min-height:48px;padding:9px 12px;cursor:pointer;list-style:none;user-select:none}
+.sf-qc-sum::-webkit-details-marker{display:none}
+.sf-qc-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;background:rgba(139,126,246,.2);border:1px solid rgba(151,146,255,.3);color:var(--primary-bright)}
+.sf-qc-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sf-qc-text b{font-size:.8rem;font-weight:600;color:var(--text);line-height:1.2}
+.sf-qc-text span{font-size:.7rem;color:var(--text-dim);line-height:1.35}
+.sf-qc-chev{margin-left:auto;flex:none;color:var(--text-dim);font-size:.8rem;transition:transform .2s}
+.sf-qc-strip[open] .sf-qc-chev{transform:rotate(180deg)}
+.sf-qc-body{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:11px 12px 12px;border-top:1px solid rgba(151,146,255,.16)}
+.sf-qc-field,.sf-qc-approve{min-width:0}
+.sf-qc-lbl{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.54rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--primary-bright);margin:0 0 6px}
+.sf-qc-urlrow{display:flex;align-items:center;gap:7px}
+.sf-qc-urlrow code{flex:1;min-width:0;height:38px;border:1px solid rgba(151,146,255,.22);background:rgba(8,9,15,.55);border-radius:9px;display:flex;align-items:center;padding:0 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.76rem;color:var(--text);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.sf-qc-urlrow .sf-copy{height:38px;padding:0 11px;font-size:.74rem}
+.sf-qc-approve .sf-qc-hint{font-size:.72rem;line-height:1.45;color:var(--text-dim);margin:0 0 7px}
+.sf-qc-approve .gpin-qc-row{margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sf-qc-approve .gpin-qc-row>span{flex:1 1 100%;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.54rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--primary-bright)}
+.sf-qc-approve .gpin-in{flex:1 1 130px;height:38px;border-radius:9px;font-size:.84rem;background:rgba(8,9,15,.55);border:1px solid rgba(151,146,255,.22);color:var(--text);padding:0 10px}
+.sf-qc-approve .mp-btn{height:38px;padding:0 14px;border-radius:9px;background:linear-gradient(135deg,var(--primary),var(--primary-dim,var(--primary)));color:#08090F;border:0;font:inherit;font-size:.76rem;font-weight:700;cursor:pointer}
+.sf-qc-approve .sf-qc-lbl{margin-bottom:5px}
+html[data-theme="light"] .sf-qc-strip{background:linear-gradient(150deg,rgba(62,102,112,.12),rgba(255,255,255,.92));border-color:rgba(20,32,36,.14);box-shadow:0 14px 26px -18px rgba(16,25,28,.32)}
+html[data-theme="light"] .sf-qc-body{border-top-color:rgba(20,32,36,.10)}
+html[data-theme="light"] .sf-qc-urlrow code,html[data-theme="light"] .sf-qc-approve .gpin-in{background:#FFFFFF;border-color:rgba(20,32,36,.18);color:var(--text)}
+html[data-theme="light"] .sf-qc-approve .mp-btn{color:#fff}
+/* light mode */
+html[data-theme="light"] .sf-search{background:#FFFFFF;border-color:rgba(20,32,36,.18);color:var(--text)}
+html[data-theme="light"] .sf-list{background:rgba(255,255,255,.72);border-color:rgba(20,32,36,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+html[data-theme="light"] .sf-list .svc-guide-chip:hover{background:rgba(62,102,112,.07)}
+html[data-theme="light"] .sf-list .svc-guide-chip[aria-pressed="true"]{background:linear-gradient(90deg,rgba(62,102,112,.15),rgba(62,102,112,.04));border-color:rgba(62,102,112,.24);box-shadow:inset 2.5px 0 0 var(--primary)}
+html[data-theme="light"] .sf-step-count,html[data-theme="light"] .sf-steps-pill{background:rgba(62,102,112,.08);border-color:rgba(20,32,36,.12);color:var(--text-dim)}
+html[data-theme="light"] .sf-plat-row .gp-pill{background:#fff;border-color:rgba(20,32,36,.16);color:var(--text-dim)}
+html[data-theme="light"] .sf-plat-row .gp-pill.active{background:linear-gradient(135deg,var(--primary),var(--primary-dim));color:#fff}
+html[data-theme="light"] .sf-stage{background:linear-gradient(165deg,rgba(62,102,112,.10),rgba(255,255,255,.82) 55%,rgba(255,255,255,.7));border-color:rgba(20,32,36,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 18px 40px -30px rgba(16,25,28,.3)}
+html[data-theme="light"] .sf-stage h2{color:var(--text)}
+html[data-theme="light"] .sf-node .n{background:rgba(255,255,255,.72);border-color:rgba(20,32,36,.16)}
+html[data-theme="light"] .sf-node.cur .n{color:#fff}
+html[data-theme="light"] .sf-line{background:rgba(20,32,36,.12)}
+html[data-theme="light"] .sf-action{background:linear-gradient(155deg,rgba(62,102,112,.08),rgba(255,255,255,.72));border-color:rgba(20,32,36,.14)}
+html[data-theme="light"] .sf-url,html[data-theme="light"] .sf-qcbox .gpin-in{background:#fff;border-color:rgba(20,32,36,.18);color:var(--text)}
+html[data-theme="light"] .sf-copy{border-color:rgba(20,32,36,.18);background:rgba(62,102,112,.06);color:var(--primary-bright)}
+html[data-theme="light"] .sf-btn-primary,html[data-theme="light"] .sf-qcbox .mp-btn{color:#fff}
+html[data-theme="light"] .sf-btn-ghost{border-color:rgba(20,32,36,.16);color:var(--text-dim)}
+html[data-theme="light"] .sf-focus .gp-devnote{background:rgba(122,90,32,.06);border-color:rgba(122,90,32,.2)}
+@media(max-width:760px){
+  .sf-guides{flex-direction:column;gap:10px;align-items:stretch}
+  .sf-rail{width:100%;max-width:100%;align-self:stretch;gap:0}
+  .sf-focus{width:100%;max-width:100%}
+  .sf-rail-head,.sf-search,.sf-gl{display:none}
+  .sf-list{flex-direction:row;align-items:center;gap:6px;overflow-x:auto;padding:7px 8px;border-radius:14px;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,#000 90%,transparent 100%)}
+  .sf-list::-webkit-scrollbar{display:none}
+  .sf-list .svc-guide-chip{width:auto;flex:none;min-height:36px;padding:6px 10px;font-size:.78rem;border:1px solid rgba(151,146,255,.18);background:rgba(20,22,38,.4);gap:6px}
+  .sf-list .svc-guide-chip[aria-pressed="true"]{box-shadow:none;background:linear-gradient(135deg,rgba(139,126,246,.34),rgba(139,126,246,.18));border-color:rgba(151,146,255,.34)}
+  .sf-list .svc-guide-chip .svc-guide-ico{width:20px;height:20px;border-radius:6px;font-size:.56rem}
+  .sf-list .svc-guide-chip .sf-steps-pill,.sf-list .svc-guide-chip .gp-dev{display:none}
+  .sf-guide-head{align-items:flex-start;gap:9px}
+  .sf-guide-ico{width:34px;height:34px;border-radius:10px;font-size:.8rem}
+  .sf-guide-head h3{font-size:1.5rem}
+  .sf-guide-head p{font-size:.76rem}
+  .sf-step-count{font-size:.5rem;padding:4px 7px}
+  .sf-plat-row .gp-row{flex-wrap:wrap;overflow:visible;padding-right:0;gap:6px;-webkit-mask-image:none;mask-image:none}
+  .sf-plat-row .gp-pill{width:auto;height:34px;font-size:.75rem;padding:0 11px;flex:0 0 auto;justify-content:center}
+  .sf-stepper{margin:6px 0 10px;justify-content:space-between}
+  .sf-node .sf-node-l{display:none}
+  .sf-line{margin:0 6px}
+  .sf-stage{padding:18px 16px 16px;border-radius:16px}
+  .sf-stage h2{font-size:1.78rem}
+  .sf-desc{font-size:.86rem;line-height:1.58}
+  .sf-action{padding:10px 11px;border-radius:12px}
+  .sf-urlrow{flex-wrap:wrap}
+  .sf-url{flex:1 1 100%;height:38px;font-size:.74rem}
+  .sf-urlrow .sf-copy{flex:1 1 auto;height:38px;width:100%}
+  .sf-qc-urlrow code{flex:1 1 auto;min-width:0}
+  .sf-qc-urlrow .sf-copy{flex:none;width:auto;height:38px;padding:0 11px}
+  .sf-qcbox .gpin-in{height:40px}
+  .sf-qcbox .mp-btn{height:40px;flex:1}
+  .sf-qc-body{grid-template-columns:1fr;gap:10px}
+  .sf-qc-sum{padding:9px 10px;gap:8px}
+  .sf-qc-text span{font-size:.66rem}
+  .sf-qc-urlrow code{font-size:.72rem}
+  .sf-btns{gap:7px;margin-top:14px}
+  .sf-btn-primary{flex:1;height:42px}
+  .sf-btn-ghost{height:42px}
+  .sf-next-hint{display:none}
+}
+</style>
 <style id="light-theme-fix">
 /* ===== LIGHT THEME REPAIR (2026-11-24) =====
    The dashboard is built dark. The OS-light variant only remapped tokens, so
@@ -6472,8 +6929,9 @@ body.st-top-absent .st3-hero{grid-column:1/-1}
   }
   html[data-theme="light"] .nav-tabs{ background:#FBFCFC; box-shadow:none; }
   html[data-theme="light"] .dh-panel{
-    background: linear-gradient(168deg, rgba(251,252,252,.97), rgba(238,243,244,.98));
-    border-left-color: rgba(20,32,36,.14);
+    background: linear-gradient(168deg, rgba(251,252,252,.98), rgba(238,243,244,.98));
+    border-color: rgba(20,32,36,.14);
+    box-shadow: 0 -20px 50px rgba(16,25,28,.25), inset 0 1px 0 rgba(255,255,255,.8);
   }
 
   html[data-theme="light"] .mcard, html[data-theme="light"] .palette{ background:#FBFCFC; border-color: rgba(20,32,36,.14); }
@@ -6640,6 +7098,243 @@ html[data-theme="light"] .mp-panel .mp-btn{background:#FFFFFF;border-color:rgba(
 html[data-theme="light"] .mp-panel .mp-btn:hover{background:rgba(20,32,36,.05)}
 html[data-theme="light"] .mp-panel .mp-btn-primary{background:linear-gradient(135deg,var(--primary),var(--sage));color:#FFFFFF;border-color:transparent}
 html[data-theme="light"] .mp-panel .gpin-in::placeholder{color:#5E667E}
+html[data-theme="light"] .rc-list code{background-color:rgba(255,255,255,.72);border-color:rgba(62,102,112,.25);color:#1B2B31}
 
+
+html[data-theme="light"] .dh-scrim{background:rgba(16,25,28,.32)}
+html[data-theme="light"] .dh-grp,html[data-theme="light"] .dh-util{background:rgba(255,255,255,.72);border-color:rgba(20,32,36,.10);box-shadow:0 8px 22px -14px rgba(16,25,28,.18),inset 0 1px 0 rgba(255,255,255,.8)}
+html[data-theme="light"] .dh-row{color:var(--text)}
+html[data-theme="light"] .dh-row + .dh-row{border-top-color:rgba(20,32,36,.09)}
+html[data-theme="light"] .dh-row:hover{background:rgba(62,102,112,.07)}
+html[data-theme="light"] .dh-row>svg:first-child{background:rgba(62,102,112,.08);color:var(--text-dim)}
+html[data-theme="light"] .dh-row.on{background:linear-gradient(90deg,rgba(62,102,112,.16),rgba(62,102,112,.04));color:var(--primary-bright)}
+html[data-theme="light"] .dh-row.on>svg:first-child{background:rgba(62,102,112,.14);color:var(--primary)}
+html[data-theme="light"] .dh-row.on::before{background:var(--primary);box-shadow:none}
+html[data-theme="light"] .dh-close{background:rgba(255,255,255,.72);border-color:rgba(20,32,36,.12);color:var(--text-dim)}
+html[data-theme="light"] .dh-chip{background:rgba(62,102,112,.08);border-color:rgba(20,32,36,.12);color:var(--primary-bright)}
+html[data-theme="light"] .dh-util{color:var(--text-dim)}
+html[data-theme="light"] .dh-util:hover{color:var(--text);background:rgba(62,102,112,.08);border-color:rgba(20,32,36,.24)}
+html[data-theme="light"] .dh-out{background:rgba(122,90,32,.10);border-color:rgba(122,90,32,.32);color:var(--gold)}
+html[data-theme="light"] .dh-out:hover{background:rgba(122,90,32,.16)}
+html[data-theme="light"] .dh-gl::after{background:rgba(20,32,36,.10)}
+html[data-theme="light"] .dh-badge{background:rgba(122,90,32,.12);border-color:rgba(122,90,32,.3);color:var(--gold)}
+
+html[data-theme="light"] .pf-rail{background:linear-gradient(170deg,rgba(62,102,112,.14),rgba(47,107,78,.06) 58%,rgba(255,255,255,.7));border-right-color:rgba(20,32,36,.1)}
+html[data-theme="light"] .pf-close{background:rgba(255,255,255,.72);border-color:rgba(20,32,36,.14);color:var(--text-dim)}
+html[data-theme="light"] .pf-main .pf-field input{background:#FFFFFF;border-color:rgba(20,32,36,.16);color:var(--text)}
+html[data-theme="light"] .pf-main .pf-save-row .b-go{background:var(--primary-dim);color:#FFFFFF}
 </style>
+<style id="services-refined-bento">
+/* ===== Services tab — Refined Bento polish ===== */
+#sec-services{padding:18px 20px 18px;border-radius:20px}
+#sec-services .svhead{align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+#sec-services .svhead .eyebrow{flex:0 0 100%;font-size:.5rem;letter-spacing:.18em;color:var(--sage);margin:0 0 1px}
+#sec-services .svhead h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.9rem;line-height:1;letter-spacing:.005em;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#sec-services .svhead h3 .tier-echo{display:inline-flex;align-items:center}
+#sec-services .svhead .tier-badge{font-family:'Instrument Serif',Georgia,serif;font-size:.68rem;font-weight:400;color:var(--gold);background:var(--gold-bg);border:1px solid var(--gold-line);border-radius:99px;padding:2px 9px;display:inline-flex;align-items:center;gap:4px;line-height:1.2}
+#sec-services .svhead .tier-badge svg{width:11px;height:11px}
+#sec-services .svhead .sv-upsum{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(69,214,200,.26);background:rgba(69,214,200,.06);border-radius:99px;padding:4px 9px;font-family:'JetBrains Mono',monospace;font-size:.5rem;font-weight:600;letter-spacing:.03em;color:var(--sage);white-space:nowrap}
+#sec-services .svhead .sv-upsum[hidden]{display:none}
+#sec-services .svhead .sv-upsum .sdot{width:6px;height:6px}
+#sec-services .svhead .sv-ghostbtn{background:none;border:0;color:var(--text-dim);font:inherit;font-size:.64rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer;padding:0;white-space:nowrap}
+#sec-services .svhead .sv-ghostbtn:hover{color:var(--text)}
+
+/* featured + glance row */
+#panel-services .bento1{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+#sv-spot{position:relative;overflow:hidden;border:1px solid var(--border-primary);border-radius:16px;background:linear-gradient(118deg,rgba(69,214,200,.14),rgba(139,126,246,.12) 48%,rgba(19,21,36,.7));padding:14px 16px;display:flex;align-items:center;gap:13px;min-height:142px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+#sv-spot::before{content:'';position:absolute;right:-46px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(69,214,200,.28),transparent 68%);pointer-events:none}
+#sv-spot .sv-spot-ico{width:72px;height:72px;border-radius:21px;padding:14px;flex:none;background:linear-gradient(145deg,rgba(139,126,246,.16),rgba(69,214,200,.08));border:1px solid var(--border);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 12px 28px -14px rgba(0,0,0,.6);position:relative;z-index:1}
+#sv-spot .sv-spot-ico .spotimg{width:100%;height:100%;object-fit:contain;display:block}
+#sv-spot .sv-spot-main{flex:1;min-width:0;position:relative;z-index:1}
+#sv-spot .sv-cat{font-family:'JetBrains Mono',monospace;font-size:.46rem;font-weight:600;letter-spacing:.17em;text-transform:uppercase;color:var(--sage)}
+#sv-spot .sv-spot-name{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.95rem;line-height:1.02;margin:1px 0 2px;letter-spacing:.005em;color:var(--text)}
+#sv-spot .sv-spot-blurb{font-size:.7rem;color:var(--text-dim);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sv-spot .sv-spot-meta{display:flex;align-items:center;gap:5px;margin-top:9px;flex-wrap:wrap}
+#sv-spot .sv-dots{display:flex;gap:5px;align-items:center;margin-top:9px}
+#sv-spot .sv-dot{width:16px;height:4px;border-radius:99px;border:0;padding:0;background:rgba(151,146,255,.22);cursor:pointer;transition:width .2s,background .2s}
+#sv-spot .sv-dot.on{width:28px;background:linear-gradient(90deg,var(--primary),var(--sage))}
+#sv-spot > .btn{flex:none;height:31px;padding:0 13px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--primary));color:#08090F;font:inherit;font-size:.62rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap;position:relative;z-index:1;box-shadow:0 8px 20px -12px rgba(139,126,246,.7)}
+#sv-spot .sv-refresh{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text-dim);display:grid;place-items:center;cursor:pointer;z-index:2;padding:0}
+#sv-spot .sv-refresh:hover{color:var(--text);border-color:var(--border-primary)}
+#sv-spot .sv-spot-timer{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.05);z-index:1}
+#sv-spot .sv-spot-timer i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--sage));opacity:.9;border-radius:0 99px 99px 0}
+
+/* status pills */
+#panel-services .sv-live{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:.5rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--up);background:rgba(74,222,156,.08);border:1px solid rgba(74,222,156,.26);border-radius:99px;padding:2px 7px;line-height:1.25;white-space:nowrap}
+#panel-services .sv-livedot{width:6px;height:6px;border-radius:50%;background:var(--up);box-shadow:0 0 6px rgba(69,214,200,.65);flex:none;display:inline-block}
+#panel-services .sv-live.dev{color:var(--gold);background:var(--gold-bg);border-color:var(--gold-line)}
+#panel-services .sv-live.dev .sv-livedot{background:var(--gold);box-shadow:none}
+#panel-services .sv-live.down{color:var(--down);background:rgba(217,140,140,.08);border-color:rgba(217,140,140,.3)}
+#panel-services .sv-live.down .sv-livedot{background:var(--down);box-shadow:none}
+#panel-services .sv-live.unknown{color:var(--text-dim);background:var(--card);border-color:var(--border)}
+#panel-services .sv-live.unknown .sv-livedot{background:var(--text-faint);box-shadow:none}
+#panel-services .sv-uppill{font-family:'JetBrains Mono',monospace;font-size:.5rem;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-dim);background:var(--card);border:1px solid var(--border);border-radius:99px;padding:2px 7px;line-height:1.25;white-space:nowrap}
+
+/* glance panel */
+#panel-services .sv-glance{border:1px solid var(--border);border-radius:16px;background:var(--card);padding:11px 12px 10px;display:flex;flex-direction:column;gap:6px;min-width:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+#panel-services .sv-glance .sv-glbl{display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:.44rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint);margin:0}
+#panel-services .sv-glance .sv-glbl::after{content:'';height:1px;flex:1;background:var(--border);opacity:.75}
+#panel-services .sv-orbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;overflow:visible;padding:0}
+#panel-services .sv-orb-shell{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+#panel-services .sv-orb-shell .sv-orb{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(139,126,246,.16),rgba(69,214,200,.08));border:1px solid var(--border);padding:7px;position:relative;text-decoration:none;flex:none}
+#panel-services .sv-orb-shell .sv-orb .orbico{width:22px;height:22px;object-fit:contain;display:block}
+#panel-services .sv-orb-shell .sv-orb .sdot{position:absolute;right:4px;bottom:4px;width:5px;height:5px}
+#panel-services .sv-orb-nm{font-size:.54rem;font-weight:600;line-height:1.2;color:var(--text-dim);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#panel-services .sv-orb-shell .unpin{top:-4px;right:-2px}
+#panel-services .sv-chiprow{display:flex;flex-wrap:wrap;gap:5px}
+#panel-services .sv-chip{display:inline-flex;align-items:center;gap:4px;height:25px;padding:0 8px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:.56rem;font-weight:600;color:var(--text-dim);white-space:nowrap;text-decoration:none}
+#panel-services .sv-chip img{width:13px;height:13px;object-fit:contain}
+#panel-services .sv-chip .sdot{width:4px;height:4px}
+#panel-services .sv-glance .sv-toolbar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:2px 0 0;padding-top:7px;border-top:1px solid var(--border)}
+#panel-services .sv-fchip{height:25px;padding:0 8px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font:inherit;font-size:.54rem;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer;min-height:0}
+#panel-services .sv-fchip.on{background:rgba(139,126,246,.2);border-color:var(--border-primary);color:var(--text)}
+#panel-services .sv-fchip.on::before{display:none}
+#panel-services .sv-fchip.sv-sort{margin-left:auto;border-radius:99px;font-size:.54rem;padding:0 8px}
+#panel-services .sv-sort-lbl{display:none}
+#panel-services .sv-sort-val{font-size:.54rem;font-weight:600}
+#panel-services .sv-sort-car{font-size:.48rem;opacity:.7}
+#panel-services .sv-sort-ico{display:inline-flex;align-items:center}
+#panel-services .sv-sort-ico svg{width:10px;height:10px}
+
+/* service cards */
+#panel-services .sv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0}
+#panel-services .sv-card{position:relative;display:flex;flex-direction:column;gap:4px;padding:11px 11px 10px;border:1px solid var(--border);border-radius:14px;background:var(--card);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);min-width:0;overflow:hidden;transition:transform .25s cubic-bezier(.16,1,.3,1),border-color .25s,box-shadow .25s;min-height:0}
+#panel-services .sv-card:hover{transform:translateY(-2px);border-color:var(--border-primary);box-shadow:0 14px 28px -20px rgba(0,0,0,.65)}
+#panel-services .sv-card.isdev{border-style:dashed;background:rgba(19,21,36,.32)}
+#panel-services .sv-card .top{display:flex;align-items:center;gap:8px;min-width:0;padding-right:24px}
+#panel-services .sv-card .top > div{min-width:0;flex:1}
+#panel-services .sv-card .svc-ico{width:38px;height:38px;border-radius:12px;padding:7px;object-fit:contain;border:1px solid var(--border);background:linear-gradient(145deg,rgba(139,126,246,.16),rgba(69,214,200,.08));flex:none;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+#panel-services .sv-card:hover .svc-ico{transform:scale(1.05)}
+#panel-services .sv-card .nm{font-size:.76rem;font-weight:700;line-height:1.2;letter-spacing:-.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+#panel-services .sv-card .bl{display:block;font-size:.56rem;line-height:1.35;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#panel-services .sv-card .meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;border-top:0;padding-top:3px;margin-top:1px;position:relative}
+#panel-services .sv-card .sv-cat{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.44rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%;flex:none}
+#panel-services .sv-card .sv-pin{position:absolute;top:7px;right:7px;width:22px;height:22px;padding:0;display:grid;place-items:center;background:none;border:0;color:var(--text-faint);font-size:12px;line-height:1;opacity:.62;z-index:3;cursor:pointer}
+#panel-services .sv-card:hover .sv-pin{opacity:.95}
+#panel-services .sv-card .sv-guide-cta{display:flex;align-items:center;gap:5px;margin-top:5px;padding-top:7px;border-top:1px solid var(--border)}
+#panel-services .sv-card .sv-open-btn{flex:1;height:26px;padding:0 8px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--primary));color:#08090F;font:inherit;font-size:.56rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;white-space:nowrap;position:relative;z-index:2;cursor:pointer;border:0}
+#panel-services .sv-card .sv-open-btn svg{width:10px;height:10px}
+#panel-services .sv-card .sv-guide-btn{height:26px;padding:0 8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font:inherit;font-size:.55rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;position:relative;z-index:2;cursor:pointer}
+#panel-services .sv-card .sv-guide-btn svg{width:11px;height:11px}
+#panel-services .sv-card .sv-guide-btn:hover{color:var(--text);border-color:var(--border-primary)}
+#panel-services .sv-card .sv-guide-btn.sv-guide-main{flex:1;background:linear-gradient(135deg,var(--primary),var(--primary));border-color:transparent;color:#08090F;font-weight:700}
+#panel-services .sv-card .sv-guide-btn.sv-guide-main:hover{color:#08090F}
+#panel-services .sv-card.isdev .sv-guide-btn.sv-guide-main{background:transparent;border-color:var(--border-primary);color:var(--text-dim);font-weight:600}
+#panel-services .sv-card.isdev .sv-guide-btn.sv-guide-main:hover{color:var(--text)}
+#panel-services .sv-card-hit{position:absolute;inset:0;z-index:1;border-radius:inherit}
+#panel-services .sv-card.isdev .sv-card-hit{display:none}
+#panel-services .sv-card::before{display:none}
+#panel-services .sv-card::after{opacity:0}
+#panel-services .sv-card:hover::after{opacity:1}
+#panel-services .sv-foot-note{text-align:center;font-size:.53rem;color:var(--text-faint);margin:8px 0 0}
+#panel-services .sv-foot-note a{color:var(--text-dim);font-weight:600}
+
+/* light mode */
+html[data-theme="light"] #sv-spot{background:linear-gradient(118deg,rgba(62,107,75,.13),rgba(62,102,112,.10) 48%,rgba(255,255,255,.82));box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+html[data-theme="light"] #sv-spot .sv-spot-ico{background:rgba(255,255,255,.78);border-color:rgba(20,32,36,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 24px -16px rgba(16,25,28,.3)}
+html[data-theme="light"] #sv-spot > .btn{color:#fff}
+html[data-theme="light"] #sv-spot .sv-refresh{background:rgba(255,255,255,.86)}
+html[data-theme="light"] #panel-services .sv-card{background:rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+html[data-theme="light"] #panel-services .sv-card.isdev{background:rgba(255,255,255,.42)}
+html[data-theme="light"] #panel-services .sv-card .svc-ico{background:rgba(255,255,255,.8);border-color:rgba(20,32,36,.13)}
+html[data-theme="light"] #panel-services .sv-orb-shell .sv-orb{background:rgba(255,255,255,.8);border-color:rgba(20,32,36,.13)}
+html[data-theme="light"] #panel-services .sv-card .sv-open-btn,
+html[data-theme="light"] #panel-services .sv-card .sv-guide-btn.sv-guide-main{color:#fff}
+html[data-theme="light"] #panel-services .sv-card.isdev .sv-guide-btn.sv-guide-main{color:var(--text-dim)}
+html[data-theme="light"] #panel-services .sv-fchip.on{background:rgba(62,102,112,.14);border-color:rgba(62,112,112,.24)}
+html[data-theme="light"] #panel-services .sv-live{color:var(--up);background:rgba(47,107,78,.08);border-color:rgba(47,107,78,.26)}
+html[data-theme="light"] #panel-services .sv-livedot{background:var(--up);box-shadow:none}
+html[data-theme="light"] #panel-services .sv-live.dev{color:var(--gold);background:var(--gold-bg);border-color:var(--gold-line)}
+html[data-theme="light"] #panel-services .sv-live.dev .sv-livedot{background:var(--gold)}
+html[data-theme="light"] #sec-services .svhead .sv-upsum{color:var(--sage);border-color:rgba(47,107,78,.26);background:rgba(47,107,78,.06)}
+html[data-theme="light"] #sec-services .svhead .sv-upsum .sdot{background:var(--sage);box-shadow:none}
+
+@media(max-width:760px){
+  #sec-services{padding:13px 11px 13px;border-radius:18px}
+  #sec-services .svhead{gap:6px;margin-bottom:9px}
+  #sec-services .svhead .eyebrow{font-size:.44rem;margin-bottom:0}
+  #sec-services .svhead h3{font-size:1.58rem;gap:6px}
+  #sec-services .svhead .tier-badge{font-size:.58rem;padding:1px 7px}
+  #sec-services .svhead .sv-upsum{font-size:.44rem;padding:3px 7px;margin-left:auto}
+  #sec-services .svhead .sv-us-avg{display:none}
+  #sec-services .svhead .sv-ghostbtn{display:none}
+  #sec-services .svhead .spacer{display:none}
+  #panel-services .bento1{display:flex;flex-direction:column;gap:8px;margin-bottom:9px}
+  #sv-spot{min-height:0;padding:10px 11px;border-radius:16px;gap:9px;align-items:center}
+  #sv-spot .sv-spot-ico{width:46px;height:46px;border-radius:14px;padding:9px}
+  #sv-spot .sv-spot-name{font-size:1.4rem}
+  #sv-spot .sv-cat{font-size:.4rem}
+  #sv-spot .sv-spot-blurb{font-size:.54rem}
+  #sv-spot .sv-spot-meta{margin-top:4px;gap:4px}
+  #sv-spot .sv-spot-meta .sv-live,#sv-spot .sv-spot-meta .sv-uppill{font-size:.4rem;padding:1px 5px}
+  #sv-spot .sv-spot-meta .sv-livedot{width:5px;height:5px}
+  #sv-spot > .btn{height:27px;padding:0 9px;font-size:.54rem;border-radius:8px}
+  #sv-spot .sv-refresh{width:24px;height:24px;top:7px;right:7px}
+  #sv-spot .sv-dots{margin-top:5px;gap:3px}
+  #sv-spot .sv-dot{width:10px;height:3px}
+  #sv-spot .sv-dot.on{width:20px}
+  #panel-services .sv-glance{padding:9px 10px;gap:5px;border-radius:15px}
+  #panel-services .sv-glance .sv-glbl{font-size:.4rem}
+  #panel-services .sv-orbs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #panel-services .sv-orb-shell .sv-orb{width:34px;height:34px;border-radius:10px;padding:6px}
+  #panel-services .sv-orb-shell .sv-orb .orbico{width:20px;height:20px}
+  #panel-services .sv-orb-nm{font-size:.47rem}
+  #panel-services .sv-chiprow{gap:4px}
+  #panel-services .sv-chip{height:23px;padding:0 7px;font-size:.5rem;border-radius:7px}
+  #panel-services .sv-glance .sv-toolbar{padding-top:6px;gap:4px}
+  #panel-services .sv-fchip{height:24px;padding:0 7px;font-size:.5rem}
+  #panel-services .sv-fchip.sv-sort{height:24px;padding:0 7px;font-size:.5rem}
+  #panel-services .sv-sort-val{font-size:.5rem}
+  #panel-services .sv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #panel-services .sv-card{padding:8px 8px 7px;border-radius:12px;gap:3px}
+  #panel-services .sv-card .top{gap:6px;padding-right:19px}
+  #panel-services .sv-card .svc-ico{width:32px;height:32px;border-radius:9px;padding:6px}
+  #panel-services .sv-card .nm{font-size:.66rem}
+  #panel-services .sv-card .bl{font-size:.48rem;margin-top:1px}
+  #panel-services .sv-card .meta{gap:4px;padding-top:2px}
+  #panel-services .sv-card .sv-live,#panel-services .sv-card .sv-uppill{font-size:.38rem;padding:1px 5px}
+  #panel-services .sv-card .sv-livedot{width:4px;height:4px}
+  #panel-services .sv-card .sv-cat{font-size:.37rem}
+  #panel-services .sv-card .sv-pin{width:19px;height:19px;top:5px;right:5px;font-size:10px}
+  #panel-services .sv-card .sv-guide-cta{gap:4px;margin-top:3px;padding-top:6px}
+  #panel-services .sv-card .sv-open-btn{height:25px;font-size:.5rem;padding:0 7px;border-radius:7px}
+  #panel-services .sv-card .sv-open-btn svg{width:9px;height:9px}
+  #panel-services .sv-card .sv-guide-btn{height:25px;font-size:.5rem;padding:0 6px;border-radius:7px}
+  #panel-services .sv-card .sv-guide-btn svg{display:none}
+  #panel-services .sv-foot-note{font-size:.47rem;margin-top:7px}
+  #sec-uptime{padding:13px 12px;border-radius:16px}
+}
+
+#panel-services .sv-orb-shell{width:100%;height:auto}
+#panel-services .sv-glance{padding:10px 11px 9px;gap:4px}
+#panel-services .sv-orbs{gap:4px}
+#panel-services .sv-orb-shell .sv-orb{width:36px;height:36px;border-radius:11px;padding:7px}
+#panel-services .sv-orb-nm{font-size:.5rem}
+#panel-services .sv-glance .sv-glbl{font-size:.42rem}
+#panel-services .sv-chip{height:24px}
+#panel-services .sv-glance .sv-toolbar{padding-top:6px;gap:4px}
+#panel-services .sv-glance .sv-fchip.sv-sort{width:auto;min-width:0;flex:none;order:0;height:25px;padding:0 8px;border-radius:99px;gap:4px;background:var(--card);box-shadow:none;margin-left:auto;transform:none}
+#panel-services .sv-glance .sv-fchip.sv-sort:hover{transform:none;border-color:var(--border-primary);box-shadow:none}
+#panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-ico{width:auto;height:24px;border-radius:0;background:none;color:var(--text-dim)}
+#panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-ico svg{width:10px;height:10px}
+#panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-val{font-size:.54rem;font-weight:600;min-width:0;flex:none;text-align:left;background:none;-webkit-text-fill-color:currentColor;color:var(--text-dim)}
+#panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-car{width:auto;height:auto;border-radius:0;background:none;font-size:.48rem;color:var(--text-dim)}
+#panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-car::before{content:none}
+#sv-spot{min-height:150px}
+#sv-spot > .btn{align-self:flex-end}
+@media (max-width:760px){
+  #panel-services .sv-glance .sv-toolbar .sv-sort{order:0;width:auto;margin-left:auto;padding:0 8px}
+  #panel-services .sv-glance .sv-fchip.sv-sort .sv-sort-val{display:none}
+  #panel-services .sv-card .sv-cat{display:none}
+  #panel-services .sv-card .meta{gap:4px}
+  #panel-services .sv-glance{padding:9px 10px 8px;gap:4px}
+  #panel-services .sv-orb-shell .sv-orb{width:34px;height:34px;padding:6px}
+  #panel-services .sv-orb-nm{font-size:.47rem}
+  #panel-services .sv-chip{height:23px}
+  #panel-services .sv-glance .sv-fchip.sv-sort{height:24px;padding:0 7px}
+}
+
+#panel-services .sv-orb-shell .unpin{top:-4px;right:calc(50% - 21px)}
+</style>
+
 </body></html>

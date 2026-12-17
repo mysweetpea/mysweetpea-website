@@ -77,6 +77,19 @@ production branch; `experimental` is the preview/integration lane. See
 `docs/release-channels.md` for the promotion gates. Never deploy
 `workers/site-astro/` to the production routes.
 
+Experimental preview (no production route):
+
+```bash
+git checkout experimental
+cd workers/site
+npx wrangler versions upload --preview-alias experimental
+# stable alias: https://experimental-site.mysweetpea.workers.dev
+```
+
+`preview_urls` is enabled in the experimental `wrangler.jsonc`; the Worker's
+`workers.dev` production route stays disabled while Version URLs are enabled.
+Use `wrangler versions deploy` only from `stable` for a reviewed promotion.
+
 ## Backend integration
 
 These live features are wired to real backends:
