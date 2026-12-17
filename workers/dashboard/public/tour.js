@@ -50,7 +50,7 @@
 
     { target: '.dh-panel', drawer: true,
       title: 'Everything lives in this menu',
-      body: 'Home, Media, Services, Statistics, Guides and Contact. Tap any one to jump straight there.' },
+      body: 'Home, Services, Statistics, Guides and Contact. Tap any one to jump straight there.' },
 
     { target: '.dh-chips', drawer: true,
       title: 'Your account and shortcuts',
@@ -63,14 +63,6 @@
     { target: '#hm-services-sec',
       title: 'Your services',
       body: 'Tap any card to open that service. Think of this as your shortcut shelf.' },
-
-    { tab: 'media',
-      title: 'Media — Moonfin setup',
-      body: 'Set up Moonfin on any device here; everything you watch lives in Moonfin itself.' },
-
-    { target: '#sec-pin h3',
-      title: 'Your Moonfin setup, ready to go',
-      body: 'Your server address and Moonfin Quick Connect live here. Copy the address to add the server, then approve the 6-digit code from Quick Connect \u2014 nothing to type on the remote.' },
 
     { tab: 'services',
       title: 'Services — your shortcuts',
@@ -100,13 +92,13 @@
       title: 'Some are still being built',
       body: 'A gold Soon tag means that service is not open to everyone yet. The steps are written down early, so nothing is a surprise when it goes live.' },
 
-    { target: '.svc-guide-step',
+    { target: '.sf-stage',
       title: 'Follow the steps, use the buttons',
-      body: 'Every guide is numbered steps in plain language. Where a step needs an action, the button sits right there — open the app, copy a server address, download the app.' },
+      body: 'Each guide is one calm step at a time, in plain language. Where a step needs an action — copy a server address, open the app, approve Quick Connect — the button sits right inside the step.' },
 
-    { target: '.gp-picker',
+    { target: '.sf-plat-row',
       title: 'Tell it where you will use it',
-      body: 'Most guides ask this first. Pick your device — phone, tablet, web, TV — and the steps below change to match exactly what you need to do.' },
+      body: 'Most guides ask this first. Pick your device — phone, tablet, web, TV — and the path changes to match exactly what you need to do.' },
 
     { tab: 'stats',
       title: 'Stats — how things are doing',
@@ -128,7 +120,7 @@
 
     { target: '#tabs',
       title: 'Your sections',
-      body: 'Home, Media, Services, Stats, Guides and Contact. Click any one to jump straight there.' },
+      body: 'Home, Services, Stats, Guides and Contact. Click any one to jump straight there.' },
 
     { target: '.hm-banner', tab: 'home',
       title: 'This is Home',
@@ -137,14 +129,6 @@
     { target: '#hm-services-sec',
       title: 'Your services',
       body: 'Click any card to open that service. Think of this as your shortcut shelf.' },
-
-    { tab: 'media',
-      title: 'Media — Moonfin setup',
-      body: 'Set up Moonfin on any device here; everything you watch lives in Moonfin itself.' },
-
-    { target: '#sec-pin h3',
-      title: 'Your Moonfin setup, ready to go',
-      body: 'Your server address and Moonfin Quick Connect live here. Copy the address to add the server, then approve the 6-digit code from Quick Connect \u2014 nothing to type on the remote.' },
 
     { tab: 'services',
       title: 'Services — your shortcuts',
@@ -174,13 +158,13 @@
       title: 'Some are still being built',
       body: 'A gold Soon tag means that service is not open to everyone yet. The steps are written down early, so nothing is a surprise when it goes live.' },
 
-    { target: '.svc-guide-step',
+    { target: '.sf-stage',
       title: 'Follow the steps, use the buttons',
-      body: 'Every guide is numbered steps in plain language. Where a step needs an action, the button sits right there — open the app, copy a server address, download the app.' },
+      body: 'Each guide is one calm step at a time, in plain language. Where a step needs an action — copy a server address, open the app, approve Quick Connect — the button sits right inside the step.' },
 
-    { target: '.gp-picker',
+    { target: '.sf-plat-row',
       title: 'Tell it where you will use it',
-      body: 'Most guides ask this first. Pick your device — phone, tablet, web, TV — and the steps below change to match exactly what you need to do.' },
+      body: 'Most guides ask this first. Pick your device — phone, tablet, web, TV — and the path changes to match exactly what you need to do.' },
 
     { tab: 'stats',
       title: 'Stats — how things are doing',
@@ -573,7 +557,7 @@
   }
 
   var TAB_LABELS = {
-    home: 'Home', media: 'Media', services: 'Services',
+    home: 'Home', services: 'Services',
     stats: 'Stats', guides: 'Guides', contact: 'Contact',
   };
 

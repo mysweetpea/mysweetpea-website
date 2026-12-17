@@ -105,6 +105,15 @@ interface VaultRequest {
 }
 
 const COOKIE = 'msp_dash_session';
+/* Production shares the session cookie across *.mysweetpea.cc; preview versions
+   are served from *.workers.dev (uploaded with APP_URL=<preview URL>) and cannot
+   set that Domain, so the cookie stays host-only there. */
+function cookieDomain(request: Request): string {
+  try {
+    const host = new URL(request.url).hostname;
+    return host === 'mysweetpea.cc' || host.endsWith('.mysweetpea.cc') ? '; Domain=.mysweetpea.cc' : '';
+  } catch { return ''; }
+}
 /* A browser can carry two msp_dash_session cookies with the same name (an old
    host-only cookie plus the current Domain=.mysweetpea.cc one), and cookie
    order is not guaranteed. Try every value instead of trusting the first. */
@@ -1349,15 +1358,16 @@ export default {
       if (!sid) return json({ ok: false, error: 'token expired' }, 401);
       await env.SESSIONS.delete('land:' + token);
       const headers = new Headers({ 'content-type': 'application/json', 'cache-control': 'no-store' });
-      headers.append('set-cookie', `${COOKIE}=${sid}; Domain=.mysweetpea.cc; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=23328000`);
+      headers.append('set-cookie', `${COOKIE}=${sid}${cookieDomain(request)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=23328000`);
       return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
     }
 
     if (path === '/auth/logout') {
       for (const sid of sessionIds(request)) await env.SESSIONS.delete(`sess:${sid}`);
       const headers = new Headers({ location: '/' });
-      headers.append('set-cookie', `${COOKIE}=; Domain=.mysweetpea.cc; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
-      headers.append('set-cookie', `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
+      const dom = cookieDomain(request);
+      headers.append('set-cookie', `${COOKIE}=${dom}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
+      if (dom) headers.append('set-cookie', `${COOKIE}=; Path=/; HttpOnly; Secure; Max-Age=0`);
       return new Response(null, { status: 302, headers });
     }
 
@@ -1969,6 +1979,73 @@ button:disabled{opacity:.5;cursor:default}
           return JSON.stringify(await authentikResults(r));
         });
         return new Response(out, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+      }
+      if (path === '/api/recovery-codes' && request.method === 'POST') {
+        // Session-authenticated (no password step-up): recovery codes are shown
+        // once, replace any previous set, and are rate-limited. Kept one-click
+        // per product requirement so the Account recovery card stays simple.
+        const rlKey = `rl:rc:${sess.sub}`;
+        const count = (parseInt((await env.SESSIONS.get(rlKey)) || '0', 10) || 0) + 1;
+        await env.SESSIONS.put(rlKey, String(count), { expirationTtl: 3600 });
+        if (count > 5) return json({ error: 'Too many requests, try again later.' }, 429);
+        const upk = await resolveUpk(env, sess);
+        if (!upk) return json({ error: 'Account not found.' }, 502);
+        if (!sess.at) return json({ error: 'Session expired — sign in again.' }, 401);
+        const flowUrl = `${env.AUTH_BASE}/api/v3/flows/executor/default-authenticator-static-setup/`;
+        const flowHeaders = (extra: Record<string, string> = {}) => ({
+          authorization: `Bearer ${sess.at}`,
+          'x-msp-internal': env.MSP_INTERNAL_HEADER,
+          ...extra,
+        });
+        const listStatic = async (): Promise<number[] | null> => {
+          const r = await authentikFetch(env, env.AUTHENTIK_ADMIN_TOKEN, `/api/v3/authenticators/admin/static/?page_size=100&user=${upk}`);
+          if (!r.ok) return null;
+          const d = await r.json().catch(() => null) as any;
+          if (!Array.isArray(d?.results)) return null;
+          return d.results.map((x: any) => Number(x?.pk)).filter((n: number) => Number.isFinite(n));
+        };
+        const before = await listStatic();
+        if (before === null) return json({ error: 'Could not check existing recovery codes.' }, 502);
+        const g = await fetch(flowUrl, { headers: flowHeaders() });
+        if (!g.ok) return json({ error: 'Could not start recovery code setup.' }, 502);
+        const rawCookies = typeof (g.headers as any).getSetCookie === 'function'
+          ? (g.headers as any).getSetCookie() as string[]
+          : (g.headers.get('set-cookie') ? [g.headers.get('set-cookie') as string] : []);
+        const cookie = rawCookies.map((c) => c.split(';')[0]).join('; ');
+        if (!cookie) return json({ error: 'Could not start recovery code setup.' }, 502);
+        const plan = await g.json().catch(() => null) as any;
+        if (plan?.component !== 'ak-stage-authenticator-static' || !Array.isArray(plan?.codes) || !plan.codes.length) {
+          return json({ error: 'Could not start recovery code setup.' }, 502);
+        }
+        const pending = String(plan?.pending_user || '').toLowerCase();
+        const who = String(sess.username || '').toLowerCase();
+        if (!pending || !who || pending !== who) {
+          return json({ error: 'Account verification failed.' }, 502);
+        }
+        const codes = plan.codes.filter((c: unknown) => typeof c === 'string' && c.length >= 4).slice(0, 20);
+        if (!codes.length) return json({ error: 'Could not read recovery codes.' }, 502);
+        const pRes = await fetch(flowUrl, {
+          method: 'POST',
+          headers: flowHeaders({ 'content-type': 'application/json', cookie }),
+          body: JSON.stringify({ component: 'ak-stage-authenticator-static' }),
+        });
+        if (!pRes.ok) return json({ error: 'Could not save recovery codes.' }, 502);
+        const done = await pRes.json().catch(() => null) as any;
+        if (done?.component === 'ak-stage-flow-error') return json({ error: 'Could not save recovery codes.' }, 502);
+        const after = await listStatic();
+        if (after === null) return json({ error: 'New recovery codes were created but could not be verified. Try again.' }, 502);
+        const fresh = after.filter((pk) => !before.includes(pk));
+        if (!fresh.length) return json({ error: 'Recovery codes were not saved.' }, 502);
+        const oldRevoked = (await Promise.all(before.map(async (pk) => {
+          try {
+            const dr = await authentikFetch(env, env.AUTHENTIK_ADMIN_TOKEN, `/api/v3/authenticators/admin/static/${pk}/`, { method: 'DELETE' });
+            return dr.ok || dr.status === 404;
+          } catch { return false; }
+        }))).every(Boolean);
+        await cacheDeleteJson('cache:dev:' + sess.sub);
+        const now = Date.now();
+        await env.SESSIONS.put(`audit:${sess.sub}:${now}`, JSON.stringify({ t: now, event: 'recovery_codes_generated', fields: ['static'] }), { expirationTtl: 90 * 86400 });
+        return json({ ok: true, codes, oldRevoked });
       }
       if (path === '/api/devices') {
         const out = await swrJson(ctx, env, 'cache:dev:' + sess.sub, 60000, async () => {
