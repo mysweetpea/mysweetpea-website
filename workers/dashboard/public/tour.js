@@ -92,13 +92,13 @@
       title: 'Some are still being built',
       body: 'A gold Soon tag means that service is not open to everyone yet. The steps are written down early, so nothing is a surprise when it goes live.' },
 
-    { target: '.svc-guide-step',
+    { target: '.sf-stage',
       title: 'Follow the steps, use the buttons',
-      body: 'Every guide is numbered steps in plain language. Where a step needs an action, the button sits right there — open the app, copy a server address, download the app.' },
+      body: 'Each guide is one calm step at a time, in plain language. Where a step needs an action — copy a server address, open the app, approve Quick Connect — the button sits right inside the step.' },
 
-    { target: '.gp-picker',
+    { target: '.sf-plat-row',
       title: 'Tell it where you will use it',
-      body: 'Most guides ask this first. Pick your device — phone, tablet, web, TV — and the steps below change to match exactly what you need to do.' },
+      body: 'Most guides ask this first. Pick your device — phone, tablet, web, TV — and the path changes to match exactly what you need to do.' },
 
     { tab: 'stats',
       title: 'Stats — how things are doing',
@@ -158,13 +158,13 @@
       title: 'Some are still being built',
       body: 'A gold Soon tag means that service is not open to everyone yet. The steps are written down early, so nothing is a surprise when it goes live.' },
 
-    { target: '.svc-guide-step',
+    { target: '.sf-stage',
       title: 'Follow the steps, use the buttons',
-      body: 'Every guide is numbered steps in plain language. Where a step needs an action, the button sits right there — open the app, copy a server address, download the app.' },
+      body: 'Each guide is one calm step at a time, in plain language. Where a step needs an action — copy a server address, open the app, approve Quick Connect — the button sits right inside the step.' },
 
-    { target: '.gp-picker',
+    { target: '.sf-plat-row',
       title: 'Tell it where you will use it',
-      body: 'Most guides ask this first. Pick your device — phone, tablet, web, TV — and the steps below change to match exactly what you need to do.' },
+      body: 'Most guides ask this first. Pick your device — phone, tablet, web, TV — and the path changes to match exactly what you need to do.' },
 
     { tab: 'stats',
       title: 'Stats — how things are doing',
