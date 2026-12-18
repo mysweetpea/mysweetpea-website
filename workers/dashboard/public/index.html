@@ -2794,7 +2794,10 @@ const PLAT = {
   desktop: { name: 'Desktop (Windows / macOS / Linux)', icon: 'windows' },
   extension: { name: 'Browser extension', icon: 'globe' },
   chrome: { name: 'Chrome', icon: 'globe' },
-  firefox: { name: 'Firefox', icon: 'globe' }
+  firefox: { name: 'Firefox', icon: 'globe' },
+  edge: { name: 'Edge', icon: 'globe' },
+  xbox: { name: 'Xbox', icon: 'X' },
+  webos: { name: 'LG TV (webOS)', icon: 'T' }
 };
 /* Direct downloads for EVERY service, not just Moonfin.
    Most clients embed the version in their asset filenames (Moonfin_Windows_v3.1.1.exe,
@@ -2816,10 +2819,11 @@ const DL_PLATFORMS = {
     { p: 'linux', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_Linux_v.*\\.AppImage$' },
     { p: 'androidtv', url: 'https://play.google.com/store/apps/details?id=org.moonfin.androidtv' },
     { p: 'appletv', url: 'https://apps.apple.com/app/moonfin/id6761283970' },
-    { p: 'firetv', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_Android_v.*\\.apk$' },
+    { p: 'firetv', url: 'https://www.amazon.com/Moonfin/dp/B0H76BG3DW' },
     { p: 'roku', url: 'https://channelstore.roku.com/details/92a83c9f4112b76a7bcee3dc076254ca:3251a91bf7af7339652d5409ccfdcb39/moonfin' },
     { p: 'smarttv', url: 'https://github.com/Moonfin-Client/Smart-TV/releases/latest' },
-    { p: 'web', url: 'https://aiostreams.mysweetpea.cc/jellyfin/' },
+    { p: 'xbox', url: 'https://apps.microsoft.com/detail/9plb327dd51d' },
+    { p: 'web', url: 'https://aiostreams.«redacted:secret-source».cc/jellyfin/' },
   ],
   jellyfin: [
     { p: 'ios', url: 'https://apps.apple.com/app/jellyfin-mobile/id1480192618' },
@@ -2832,9 +2836,13 @@ const DL_PLATFORMS = {
     { p: 'linux', repo: 'jellyfin/jellyfin-desktop', match: 'noble\\.deb$' },
     { p: 'androidtv', repo: 'jellyfin/jellyfin-androidtv', match: 'release\\.apk$' },
     { p: 'firetv', repo: 'jellyfin/jellyfin-androidtv', match: 'release\\.apk$' },
-    { p: 'roku', url: 'https://jellyfin.org/downloads/' },
-    { p: 'kodi', url: 'https://jellyfin.org/downloads/' },
-    { p: 'web', url: 'https://media.mysweetpea.cc' },
+    { p: 'appletv', url: 'https://apps.apple.com/us/app/swiftfin/id1604098728' },
+    { p: 'roku', url: 'https://channelstore.roku.com/details/592369/jellyfin' },
+    { p: 'smarttv', url: 'https://www.samsung.com/us/tvs/smart-tv/samsung-tv-apps-detail/?appId=3202007021208' },
+    { p: 'webos', url: 'https://us.lgappstv.com/main/tvapp/detail?appId=1030579' },
+    { p: 'xbox', url: 'https://apps.microsoft.com/detail/9P2DRTG62QF8' },
+    { p: 'kodi', url: 'https://jellyfin.org/docs/general/clients/kodi/' },
+    { p: 'web', url: 'https://media.«redacted:secret-source».cc' },
   ],
   nextcloud: [
     { p: 'ios', url: 'https://apps.apple.com/app/nextcloud/id1125420102' },
@@ -2863,6 +2871,7 @@ const DL_PLATFORMS = {
     { p: 'windows', url: 'https://vault.bitwarden.com/download/?app=desktop&platform=windows' },
     { p: 'macos', url: 'https://vault.bitwarden.com/download/?app=desktop&platform=macos' },
     { p: 'linux', url: 'https://vault.bitwarden.com/download/?app=desktop&platform=linux' },
+    { p: 'web', url: 'https://vault.«redacted:secret-source».cc' },
   ],
   affine: [
     { p: 'windows', repo: 'toeverything/AFFiNE', match: 'windows-x64\\.nsis\\.exe$' },
@@ -2875,11 +2884,13 @@ const DL_PLATFORMS = {
   koalasync: [
     { p: 'chrome', url: 'https://chromewebstore.google.com/detail/koalasync/obbnmkmlaaddodakcbdljknjpagklifc' },
     { p: 'firefox', url: 'https://addons.mozilla.org/en-US/firefox/addon/koalasync/' },
+    { p: 'edge', url: 'https://microsoftedge.microsoft.com/addons/detail/koalasync/gefnlpeoagcjfbmmfjjildkmofekbibg' },
   ],
   /* No native client exists — the browser IS the app. Kept so every guide has
      the same "get it on <platform>" row instead of one silently missing it. */
   openwebui: [
-    { p: 'web', url: 'https://ai.mysweetpea.cc' },
+    { p: 'web', url: 'https://ai.«redacted:secret-source».cc' },
+    { p: 'desktop', url: 'https://github.com/open-webui/tether/releases/latest' },
   ],
 };
 const GUIDES = {
@@ -2888,8 +2899,8 @@ const GUIDES = {
     url: 'https://vault.mysweetpea.cc',
     plain: 'Your password manager — one safe place for every login.',
     steps: [
-      { title: 'Get the app', text: 'Install Bitwarden (iPhone, Android, Mac, Windows). On the login screen, tap the gear icon and set server to https://vault.mysweetpea.cc', url: 'https://bitwarden.com/download/', btn: 'Get the app' },
-      { title: 'Sign in', text: 'Tap "Use single sign-on" and log in with your MySweetPea account.', url: 'https://vault.mysweetpea.cc', btn: 'Open Vaultwarden' },
+      { title: 'Get the app', text: 'Install Bitwarden for your browser, phone or computer. On the login screen choose Self-hosted, paste the server address below, then sign in with single sign-on.', addr: 'https://vault.«redacted:secret-source».cc', url: 'https://bitwarden.com/download/', btn: 'Get the app' },
+      { title: 'Sign in', text: 'Tap "Use single sign-on" and log in with your MySweetPea account.', url: 'https://vault.«redacted:secret-source».cc', btn: 'Open Vaultwarden' },
       { title: 'Set your master password', text: 'You will be asked to create one. It unlocks your vault and cannot be reset — make it strong and memorable.' },
       { title: 'Make it effortless', text: 'After you sign in, open Settings → Account security (desktop app: Settings → Security) and turn on unlock with Face ID / biometrics / Windows Hello — or "Unlock with PIN" in the browser extension. Then set Session timeout to Never and Session timeout action to Lock. Each app keeps its own setting, so repeat it once per device.' },
       { title: 'Harden it (1 minute)', text: 'Settings → Security: set KDF to Argon2id — stronger than the default and unlocks faster. For two-step login, add an authenticator app under MFA Devices in your MySweetPea account settings (not in Bitwarden).' },
@@ -2900,9 +2911,9 @@ const GUIDES = {
     url: 'https://chat.mysweetpea.cc',
     plain: 'Private chat — only you and the people you invite can read it.',
     steps: [
-      { title: 'Open Element', text: 'Go to chat.mysweetpea.cc and click "Continue with Authentik".', url: 'https://chat.mysweetpea.cc', btn: 'Open chat' },
+      { title: 'Open Element', text: 'Go to chat.«redacted:secret-source».cc — it takes you straight to the MySweetPea sign-in page.', url: 'https://chat.«redacted:secret-source».cc', btn: 'Open chat' },
       { title: 'Sign in', text: 'Use your MySweetPea account — you land back in Element.' },
-      { title: 'Get the app (optional)', text: 'Install Element on your phone and sign in the same way.', url: 'https://element.io/download', btn: 'Get the app' },
+      { title: 'Get the app (optional)', text: 'Install Element X on your phone or Element Desktop on your computer and sign in the same way.', url: 'https://element.io/download', btn: 'Get the app' },
     ],
   },
   affine: {
@@ -2920,11 +2931,11 @@ const GUIDES = {
     url: 'https://sync.mysweetpea.cc',
     plain: 'Watch together in sync — everyone sees the same scene.',
     steps: [
-      { title: 'Add the extension', text: 'Works in Chrome and Firefox.', url: 'https://chromewebstore.google.com/detail/koalasync/obbnmkmlaaddodakcbdljknjpagklifc', btn: 'Add to Chrome' },
-      { title: 'Set the server', text: 'Extension popup → Settings → server URL: https://sync.mysweetpea.cc', url: 'https://addons.mozilla.org/en-US/firefox/addon/koalasync/', btn: 'Firefox version' },
-      { title: 'Create a room', text: 'Popup → + Create New Room → share the link. Friends sign in with their MySweetPea account.' },
+      { title: 'Add the extension', text: 'Works in Chrome, Firefox and Edge.', url: 'https://chromewebstore.google.com/detail/koalasync/obbnmkmlaaddodakcbdljknjpagklifc', btn: 'Add to Chrome' },
+      { title: 'Set the server', text: 'In the KoalaSync popup open the Room tab, choose Custom Server and paste the WebSocket address below.', addr: 'wss://sync.«redacted:secret-source».cc', addrLabel: 'Server URL', url: 'https://addons.mozilla.org/en-US/firefox/addon/koalasync/', btn: 'Firefox version' },
+      { title: 'Create a room', text: 'Popup → + Create New Room → share the link. Friends open it and sign in with their MySweetPea account.' },
       { title: 'Pick your video tab', text: 'Popup → Sync → select the tab playing your video. Works with Netflix, YouTube, Disney+, Prime Video, Twitch, Jellyfin and most sites.' },
-      { title: 'Press play', text: 'Pauses and seeks sync for everyone. Tip: Settings → Audio Processing → compressor levels quiet dialogue.' },
+      { title: 'Press play', text: 'Pauses and seeks sync for everyone. Tip: the Smart Audio Compressor in Settings levels quiet dialogue.' },
     ],
   },
   moonfin: {
@@ -2955,7 +2966,7 @@ const GUIDES = {
     url: 'https://cloud.mysweetpea.cc',
     plain: 'Your files, calendar and contacts — like a private Google Workspace.',
     steps: [
-      { title: 'Open Nextcloud', text: 'Go to cloud.mysweetpea.cc and click "Continue with Authentik".', url: 'https://cloud.mysweetpea.cc', btn: 'Open files' },
+      { title: 'Open Nextcloud', text: 'Go to cloud.«redacted:secret-source».cc — it takes you straight to the MySweetPea sign-in page.', url: 'https://cloud.«redacted:secret-source».cc', btn: 'Open files' },
       { title: 'Sign in', text: 'Use your MySweetPea account — you land back in Nextcloud.' },
       { title: 'Bulk upload from a phone', text: 'Install the Nextcloud app, sign in, then Settings \u2192 Auto upload and pick your camera folder. Photos and videos upload in the background and retry on their own.', url: 'https://nextcloud.com/install/', btn: 'Get the app' },
       { title: 'Bulk upload from a computer', text: 'Use the Nextcloud desktop app and point it at the folder you want here. It uploads in chunks and resumes after sleep or a dropped connection.', url: 'https://nextcloud.com/install/#install-clients', btn: 'Desktop app' },
@@ -2979,7 +2990,7 @@ const GUIDES = {
     url: 'https://ai.mysweetpea.cc',
     plain: 'A private AI chat — your conversations stay on our servers.',
     steps: [
-      { title: 'Open the chat', text: 'Go to ai.mysweetpea.cc and click "Continue with OIDC".', url: 'https://ai.mysweetpea.cc', btn: 'Open chat' },
+      { title: 'Open the chat', text: 'Go to ai.«redacted:secret-source».cc and click "Continue with SSO".', url: 'https://ai.«redacted:secret-source».cc', btn: 'Open chat' },
       { title: 'Sign in', text: 'Use your MySweetPea account — you land back in the chat.' },
     ],
   },
@@ -3000,12 +3011,12 @@ const guidePlatSel = {};
 // Each brand has its own platform list with complete per-platform steps.
 const PLATFORMS_MOONFIN = [
   { p: 'iphone', label: 'iPhone', glyph: 'phone', platformSteps: [
-    { title: 'Get Moonfin from the App Store', text: 'Install Moonfin from the App Store.', url: 'https://apps.apple.com/us/app/moonfin/id6761283970', btn: 'Get Moonfin' },
+    { title: 'Get Moonfin from the App Store', text: 'Install Moonfin from the App Store. iPhone and iPad need iOS 18 or later.', url: 'https://apps.apple.com/us/app/moonfin/id6761283970', btn: 'Get Moonfin' },
     { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
     { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'android', label: 'Android', glyph: 'phone', platformSteps: [
-    { title: 'Get Moonfin from the Play Store', text: 'One app covers phones, tablets and Android TV.', url: 'https://play.google.com/store/apps/details?id=org.moonfin.androidtv', btn: 'Get Moonfin' },
+    { title: 'Get Moonfin from the Play Store', text: 'One app covers phones and tablets (Android 7.0 or later).', url: 'https://play.google.com/store/apps/details?id=org.moonfin.androidtv', btn: 'Get Moonfin' },
     { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
     { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
@@ -3015,8 +3026,13 @@ const PLATFORMS_MOONFIN = [
     { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'appletv', label: 'Apple TV', glyph: 'tv', platformSteps: [
-    { title: 'Use Swiftfin on Apple TV', text: 'Moonfin has no Apple TV app yet — Swiftfin is the official Jellyfin client for Apple TV. Install it from the App Store.', url: 'https://apps.apple.com/us/app/swiftfin/id1604098728', btn: 'Get Swiftfin' },
+    { title: 'Get Moonfin from the App Store', text: 'Moonfin has a native Apple TV app (tvOS 18 or later) \u2014 install it from the App Store on your Apple TV.', url: 'https://apps.apple.com/us/app/moonfin/id6761283970', btn: 'Get Moonfin' },
     { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
+  ] },
+  { p: 'firetv', label: 'Fire TV', glyph: 'tv', platformSteps: [
+    { title: 'Get Moonfin from the Amazon Appstore', text: 'Install Moonfin from the Amazon Appstore on your Fire TV (Fire OS 6 and newer, or a Fire TV Stick running Vega OS).', url: 'https://www.amazon.com/Moonfin/dp/B0H76BG3DW', btn: 'Get Moonfin' },
+    { title: 'Add the server', text: 'Type the server address shown at the top of this page, tap Connect, then Continue.' },
     { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'roku', label: 'Roku', glyph: 'tv', platformSteps: [
@@ -3024,53 +3040,80 @@ const PLATFORMS_MOONFIN = [
     { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
     { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
-  { p: 'smarttv', label: 'Samsung / LG / Fire TV', glyph: 'tv', platformSteps: [
-    { title: 'Get Moonfin for Smart TV', text: 'For Samsung (Tizen 2016+), LG (webOS 3.0+) and Fire TV sticks (Vega OS). Not in the TV stores — install the package from the releases page.', url: 'https://github.com/Moonfin-Client/Smart-TV/releases/latest', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
+  { p: 'samsung', label: 'Samsung TV', glyph: 'tv', platformSteps: [
+    { title: 'Install Moonfin on your Samsung TV', text: 'Moonfin is not in the Samsung app store. Download the Tizen package (Moonfin_Tizen_Regular or _Oblong) from the releases page and install it with Apps2Samsung \u2014 the install guide shows how, including turning on Developer Mode.', url: 'https://github.com/Moonfin-Client/Smart-TV/wiki/Installation-and-Sideloading', btn: 'Install guide' },
+    { title: 'Add the server', text: 'Type the server address shown at the top of this page, tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
+  ] },
+  { p: 'lg', label: 'LG TV', glyph: 'tv', platformSteps: [
+    { title: 'Install Moonfin on your LG TV', text: 'Moonfin is not in the LG store. Install the webOS package via the LG Homebrew Channel if your TV has it, or turn on LG Developer Mode and use Dev Manager Desktop to install Moonfin_webOS\u2026.ipk \u2014 the install guide covers both.', url: 'https://github.com/Moonfin-Client/Smart-TV/wiki/Installation-and-Sideloading', btn: 'Install guide' },
+    { title: 'Add the server', text: 'Type the server address shown at the top of this page, tap Connect, then Continue.' },
+    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
+  ] },
+  { p: 'xbox', label: 'Xbox', glyph: 'tv', platformSteps: [
+    { title: 'Get Moonfin from the Microsoft Store', text: 'Install Moonfin on your Xbox from the Microsoft Store.', url: 'https://apps.microsoft.com/detail/9plb327dd51d', btn: 'Get Moonfin' },
+    { title: 'Add the server', text: 'Type the server address shown at the top of this page, tap Connect, then Continue.' },
     { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
   { p: 'desktop', label: 'Desktop', glyph: 'desktop', platformSteps: [
-    { title: 'Get the Moonfin desktop app', text: 'Native app for Windows, macOS and Linux. The platform buttons just below go straight to the file.', url: 'https://github.com/Moonfin-Client/Moonfin-Core/releases/latest', btn: 'Get Moonfin' },
+    { title: 'Get the Moonfin desktop app', text: 'Native app for Windows, macOS and Linux. The platform buttons just below go straight to the file (Windows is also on the Microsoft Store, macOS on the App Store, Linux on Flathub).', url: 'https://github.com/Moonfin-Client/Moonfin-Core/releases/latest', btn: 'Get Moonfin' },
     { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
     { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
+  ] },
+  { p: 'web', label: 'Web browser', glyph: 'web', platformSteps: [
+    { title: 'Open Moonfin in your browser', text: 'Nothing to install \u2014 open the web player.', url: 'https://aiostreams.mysweetpea.cc/jellyfin/', btn: 'Open Moonfin' },
+    { title: 'Sign in with Quick Connect', text: 'Click Quick Connect on the sign-in screen. It shows a 6-digit code \u2014 enter that code in Moonfin Quick Connect at the top of this page and tap Approve. The page signs in by itself.' },
+    { title: 'That is it', text: 'Optional: install the tab as an app \u2014 the install icon in the address bar on Chrome/Edge, or Share \u2192 Add to Home Screen on Safari.' },
   ] },
 ];
 const PLATFORMS_JELLYFIN = [
   { p: 'web', label: 'Web browser', glyph: 'web', platformSteps: [
-    { title: 'Open Jellyfin Web', text: 'Go to media.mysweetpea.cc/web — nothing to install.', url: 'https://media.mysweetpea.cc/web/', btn: 'Open Jellyfin Web' },
-    { title: 'Sign in', text: 'Use your MySweetPea account.', url: '', btn: '' },
+    { title: 'Open Jellyfin Web', text: 'Go to media.mysweetpea.cc/web \u2014 nothing to install.', url: 'https://media.mysweetpea.cc/web/', btn: 'Open Jellyfin Web' },
+    { title: 'Sign in', text: 'Click Manual Login, then sign in with your MySweetPea username and password.', url: '', btn: '' },
   ] },
   { p: 'iphone', label: 'iPhone', glyph: 'phone', platformSteps: [
     { title: 'Get the official Jellyfin app', text: 'Install Jellyfin Mobile from the App Store.', url: 'https://apps.apple.com/us/app/jellyfin-mobile/id1480192618', btn: 'Get Jellyfin' },
-    { title: 'Point it at your server', text: 'Server address: media.mysweetpea.cc — then sign in with your MySweetPea account.', url: '', btn: '' },
+    { title: 'Point it at your server', text: 'Paste the server address below, then sign in with your MySweetPea username and password.', addr: 'https://media.mysweetpea.cc', url: '', btn: '' },
   ] },
   { p: 'android', label: 'Android', glyph: 'phone', platformSteps: [
     { title: 'Get the official Jellyfin app', text: 'Install Jellyfin from the Play Store.', url: 'https://play.google.com/store/apps/details?id=org.jellyfin.mobile', btn: 'Get Jellyfin' },
-    { title: 'Point it at your server', text: 'Server address: media.mysweetpea.cc — then sign in with your MySweetPea account.', url: '', btn: '' },
+    { title: 'Point it at your server', text: 'Paste the server address below, then sign in with your MySweetPea username and password.', addr: 'https://media.mysweetpea.cc', url: '', btn: '' },
   ] },
   { p: 'androidtv', label: 'Android TV', glyph: 'tv', platformSteps: [
     { title: 'Get Jellyfin for Android TV', text: 'One install covers Android TV and Google TV.', url: 'https://play.google.com/store/apps/details?id=org.jellyfin.androidtv', btn: 'Get Jellyfin' },
-    { title: 'Sign in', text: 'Enter media.mysweetpea.cc and sign in with your MySweetPea account.', url: '', btn: '' },
+    { title: 'Sign in', text: 'Paste the server address below, then sign in with your MySweetPea username and password.', addr: 'https://media.mysweetpea.cc', url: '', btn: '' },
   ] },
   { p: 'firetv', label: 'Fire TV', glyph: 'tv', platformSteps: [
     { title: 'Get it from the Amazon Appstore', text: 'Install Jellyfin from the Amazon Appstore on your Fire TV.', url: 'https://www.amazon.com/gp/aw/d/B07TX7Z725', btn: 'Get Jellyfin' },
-    { title: 'Sign in', text: 'Enter media.mysweetpea.cc and sign in with your MySweetPea account.', url: '', btn: '' },
+    { title: 'Sign in', text: 'Paste the server address below, then sign in with your MySweetPea username and password.', addr: 'https://media.mysweetpea.cc', url: '', btn: '' },
+  ] },
+  { p: 'appletv', label: 'Apple TV', glyph: 'tv', platformSteps: [
+    { title: 'Get Swiftfin from the App Store', text: 'Swiftfin is the official Jellyfin app for Apple TV.', url: 'https://apps.apple.com/us/app/swiftfin/id1604098728', btn: 'Get Swiftfin' },
+    { title: 'Add the server', text: 'Paste the server address below, then sign in with your MySweetPea username and password.', addr: 'https://media.mysweetpea.cc', url: '', btn: '' },
   ] },
   { p: 'roku', label: 'Roku', glyph: 'tv', platformSteps: [
-    { title: 'Add the official Jellyfin channel', text: 'Search "Jellyfin" in the Roku Channel Store and add the channel.', url: 'https://channelstore.roku.com/search/jellyfin', btn: 'Open Channel Store' },
-    { title: 'Sign in', text: 'Server: media.mysweetpea.cc — then sign in with your MySweetPea account.', url: '', btn: '' },
+    { title: 'Add the official Jellyfin channel', text: 'Add "Jellyfin" from the Roku Channel Store. If Roku mentions a cable or satellite subscription, ignore it \u2014 that is a known Roku store quirk and the app is free.', url: 'https://channelstore.roku.com/details/592369/jellyfin', btn: 'Open Channel Store' },
+    { title: 'Sign in', text: 'Paste the server address below, then sign in with your MySweetPea username and password.', addr: 'https://media.mysweetpea.cc', url: '', btn: '' },
   ] },
   { p: 'smarttv', label: 'Samsung TV', glyph: 'tv', platformSteps: [
-    { title: 'Install the official Jellyfin app', text: 'Not in the Samsung catalog — download the Tizen package and follow the install guide.', url: 'https://github.com/jellyfin/jellyfin-tizen', btn: 'Get Jellyfin' },
-    { title: 'Sign in', text: 'Server: media.mysweetpea.cc — then sign in with your MySweetPea account.', url: '', btn: '' },
+    { title: 'Install Jellyfin from the Samsung App Store', text: 'On your Samsung TV open Apps, search for "Jellyfin" and install it \u2014 it is now in the Samsung store.', url: 'https://www.samsung.com/us/tvs/smart-tv/samsung-tv-apps-detail/?appId=3202007021208', btn: 'See the listing' },
+    { title: 'Sign in', text: 'Paste the server address below, then sign in with your MySweetPea username and password.', addr: 'https://media.mysweetpea.cc', url: '', btn: '' },
+  ] },
+  { p: 'webos', label: 'LG TV', glyph: 'tv', platformSteps: [
+    { title: 'Install Jellyfin from the LG Content Store', text: 'On your LG TV open the LG Content Store, search for "Jellyfin" and install it.', url: 'https://us.lgappstv.com/main/tvapp/detail?appId=1030579', btn: 'See the listing' },
+    { title: 'Sign in', text: 'Paste the server address below, then sign in with your MySweetPea username and password.', addr: 'https://media.mysweetpea.cc', url: '', btn: '' },
+  ] },
+  { p: 'xbox', label: 'Xbox', glyph: 'tv', platformSteps: [
+    { title: 'Get Jellyfin from the Microsoft Store', text: 'Install the official Jellyfin app on your Xbox from the Microsoft Store.', url: 'https://apps.microsoft.com/detail/9P2DRTG62QF8', btn: 'Get Jellyfin' },
+    { title: 'Sign in', text: 'Paste the server address below, then sign in with your MySweetPea username and password.', addr: 'https://media.mysweetpea.cc', url: '', btn: '' },
   ] },
   { p: 'desktop', label: 'Desktop', glyph: 'desktop', platformSteps: [
     { title: 'Get Jellyfin Media Player', text: 'Official client for Windows, macOS and Linux.', url: 'https://github.com/jellyfin/jellyfin-media-player/releases/latest', btn: 'Get Jellyfin' },
-    { title: 'Sign in', text: 'Server: media.mysweetpea.cc — then sign in with your MySweetPea account.', url: '', btn: '' },
+    { title: 'Sign in', text: 'Paste the server address below, then sign in with your MySweetPea username and password.', addr: 'https://media.mysweetpea.cc', url: '', btn: '' },
   ] },
   { p: 'kodi', label: 'Kodi', glyph: 'tv', platformSteps: [
     { title: 'Add the Jellyfin Kodi add-on', text: 'Jellyfin for Kodi (full sync) or JellyCon (lightweight). Both official.', url: 'https://jellyfin.org/docs/general/clients/kodi/', btn: 'Setup guide' },
-    { title: 'Sign in', text: 'Server: media.mysweetpea.cc — then sign in with your MySweetPea account.', url: '', btn: '' },
+    { title: 'Sign in', text: 'Paste the server address below, then sign in with your MySweetPea username and password.', addr: 'https://media.mysweetpea.cc', url: '', btn: '' },
   ] },
 ];
 const PLATFORMS = {
@@ -3079,108 +3122,123 @@ const PLATFORMS = {
   nextcloud: [
     { p: 'web', label: 'Web browser', glyph: 'web' },
     { p: 'desktop', label: 'Desktop', glyph: 'desktop', platformSteps: [
-      { title: 'Get the desktop app', text: 'Keeps one folder on your computer in sync automatically.', url: 'https://nextcloud.com/install/', btn: 'Download' },
-      { title: 'Add your account', text: 'Server: cloud.mysweetpea.cc — sign in with your MySweetPea account.', url: '', btn: '' },
+      { title: 'Get the desktop app', text: 'Keeps one folder on your computer in sync automatically. Available for Windows, macOS and Linux.', url: 'https://nextcloud.com/install/#install-clients', btn: 'Download' },
+      { title: 'Add your account', text: 'Paste the server address below, click Log in, then finish signing in on the MySweetPea page that opens.', addr: 'https://cloud.mysweetpea.cc', url: '', btn: '' },
     ] },
     { p: 'iphone', label: 'iPhone', glyph: 'phone', platformSteps: [
-      { title: 'Get the Nextcloud app', text: 'Install Nextcloud from the App Store.', url: 'https://nextcloud.com/install/', btn: 'Get the app' },
-      { title: 'Add your account', text: 'Server: cloud.mysweetpea.cc — files sync automatically.', url: '', btn: '' },
+      { title: 'Get the Nextcloud app', text: 'Install Nextcloud from the App Store.', url: 'https://apps.apple.com/app/nextcloud/id1125420102', btn: 'Get the app' },
+      { title: 'Add your account', text: 'Paste the server address below, tap Log in, then finish signing in on the MySweetPea page that opens. Files sync automatically.', addr: 'https://cloud.mysweetpea.cc', url: '', btn: '' },
     ] },
     { p: 'android', label: 'Android', glyph: 'phone', platformSteps: [
-      { title: 'Get the Nextcloud app', text: 'Install Nextcloud from the Play Store.', url: 'https://nextcloud.com/install/', btn: 'Get the app' },
-      { title: 'Add your account', text: 'Server: cloud.mysweetpea.cc — turn on auto-upload for your camera roll in Settings.', url: '', btn: '' },
-      { title: 'Calendar & contacts (optional)', text: 'For calendar/contacts on Android: install DAVx⁵, then tap "Sync calendars & contacts" in the Nextcloud app.', url: 'https://f-droid.org/packages/at.bitfire.davdroid/', btn: 'Get DAVx⁵' },
+      { title: 'Get the Nextcloud app', text: 'Install Nextcloud from the Play Store.', url: 'https://play.google.com/store/apps/details?id=com.nextcloud.client', btn: 'Get the app' },
+      { title: 'Add your account', text: 'Paste the server address below, tap Log in, then finish signing in on the MySweetPea page that opens. Then turn on auto-upload for your camera roll in Settings.', addr: 'https://cloud.mysweetpea.cc', url: '', btn: '' },
+      { title: 'Calendar & contacts (optional)', text: 'For calendar/contacts on Android: install DAVx\u2075, then tap "Sync calendars & contacts" in the Nextcloud app.', url: 'https://f-droid.org/packages/at.bitfire.davdroid/', btn: 'Get DAVx\u2075' },
     ] },
   ],
   photos: [
     { p: 'web', label: 'Web browser', glyph: 'web' },
     { p: 'iphone', label: 'iPhone', glyph: 'phone', platformSteps: [
-      { title: 'Get the Immich app', text: 'Install Immich from the App Store.', url: 'https://immich.app/docs/features/mobile-app', btn: 'Get the app' },
-      { title: 'Point it at your server', text: 'Server: photos.mysweetpea.cc \u2014 then tap "Login with Authentik" and use your MySweetPea account.', url: '', btn: '' },
+      { title: 'Get the Immich app', text: 'Install Immich from the App Store.', url: 'https://apps.apple.com/app/immich/id1613945652', btn: 'Get the app' },
+      { title: 'Point it at your server', text: 'Paste the server address below, then tap "Login with Authentik" and use your MySweetPea account.', addr: 'https://photos.mysweetpea.cc', url: '', btn: '' },
       { title: 'Add photos', text: 'Upload to your "Immich Media" folder in Nextcloud \u2014 new photos show up in the app.', url: '', btn: '' },
     ] },
     { p: 'android', label: 'Android', glyph: 'phone', platformSteps: [
-      { title: 'Get the Immich app', text: 'Install Immich from the Play Store.', url: 'https://immich.app/docs/features/mobile-app', btn: 'Get the app' },
-      { title: 'Point it at your server', text: 'Server: photos.mysweetpea.cc \u2014 then tap "Login with Authentik" and use your MySweetPea account.', url: '', btn: '' },
+      { title: 'Get the Immich app', text: 'Install Immich from the Play Store.', url: 'https://play.google.com/store/apps/details?id=app.alextran.immich', btn: 'Get the app' },
+      { title: 'Point it at your server', text: 'Paste the server address below, then tap "Login with Authentik" and use your MySweetPea account.', addr: 'https://photos.mysweetpea.cc', url: '', btn: '' },
       { title: 'Add photos', text: 'Upload to your "Immich Media" folder in Nextcloud \u2014 new photos show up in the app.', url: '', btn: '' },
     ] },
   ],
   vaultwarden: [
+    { p: 'web', label: 'Web browser', glyph: 'web', platformSteps: [
+      { title: 'Open the web vault', text: 'Works in any browser \u2014 nothing to install.', url: 'https://vault.mysweetpea.cc', btn: 'Open Vaultwarden' },
+      { title: 'Sign in', text: 'Click "Use single sign-on" and log in with your MySweetPea account.' },
+      { title: 'Set your master password', text: 'The first sign-in asks you to create a master password. It unlocks your vault and cannot be reset \u2014 make it strong and memorable.' },
+      { title: 'Stay unlocked', text: 'Open Settings \u2192 Account security and set Session timeout to Never and Session timeout action to Lock.' },
+      { title: 'Harden it (1 minute)', text: 'Settings \u2192 Security: set KDF to Argon2id \u2014 stronger than the default and unlocks faster. For two-step login, add an authenticator app under MFA Devices in your MySweetPea account settings (not in Bitwarden).' },
+    ] },
     { p: 'browser', label: 'Browser extension', glyph: 'plug', platformSteps: [
-      { title: 'Get the Bitwarden extension', text: 'Works with Chrome, Firefox, Edge and Safari.', url: 'https://bitwarden.com/download', btn: 'Get the extension' },
-      { title: 'Point it at our server', text: 'In the extension settings choose self-hosted and enter https://vault.mysweetpea.cc.', url: '', btn: '' },
-      { title: 'Sign in and save a login', text: 'Use single sign-on with your MySweetPea account — the extension offers to save passwords as you browse.', url: '', btn: '' },
-      { title: 'Stay unlocked', text: 'Extension Settings → Account security: turn on "Unlock with PIN" and choose a PIN (biometrics here only works with the desktop app installed). Then set Session timeout to Never and Session timeout action to Lock.', url: '', btn: '' },
+      { title: 'Get the Bitwarden extension', text: 'Works with Chrome, Firefox, Edge and Safari.', url: 'https://bitwarden.com/download/', btn: 'Get the extension' },
+      { title: 'Point it at our server', text: 'On the login screen open the "Logging in on" dropdown, choose Self-hosted, paste the server address below in the Server URL field and Save.', addr: 'https://vault.mysweetpea.cc', url: '', btn: '' },
+      { title: 'Sign in and save a login', text: 'Click "Use single sign-on" and log in with your MySweetPea account \u2014 the extension offers to save passwords as you browse.', url: '', btn: '' },
+      { title: 'Stay unlocked', text: 'Extension Settings \u2192 Account security: turn on "Unlock with PIN" and choose a PIN (biometrics here only works with the desktop app installed). Then set Session timeout to Never and Session timeout action to Lock.', url: '', btn: '' },
     ] },
     { p: 'iphone', label: 'iPhone', glyph: 'phone', platformSteps: [
-      { title: 'Get Bitwarden', text: 'Install the Bitwarden app from the App Store.', url: 'https://bitwarden.com/download', btn: 'Get the app' },
-      { title: 'Point to our server', text: 'When asked for the server URL, enter https://vault.mysweetpea.cc, then sign in with single sign-on.', url: '', btn: '' },
-      { title: 'Enable autofill', text: 'iOS Settings → Passwords → AutoFill → allow Bitwarden and logins fill themselves.', url: '', btn: '' },
-      { title: 'Stay unlocked', text: 'Settings → Account security: turn on "Unlock with Face ID". Set Session timeout to Never and Session timeout action to Lock — from then on your face opens the vault, not your master password.', url: '', btn: '' },
+      { title: 'Get Bitwarden', text: 'Install the Bitwarden app from the App Store.', url: 'https://apps.apple.com/app/bitwarden-password-manager/id1137397744', btn: 'Get the app' },
+      { title: 'Point to our server', text: 'On the login screen open the "Logging in on" dropdown, choose Self-hosted, paste the server address below in the Server URL field and Save. Then sign in with single sign-on.', addr: 'https://vault.mysweetpea.cc', url: '', btn: '' },
+      { title: 'Enable autofill', text: 'iOS Settings \u2192 Passwords \u2192 AutoFill \u2192 allow Bitwarden and logins fill themselves.', url: '', btn: '' },
+      { title: 'Stay unlocked', text: 'Settings \u2192 Account security: turn on "Unlock with Face ID". Set Session timeout to Never and Session timeout action to Lock \u2014 from then on your face opens the vault, not your master password.', url: '', btn: '' },
     ] },
     { p: 'android', label: 'Android', glyph: 'phone', platformSteps: [
-      { title: 'Get Bitwarden', text: 'Install the Bitwarden app from the Play Store.', url: 'https://bitwarden.com/download', btn: 'Get the app' },
-      { title: 'Point to our server', text: 'When asked for the server URL, enter https://vault.mysweetpea.cc, then sign in with single sign-on.', url: '', btn: '' },
-      { title: 'Enable autofill', text: 'Android offers Bitwarden as your autofill provider — accept it.', url: '', btn: '' },
-      { title: 'Stay unlocked', text: 'Settings → Account security: turn on "Unlock with Biometrics" (fingerprint or face). Set Session timeout to Never and Session timeout action to Lock.', url: '', btn: '' },
+      { title: 'Get Bitwarden', text: 'Install the Bitwarden app from the Play Store.', url: 'https://play.google.com/store/apps/details?id=com.x8bit.bitwarden', btn: 'Get the app' },
+      { title: 'Point to our server', text: 'On the login screen open the "Logging in on" dropdown, choose Self-hosted, paste the server address below in the Server URL field and Save. Then sign in with single sign-on.', addr: 'https://vault.mysweetpea.cc', url: '', btn: '' },
+      { title: 'Enable autofill', text: 'Android offers Bitwarden as your autofill provider \u2014 accept it.', url: '', btn: '' },
+      { title: 'Stay unlocked', text: 'Settings \u2192 Account security: turn on "Unlock with Biometrics" (fingerprint or face). Set Session timeout to Never and Session timeout action to Lock.', url: '', btn: '' },
     ] },
     { p: 'desktop', label: 'Desktop', glyph: 'desktop', platformSteps: [
-      { title: 'Get the desktop app', text: 'Bitwarden has apps for Windows, macOS and Linux.', url: 'https://bitwarden.com/download', btn: 'Download' },
-      { title: 'Point to our server', text: 'When asked for the server URL, enter https://vault.mysweetpea.cc, then sign in with single sign-on.', url: '', btn: '' },
-      { title: 'Stay unlocked', text: 'Open Settings → Security (Windows/Linux: File → Settings; macOS: Bitwarden → Settings) and turn on "Unlock with Windows Hello" on Windows, or Touch ID / system authentication on macOS and Linux. Set Session timeout to Never and Session timeout action to Lock.', url: '', btn: '' },
+      { title: 'Get the desktop app', text: 'Bitwarden has apps for Windows, macOS and Linux.', url: 'https://bitwarden.com/download/', btn: 'Download' },
+      { title: 'Point to our server', text: 'On the login screen open the "Accessing" dropdown, choose Self-hosted, paste the server address below in the Server URL field and Save. Then sign in with single sign-on.', addr: 'https://vault.mysweetpea.cc', url: '', btn: '' },
+      { title: 'Stay unlocked', text: 'Open Settings \u2192 Security (Windows/Linux: File \u2192 Settings; macOS: Bitwarden \u2192 Settings) and turn on "Unlock with Windows Hello" on Windows, or Touch ID / system authentication on macOS and Linux. Set Session timeout to Never and Session timeout action to Lock.', url: '', btn: '' },
     ] },
   ],
   matrix: [
     { p: 'web', label: 'Web browser', glyph: 'web' },
     { p: 'iphone', label: 'iPhone', glyph: 'phone', platformSteps: [
-      { title: 'Get Element X', text: 'Install Element X — the fast, modern Element client — from the App Store.', url: 'https://element.io/download', btn: 'Get the app' },
-      { title: 'Choose your homeserver', text: 'Pick Other and enter mysweetpea.cc, then sign in with your MySweetPea account.', url: '', btn: '' },
+      { title: 'Get Element X', text: 'Install Element X \u2014 the fast, modern Element client \u2014 from the App Store.', url: 'https://apps.apple.com/app/element-x-secure-chat-call/id1631335820', btn: 'Get the app' },
+      { title: 'Choose your server', text: 'On the sign-in screen change the account provider to the homeserver below (Element X calls it "Account provider"), then sign in with your MySweetPea account.', addr: 'mysweetpea.cc', addrLabel: 'Homeserver', url: '', btn: '' },
     ] },
     { p: 'android', label: 'Android', glyph: 'phone', platformSteps: [
-      { title: 'Get Element X', text: 'Install Element X from the Play Store.', url: 'https://element.io/download', btn: 'Get the app' },
-      { title: 'Choose your homeserver', text: 'Homeserver: mysweetpea.cc — then sign in with your MySweetPea account.', url: '', btn: '' },
+      { title: 'Get Element X', text: 'Install Element X from the Play Store.', url: 'https://play.google.com/store/apps/details?id=io.element.android.x', btn: 'Get the app' },
+      { title: 'Choose your server', text: 'On the sign-in screen change the account provider to the homeserver below (Element X calls it "Account provider"), then sign in with your MySweetPea account.', addr: 'mysweetpea.cc', addrLabel: 'Homeserver', url: '', btn: '' },
     ] },
     { p: 'desktop', label: 'Desktop', glyph: 'desktop', platformSteps: [
       { title: 'Get Element Desktop', text: 'Element has desktop apps for Windows, macOS and Linux.', url: 'https://element.io/download', btn: 'Download' },
-      { title: 'Choose your homeserver', text: 'Homeserver: mysweetpea.cc — then sign in with your MySweetPea account.', url: '', btn: '' },
+      { title: 'Choose your server', text: 'On the sign-in screen click Edit next to matrix.org, enter the homeserver below, then sign in with your MySweetPea account. (Opening chat.mysweetpea.cc in a browser also works.)', addr: 'mysweetpea.cc', addrLabel: 'Homeserver', url: '', btn: '' },
     ] },
   ],
   affine: [
     { p: 'web', label: 'Web browser', glyph: 'web' },
     { p: 'desktop', label: 'Desktop', glyph: 'desktop', platformSteps: [
-      { title: 'Get the AFFiNE app', text: 'Desktop apps for Windows, macOS and Linux. After installing, add your server: workspace panel (top left) → add server → notes.mysweetpea.cc, then sign in.', url: 'https://affine.pro/download', btn: 'Download' },
-      { title: 'Sign in', text: 'Use Continue with OIDC and pick your MySweetPea account.', url: '', btn: '' },
+      { title: 'Get the AFFiNE app', text: 'Desktop apps for Windows, macOS and Linux.', url: 'https://affine.pro/download', btn: 'Download' },
+      { title: 'Add your server', text: 'Open the workspace panel (top left) \u2192 Add server, paste the server address below, then sign in with Continue with OIDC and your MySweetPea account.', addr: 'https://notes.mysweetpea.cc', url: '', btn: '' },
     ] },
     { p: 'iphone', label: 'iPhone', glyph: 'phone', platformSteps: [
-      { title: 'Get AFFiNE for iOS', text: 'Install AFFiNE from the App Store — capture and review notes on the go.', url: 'https://apps.apple.com/app/notes-whiteboard-ai-affine/id6736937980', btn: 'Get the app' },
-      { title: 'Use the web app for our server', text: 'The mobile apps sync through AFFiNE Cloud. To use our self-hosted notes.mysweetpea.cc on your phone, open it in Safari and add it to your Home Screen — full features, your data stays home.', url: 'https://notes.mysweetpea.cc', btn: 'Open notes' },
+      { title: 'Open AFFiNE in Safari', text: 'Go to notes.mysweetpea.cc and sign in \u2014 the AFFiNE mobile app only syncs with AFFiNE Cloud, so our self-hosted server runs as a home-screen web app on iPhone.', url: 'https://notes.mysweetpea.cc', btn: 'Open notes' },
+      { title: 'Sign in', text: 'Tap "Continue with OIDC" (not "Sign In") and use your MySweetPea account.' },
+      { title: 'Add to Home Screen', text: 'Tap Share \u2192 Add to Home Screen. It opens full-screen, like an app.' },
     ] },
     { p: 'android', label: 'Android', glyph: 'phone', platformSteps: [
-      { title: 'Get AFFiNE for Android', text: 'Install AFFiNE from the Play Store — capture and review notes on the go.', url: 'https://play.google.com/store/apps/details?id=app.affine.pro', btn: 'Get the app' },
-      { title: 'Use the web app for our server', text: 'The mobile apps sync through AFFiNE Cloud. To use our self-hosted notes.mysweetpea.cc on your phone, open it in Chrome and choose Add to Home Screen — full features, your data stays home.', url: 'https://notes.mysweetpea.cc', btn: 'Open notes' },
+      { title: 'Open AFFiNE in Chrome', text: 'Go to notes.mysweetpea.cc and sign in \u2014 the AFFiNE mobile app only syncs with AFFiNE Cloud, so our self-hosted server runs as a home-screen web app on Android.', url: 'https://notes.mysweetpea.cc', btn: 'Open notes' },
+      { title: 'Sign in', text: 'Tap "Continue with OIDC" (not "Sign In") and use your MySweetPea account.' },
+      { title: 'Add to Home screen', text: 'Tap the \u22EE menu \u2192 Add to Home screen (or Install app). It opens full-screen, like an app.' },
     ] },
   ],
   openwebui: [
     { p: 'web', label: 'Web browser', glyph: 'web' },
     { p: 'desktop', label: 'Desktop', glyph: 'desktop', platformSteps: [
-      { title: 'Get Open WebUI Tether', text: 'The official companion app for Windows, macOS and Linux. It connects to our Open WebUI — and can optionally let the AI work with files on your computer.', url: 'https://github.com/open-webui/tether/releases/latest', btn: 'Get Tether' },
-      { title: 'Point it at your server', text: 'Enter ai.mysweetpea.cc as the server address, then sign in with Continue with OIDC and your MySweetPea account.', url: '', btn: '' },
+      { title: 'Get Open WebUI Tether', text: 'The official companion app for Windows, macOS and Linux. It connects to our Open WebUI \u2014 and can optionally let the AI work with files on your computer.', url: 'https://github.com/open-webui/tether/releases/latest', btn: 'Get Tether' },
+      { title: 'Point it at your server', text: 'Enter the server address below, then sign in with Continue with SSO and your MySweetPea account.', addr: 'https://ai.mysweetpea.cc', url: '', btn: '' },
     ] },
-    { p: 'pwa', label: 'Phone / tablet · PWA', glyph: 'phone', platformSteps: [
-      { title: 'iPhone — Add to Home Screen', text: 'Open ai.mysweetpea.cc in Safari, tap Share, then Add to Home Screen. It opens full-screen, like an app.', url: 'https://ai.mysweetpea.cc', btn: 'Open Open WebUI' },
-      { title: 'Android — Install from the address bar', text: 'Open the site in Chrome and tap the install icon in the address bar. Same full-screen app experience.', url: '', btn: '' },
-      { title: 'Chat anywhere', text: 'Sign in with Continue with OIDC — your conversations stay in sync with the web and desktop apps.', url: '', btn: '' },
+    { p: 'iphone', label: 'iPhone', glyph: 'phone', platformSteps: [
+      { title: 'Open Open WebUI in Safari', text: 'Go to ai.mysweetpea.cc and sign in with Continue with SSO.', url: 'https://ai.mysweetpea.cc', btn: 'Open Open WebUI' },
+      { title: 'Add to Home Screen', text: 'Tap Share, then Add to Home Screen. It opens full-screen, like an app.' },
+    ] },
+    { p: 'android', label: 'Android', glyph: 'phone', platformSteps: [
+      { title: 'Open Open WebUI in Chrome', text: 'Go to ai.mysweetpea.cc and sign in with Continue with SSO.', url: 'https://ai.mysweetpea.cc', btn: 'Open Open WebUI' },
+      { title: 'Install from the address bar', text: 'Tap the install icon in the address bar (or \u22EE \u2192 Add to Home screen). Same full-screen app experience.' },
     ] },
   ],
   koalasync: [
     { p: 'web', label: 'Web browser', glyph: 'web', platformSteps: [
-      { title: 'Joining a room', text: 'Open the share link a friend sent — the room loads right in your browser, no install needed. Watching along is free.', url: '', btn: '' },
-      { title: 'Heads up', text: "The website alone can't control playback — to create rooms and sync everyone, you'll want the Browser extension.", url: '', btn: '' },
+      { title: 'Joining a room', text: 'Open the share link a friend sent \u2014 the invite page loads in your browser and asks you to sign in with your MySweetPea account. With the extension installed it joins the room automatically; without it, the page links you to install it.', url: 'https://sync.mysweetpea.cc', btn: 'Open KoalaSync' },
+      { title: 'Heads up', text: "The website alone cannot sync playback \u2014 the browser extension is what keeps everyone watching in step.", url: '', btn: '' },
     ] },
     { p: 'extension', label: 'Browser extension', glyph: 'plug', platformSteps: [
-      { title: 'Add the extension', text: 'KoalaSync is a browser extension for Chrome (and Chromium browsers) — it lets the room see your player tab.', url: 'https://chromewebstore.google.com/detail/koalasync/obbnmkmlaaddodakcbdljknjpagklifc', btn: 'Add to Chrome' },
-      { title: 'On Firefox?', text: 'Get KoalaSync from Firefox Add-ons instead.', url: 'https://addons.mozilla.org/en-US/firefox/addon/koalasync/', btn: 'Add to Firefox' },
-      { title: 'Sync a room', text: 'Open the KoalaSync popup, create or join a room, and select the tab playing your video — everyone watches in sync.', url: '', btn: '' },
+      { title: 'Add the extension', text: 'KoalaSync is a browser extension for Chrome (and Chromium browsers) \u2014 it lets the room see your player tab.', url: 'https://chromewebstore.google.com/detail/koalasync/obbnmkmlaaddodakcbdljknjpagklifc', btn: 'Add to Chrome' },
+      { title: 'On Firefox or Edge?', text: 'Get KoalaSync from Firefox Add-ons instead \u2014 or search "KoalaSync" in the Microsoft Edge Add-ons store.', url: 'https://addons.mozilla.org/en-US/firefox/addon/koalasync/', btn: 'Add to Firefox' },
+      { title: 'Set the server', text: 'Open the KoalaSync popup \u2192 Room tab \u2192 select Custom Server \u2192 paste the WebSocket address below.', addr: 'wss://sync.mysweetpea.cc', addrLabel: 'Server URL', url: '', btn: '' },
+      { title: 'Create a room', text: 'Click + Create New Room, then share the invite link.' },
+      { title: 'Pick your video tab', text: 'Open the Sync tab and select the tab playing your video.' },
+      { title: 'Press play', text: 'Pauses and seeks sync for everyone. Tip: the Smart Audio Compressor in Settings levels quiet dialogue.' },
     ] },
   ],
 };
@@ -3438,6 +3496,14 @@ function gpPillHtml(pl, on) {
   return '<button type="button" class="gp-pill' + (on ? ' active' : '') + '" data-gp="' + esc(pl.p) + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '">' +
     (glyph ? '<span class="gp-glyph" aria-hidden="true">' + glyph + '</span>' : '') + esc(pl.label) + '</button>';
 }
+/* Copyable server address block for any step that asks the member to type the
+   address into a client. Same .sf-urlrow/.sf-copy look as the Moonfin card. */
+function serverAddrHtml(addr, label) {
+  const v = mspCfgUrl(addr);
+  return '<div class="sf-action sf-srvaddr"><div class="sf-action-lbl">' + esc(label || 'Server address') + '</div>' +
+    '<div class="sf-urlrow"><code class="sf-url">' + esc(v) + '</code>' +
+    '<button type="button" class="sf-copy" data-copy="1" aria-label="Copy server address">Copy</button></div></div>';
+}
 /* Vaultwarden setup is member-initiated: the dashboard records the ask, the
    owner sends the invitation from Vaultwarden, then the member marks it done. */
 let vaultReq = null;
@@ -3523,6 +3589,7 @@ function guideDetailHtml(key) {
     h += '<div class="sf-plat-row"><div class="gp-row" role="tablist" aria-label="Choose your platform">' +
       plats.map((pl) => gpPillHtml(pl, pl.p === guidePlatSel[key])).join('') + '</div></div>';
   }
+  if (step.addr) h += serverAddrHtml(step.addr, step.addrLabel);
   const t = String(step.title || '').toLowerCase();
   if (key === 'moonfin' && t.indexOf('add the server') >= 0) h += moonfinServerHtml();
   if (key === 'moonfin' && t.indexOf('sign in') >= 0) h += moonfinQcHtml();
@@ -5297,6 +5364,25 @@ function mspSessionBanner() {
     // platform, step navigation and step jumps
     guideBody.addEventListener('click', (e) => {
       const t = e.target;
+      const cpy = t && t.closest ? t.closest('[data-copy]') : null;
+      if (cpy) {
+        const row = cpy.closest('.sf-urlrow');
+        const codeEl = row ? row.querySelector('.sf-url') : null;
+        const txt = codeEl ? String(codeEl.textContent || '').trim() : '';
+        if (!txt) return;
+        const old = cpy.textContent;
+        const flash = (ok) => { cpy.textContent = ok ? 'Copied' : 'Select and copy'; setTimeout(() => { cpy.textContent = old; }, 1600); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => flash(true)).catch(() => flash(false));
+        } else {
+          try {
+            const r = document.createRange(); r.selectNodeContents(codeEl);
+            const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+            flash(true);
+          } catch (err) { flash(false); }
+        }
+        return;
+      }
       const pill = t && t.closest ? t.closest('.gp-pill') : null;
       if (pill) {
         const id = pill.getAttribute('data-gp');
