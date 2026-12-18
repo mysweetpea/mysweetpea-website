@@ -3200,24 +3200,40 @@ function guideIcoHtml(key, extra) {
     ? '<img class="' + cls + '" src="' + esc(icon) + '" alt="" width="28" height="28" loading="lazy">'
     : '<span class="' + cls + '" style="color:' + c.fg + ';background:' + c.bg + '">' + esc(g.name[0].toUpperCase()) + '</span>';
 }
+/* Every guide opens on the platform question as step 1 — the picker renders in
+   the stage and the chosen platform's steps follow. Until one is picked the
+   guide is just that one step. */
+const GUIDE_PLATFORM_STEP = { platformPick: true, title: 'Which platform are you using?', text: 'Pick the device or app below — the steps change to match your choice.' };
+function guidePlatBase(key, pl) {
+  const g = GUIDES[key] || {};
+  if (pl && Array.isArray(pl.platformSteps) && pl.platformSteps.length) return pl.platformSteps;
+  return g.steps || [];
+}
 function guideStepsFor(key) {
   const g = GUIDES[key];
   if (!g) return [];
   const plats = PLATFORMS[key];
   if (plats && plats.length) {
-    if (!plats.some((x) => x.p === guidePlatSel[key])) guidePlatSel[key] = plats[0].p;
     const sel = plats.find((x) => x.p === guidePlatSel[key]);
-    if (sel && Array.isArray(sel.platformSteps) && sel.platformSteps.length) return sel.platformSteps;
-    return g.steps || [];
+    if (!sel) return [GUIDE_PLATFORM_STEP];
+    return [GUIDE_PLATFORM_STEP].concat(guidePlatBase(key, sel));
   }
   if (Array.isArray(g.variants) && g.variants.length) return g.variants[0].steps || [];
   return g.steps || [];
+}
+function guideStepCount(key) {
+  const plats = PLATFORMS[key];
+  if (plats && plats.length) {
+    const sel = plats.find((x) => x.p === guidePlatSel[key]) || plats[0];
+    return 1 + guidePlatBase(key, sel).length;
+  }
+  return guideStepsFor(key).length;
 }
 function guideChipHtml(key, sel) {
   const g = GUIDES[key];
   if (!g) return '';
   const inner = guideIcoHtml(key);
-  const nSteps = guideStepsFor(key).length;
+  const nSteps = guideStepCount(key);
   const gpCount = nSteps ? '<span class="gp-count sf-steps-pill" title="' + nSteps + ' steps">' + nSteps + ' steps</span>' : '';
   const dev = svcDev(key);
   return '<button type="button" class="svc-guide-chip' + (dev ? ' isdev' : '') + '" data-guide="' + esc(key) + '" aria-pressed="' + (key === sel ? 'true' : 'false') + '">' + inner +
@@ -3476,24 +3492,20 @@ function guideDetailHtml(key) {
   const g = GUIDES[key];
   if (!g) return '';
   const plats = PLATFORMS[key] || [];
-  if (plats.length && !plats.some((x) => x.p === guidePlatSel[key])) guidePlatSel[key] = plats[0].p;
   const steps = guideStepsFor(key);
   if (!steps.length) return '<p class="dim">Steps for this guide are on the way.</p>';
   if (!Number.isFinite(guideStepIdx) || guideStepIdx < 0 || guideStepIdx >= steps.length) guideStepIdx = 0;
   const idx = guideStepIdx, total = steps.length, step = steps[idx];
+  const picked = !!(guidePlatSel[key] && plats.some((x) => x.p === guidePlatSel[key]));
   let h = '<div class="sf-guide-head"><div class="sf-guide-id">' + guideIcoHtml(key, 'sf-guide-ico') +
     '<div><h3>' + esc(g.name) + '</h3><p>' + esc(g.plain) + '</p></div></div>' +
-    '<span class="sf-step-count">Step ' + (idx + 1) + ' of ' + total + '</span></div>';
+    (step.platformPick && !picked ? '' : '<span class="sf-step-count">Step ' + (idx + 1) + ' of ' + total + '</span>') + '</div>';
   if (svcDev(key)) {
     h += '<p class="gp-devnote"><span aria-hidden="true">\u25CB</span> Still being built — these steps are written down here, but the service is not open to every member yet.</p>';
   }
   if (g.note) h += '<p class="gp-devnote"><span aria-hidden="true">\u24D8</span> ' + esc(g.note) + '</p>';
   if (key === 'vaultwarden') h += vaultCardHtml();
   if (key === 'moonfin') h += moonfinQuickCardHtml();
-  if (plats.length) {
-    h += '<div class="sf-plat-row"><span class="gp-cap">Where will you use it?</span><div class="gp-row" role="tablist" aria-label="Choose your platform">' +
-      plats.map((pl) => gpPillHtml(pl, pl.p === guidePlatSel[key])).join('') + '</div></div>';
-  }
   h += '<div class="sf-stepper" role="list" aria-label="Guide steps">';
   steps.forEach((st, i) => {
     if (i) h += '<span class="sf-line" aria-hidden="true"></span>';
@@ -3504,17 +3516,23 @@ function guideDetailHtml(key) {
   });
   h += '</div>';
   h += '<div class="sf-stage"><div class="sf-stage-inner">' +
-    '<div class="sf-kick">Step ' + (idx + 1) + ' of ' + total + '</div>' +
+    '<div class="sf-kick">' + (step.platformPick && !picked ? 'Choose your platform' : 'Step ' + (idx + 1) + ' of ' + total) + '</div>' +
     '<h2>' + esc(step.title) + '</h2>' +
     '<p class="sf-desc">' + guideStepText(step) + '</p>';
+  if (step.platformPick) {
+    h += '<div class="sf-plat-row"><div class="gp-row" role="tablist" aria-label="Choose your platform">' +
+      plats.map((pl) => gpPillHtml(pl, pl.p === guidePlatSel[key])).join('') + '</div></div>';
+  }
   const t = String(step.title || '').toLowerCase();
-  if (key === 'moonfin' && (idx === 1 || t.indexOf('add the server') >= 0)) h += moonfinServerHtml();
-  if (key === 'moonfin' && (idx === 2 || t.indexOf('sign in') >= 0)) h += moonfinQcHtml();
+  if (key === 'moonfin' && t.indexOf('add the server') >= 0) h += moonfinServerHtml();
+  if (key === 'moonfin' && t.indexOf('sign in') >= 0) h += moonfinQcHtml();
   const act = guideStepAction(step);
   if (act) h += '<div class="sf-step-action">' + act + '</div>';
   h += '<div class="sf-btns">';
   if (idx > 0) h += '<button type="button" class="sf-btn-ghost" data-sf-back="1">Back</button>';
-  if (idx < total - 1) {
+  if (step.platformPick && !picked) {
+    h += '<span class="sf-next-hint">Pick a platform to see its steps.</span>';
+  } else if (idx < total - 1) {
     h += '<button type="button" class="sf-btn-primary" data-sf-next="1">Next step <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>' +
       '<span class="sf-next-hint">Next up: <b>' + esc(steps[idx + 1].title) + '</b></span>';
   } else {
@@ -5282,9 +5300,10 @@ function mspSessionBanner() {
       const pill = t && t.closest ? t.closest('.gp-pill') : null;
       if (pill) {
         const id = pill.getAttribute('data-gp');
-        if (!id || id === guidePlatSel[guideSel]) return;
+        const plats = PLATFORMS[guideSel] || [];
+        if (!id || !plats.some((x) => x.p === id)) return;
         guidePlatSel[guideSel] = id;
-        guideStepIdx = 0;
+        guideStepIdx = 1; /* first step for the chosen platform */
         mspRefreshGuide();
         return;
       }
