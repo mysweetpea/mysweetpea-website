@@ -2823,7 +2823,6 @@ const DL_PLATFORMS = {
     { p: 'roku', url: 'https://channelstore.roku.com/details/92a83c9f4112b76a7bcee3dc076254ca:3251a91bf7af7339652d5409ccfdcb39/moonfin' },
     { p: 'smarttv', url: 'https://github.com/Moonfin-Client/Smart-TV/releases/latest' },
     { p: 'xbox', url: 'https://apps.microsoft.com/detail/9plb327dd51d' },
-    { p: 'web', url: 'https://aiostreams.«redacted:secret-source».cc/jellyfin/' },
   ],
   jellyfin: [
     { p: 'ios', url: 'https://apps.apple.com/app/jellyfin-mobile/id1480192618' },
@@ -3060,11 +3059,6 @@ const PLATFORMS_MOONFIN = [
     { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
     { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
   ] },
-  { p: 'web', label: 'Web browser', glyph: 'web', platformSteps: [
-    { title: 'Open Moonfin in your browser', text: 'Nothing to install \u2014 open the web player.', url: 'https://aiostreams.mysweetpea.cc/jellyfin/', btn: 'Open Moonfin' },
-    { title: 'Sign in with Quick Connect', text: 'Click Quick Connect on the sign-in screen. It shows a 6-digit code \u2014 enter that code in Moonfin Quick Connect at the top of this page and tap Approve. The page signs in by itself.' },
-    { title: 'That is it', text: 'Optional: install the tab as an app \u2014 the install icon in the address bar on Chrome/Edge, or Share \u2192 Add to Home Screen on Safari.' },
-  ] },
 ];
 const PLATFORMS_JELLYFIN = [
   { p: 'web', label: 'Web browser', glyph: 'web', platformSteps: [
@@ -3262,10 +3256,23 @@ function guideIcoHtml(key, extra) {
    the stage and the chosen platform's steps follow. Until one is picked the
    guide is just that one step. */
 const GUIDE_PLATFORM_STEP = { platformPick: true, title: 'Which platform are you using?', text: 'Pick the device or app below — the steps change to match your choice.' };
+/* Two guide callouts live inside the step flow as the step before the final
+   one (their boxes keep their own colour): Immich's "what it shows" note and
+   Vaultwarden's setup-request card. */
+function guideExtraStep(key) {
+  if (key === 'photos' && GUIDES[key] && GUIDES[key].note) return { title: 'How Immich works', noteStep: true, text: GUIDES[key].note };
+  if (key === 'vaultwarden') return { title: 'Request your invitation', vaultStep: true, text: '' };
+  return null;
+}
+function guideInsertExtra(key, base) {
+  const extra = guideExtraStep(key);
+  if (extra && base.length) base.splice(base.length - 1, 0, extra);
+  return base;
+}
 function guidePlatBase(key, pl) {
   const g = GUIDES[key] || {};
-  if (pl && Array.isArray(pl.platformSteps) && pl.platformSteps.length) return pl.platformSteps;
-  return g.steps || [];
+  const base = (pl && Array.isArray(pl.platformSteps) && pl.platformSteps.length) ? pl.platformSteps.slice() : (g.steps || []).slice();
+  return guideInsertExtra(key, base);
 }
 function guideStepsFor(key) {
   const g = GUIDES[key];
@@ -3276,8 +3283,8 @@ function guideStepsFor(key) {
     if (!sel) return [GUIDE_PLATFORM_STEP];
     return [GUIDE_PLATFORM_STEP].concat(guidePlatBase(key, sel));
   }
-  if (Array.isArray(g.variants) && g.variants.length) return g.variants[0].steps || [];
-  return g.steps || [];
+  const base = ((Array.isArray(g.variants) && g.variants.length) ? (g.variants[0].steps || []) : (g.steps || [])).slice();
+  return guideInsertExtra(key, base);
 }
 function guideStepCount(key) {
   const plats = PLATFORMS[key];
@@ -3569,8 +3576,6 @@ function guideDetailHtml(key) {
   if (svcDev(key)) {
     h += '<p class="gp-devnote"><span aria-hidden="true">\u25CB</span> Still being built — these steps are written down here, but the service is not open to every member yet.</p>';
   }
-  if (g.note) h += '<p class="gp-devnote"><span aria-hidden="true">\u24D8</span> ' + esc(g.note) + '</p>';
-  if (key === 'vaultwarden') h += vaultCardHtml();
   if (key === 'moonfin') h += moonfinQuickCardHtml();
   h += '<div class="sf-stepper" role="list" aria-label="Guide steps">';
   steps.forEach((st, i) => {
@@ -3584,12 +3589,15 @@ function guideDetailHtml(key) {
   h += '<div class="sf-stage"><div class="sf-stage-inner">' +
     '<div class="sf-kick">' + (step.platformPick && !picked ? 'Choose your platform' : 'Step ' + (idx + 1) + ' of ' + total) + '</div>' +
     '<h2>' + esc(step.title) + '</h2>' +
-    '<p class="sf-desc">' + guideStepText(step) + '</p>';
+    (step.noteStep
+      ? '<div class="gp-devnote sf-notestep"><span aria-hidden="true">\u24D8</span> ' + esc(step.text) + '</div>'
+      : (step.text ? '<p class="sf-desc">' + guideStepText(step) + '</p>' : ''));
   if (step.platformPick) {
     h += '<div class="sf-plat-row"><div class="gp-row" role="tablist" aria-label="Choose your platform">' +
       plats.map((pl) => gpPillHtml(pl, pl.p === guidePlatSel[key])).join('') + '</div></div>';
   }
   if (step.addr) h += serverAddrHtml(step.addr, step.addrLabel);
+  if (step.vaultStep) h += vaultCardHtml();
   const t = String(step.title || '').toLowerCase();
   if (key === 'moonfin' && t.indexOf('add the server') >= 0) h += moonfinServerHtml();
   if (key === 'moonfin' && t.indexOf('sign in') >= 0) h += moonfinQcHtml();
@@ -5288,9 +5296,10 @@ function mspSessionBanner() {
       (s.dev ? '' : '<span class="hm-orb-dot unknown" data-hm-dot="' + esc(s.name) + '"></span>') + '</span>' +
       '<span class="hm-orb-bl">' + (s.dev ? 'In development' : esc(s.blurb)) + '</span></span>' +
       (s.dev ? '' : '<span class="hm-orb-up" data-hm-hb="' + esc(s.name) + '"></span>');
+    const gHref = (s && s.key && GUIDES[s.key]) ? '#guides/' + s.key : '';
     return s.dev
       ? '<div class="hm-card hm-svcrow isdev" aria-label="' + esc(s.name + ' — in development') + '">' + inner + '</div>'
-      : '<a class="hm-card hm-svcrow" ' + svcLinkAttrs(s) + ' aria-label="' + esc(s.name + ' — ' + s.blurb) + '">' + inner + '</a>';
+      : '<a class="hm-card hm-svcrow" ' + (gHref ? 'href="' + esc(gHref) + '"' : svcLinkAttrs(s)) + ' aria-label="' + esc(s.name + ' — ' + s.blurb) + '">' + inner + '</a>';
   }
 
   function hmInit() {
@@ -6159,6 +6168,9 @@ function relFuture(v) {
     'use strict';
     var UPD_ICONS = { 'vaultwarden': '/icons/vaultwarden.svg', 'matrix': '/icons/matrix.svg', 'affine': '/icons/affine.svg', 'koalasync': '/icons/koalasync.svg', 'jellyfin': '/icons/jellyfin.svg', 'seerr': '/icons/seerr.svg', 'nextcloud': '/icons/nextcloud.svg', 'photos': '/icons/immich.svg', 'immich': '/icons/immich.svg', 'open-webui': '/icons/openwebui.svg' };
     var UPD_NAME_KEY = { 'Vaultwarden': 'vaultwarden', 'Element': 'matrix', 'AFFiNE': 'affine', 'KoalaSync': 'koalasync', 'Jellyfin': 'jellyfin', 'Seerr': 'seerr', 'Nextcloud': 'nextcloud', 'Photos': 'photos', 'Immich': 'photos', 'Open WebUI': 'open-webui' };
+    /* Home → Updated cards open that service's guide (the GitHub release link
+       stays in the bell popup where "what changed" belongs). */
+    var UPD_GUIDE = { 'vaultwarden': 'vaultwarden', 'matrix': 'matrix', 'affine': 'affine', 'koalasync': 'koalasync', 'jellyfin': 'jellyfin', 'nextcloud': 'nextcloud', 'immich': 'photos', 'open-webui': 'openwebui', 'moonfin': 'moonfin' };
     var updData = null;
     var UPD_HIDDEN = ['seerr'];
     var updWaitFor = function (sel) {
@@ -6229,6 +6241,9 @@ function relFuture(v) {
         var inner = (ic2 ? '<img src="' + esc(ic2) + '" alt="" width="26" height="26" loading="lazy">' : '') +
           '<span class="uc-main"><span class="uc-nm">' + esc(u.name) + '</span><span class="uc-ver">' + esc(updShort(u)) + '</span></span>' +
           '<span class="uc-when">' + esc(updDaysAgo(u.date)) + '</span>';
+        var gk2 = UPD_GUIDE[u.service];
+        var gh2 = (gk2 && GUIDES[gk2]) ? '#guides/' + gk2 : '';
+        if (gh2) return '<a class="upd-card" href="' + esc(gh2) + '">' + inner + '</a>';
         return u.releaseUrl
           ? '<a class="upd-card" href="' + esc(u.releaseUrl) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>'
           : '<div class="upd-card">' + inner + '</div>';
@@ -6928,8 +6943,7 @@ body.st-top-absent .st3-hero{grid-column:1/-1}
 .sf-plat-row .gp-pill{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px;border-radius:999px;border:1px solid rgba(151,146,255,.2);background:rgba(20,22,38,.45);color:var(--text-dim);font:inherit;font-size:.72rem;font-weight:600;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .sf-plat-row .gp-pill:hover{color:var(--text);background:rgba(139,126,246,.12)}
 .sf-plat-row .gp-pill.active{background:linear-gradient(135deg,var(--primary),var(--primary-dim,var(--primary)));color:#08090F;border-color:transparent}
-.sf-stepper{display:flex;align-items:center;margin:4px 0 14px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
-.sf-stepper::-webkit-scrollbar{display:none}
+.sf-stepper{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:4px 0 14px;padding:2px 0 4px}
 .sf-node{display:inline-flex;align-items:center;gap:7px;background:none;border:0;padding:0;font:inherit;font-size:.76rem;font-weight:600;color:var(--text-faint);cursor:pointer;white-space:nowrap;flex:none;transition:color .2s}
 .sf-node:hover{color:var(--text-dim)}
 .sf-node .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(151,146,255,.22);background:rgba(20,22,38,.55);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.62rem;font-weight:600;color:var(--text-dim);flex:none;transition:background .2s,color .2s,border-color .2s}
@@ -6938,7 +6952,7 @@ body.st-top-absent .st3-hero{grid-column:1/-1}
 .sf-node.done{color:var(--text-dim)}
 .sf-node.cur{color:var(--text)}
 .sf-node.cur .n{background:linear-gradient(135deg,var(--primary),var(--primary-dim,var(--primary)));border-color:transparent;color:#08090F;box-shadow:0 0 0 3px rgba(139,126,246,.18)}
-.sf-line{flex:1;min-width:16px;height:1px;background:rgba(151,146,255,.16);margin:0 9px}
+.sf-line{display:none}
 .sf-stage{position:relative;border:1px solid rgba(151,146,255,.18);border-radius:20px;background:linear-gradient(165deg,rgba(139,126,246,.13),rgba(20,22,38,.62) 55%,rgba(12,13,22,.74));box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 44px -30px rgba(0,0,0,.7);padding:26px 30px 22px;overflow:hidden}
 .sf-stage::before{content:'';position:absolute;right:-80px;top:-110px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(139,126,246,.24),transparent 65%);pointer-events:none}
 .sf-stage-inner{position:relative;max-width:600px;margin:0 auto}
@@ -7034,9 +7048,8 @@ html[data-theme="light"] .sf-focus .gp-devnote{background:rgba(122,90,32,.06);bo
   .sf-step-count{font-size:.5rem;padding:4px 7px}
   .sf-plat-row .gp-row{flex-wrap:wrap;overflow:visible;padding-right:0;gap:6px;-webkit-mask-image:none;mask-image:none}
   .sf-plat-row .gp-pill{width:auto;height:34px;font-size:.75rem;padding:0 11px;flex:0 0 auto;justify-content:center}
-  .sf-stepper{margin:6px 0 10px;justify-content:space-between}
+  .sf-stepper{margin:6px 0 10px;justify-content:flex-start;gap:8px 10px}
   .sf-node .sf-node-l{display:none}
-  .sf-line{margin:0 6px}
   .sf-stage{padding:18px 16px 16px;border-radius:16px}
   .sf-stage h2{font-size:1.78rem}
   .sf-desc{font-size:.86rem;line-height:1.58}
