@@ -5399,6 +5399,8 @@ function mspSessionBanner() {
         if (!id || !plats.some((x) => x.p === id)) return;
         guidePlatSel[guideSel] = id;
         guideStepIdx = 1; /* first step for the chosen platform */
+        const cnt = guideNav.querySelector('.svc-guide-chip[data-guide="' + guideSel + '"] .sf-steps-pill');
+        if (cnt) { const n = guideStepCount(guideSel); cnt.textContent = n + ' steps'; cnt.title = n + ' steps'; }
         mspRefreshGuide();
         return;
       }
