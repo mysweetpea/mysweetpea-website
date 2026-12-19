@@ -65,16 +65,16 @@
       body: 'Tap any card to open that service. Think of this as your shortcut shelf.' },
 
     { tab: 'services',
-      title: 'Services — your shortcuts',
-      body: 'Every service you have access to, all in one place.' },
+      title: 'Services — what each app is for',
+      body: 'Pick any service and it explains what it does, what you would use it for, and what it replaces.' },
 
-    { target: '#sv-orbs',
-      title: 'Check before you click',
-      body: 'These show whether each service is running. Green means go.' },
+    { target: '#sv-list',
+      title: 'Pick a service',
+      body: 'Choose any service here — the panel beside it explains what it is, what you would use it for, and what it replaces.' },
 
-    { target: '.sv-guide-cta',
+    { target: '#sv-stage',
       title: 'Every service has a setup guide',
-      body: 'See this on a service card? It takes you straight to step-by-step instructions for that service — what to install, how to sign in, and what to do first.' },
+      body: 'Pick a service and its plain-language details appear here, with one button that opens that service’s step-by-step setup guide.' },
 
     { target: '.sv-foot-note',
       title: 'Missing something? Ask for it',
@@ -131,16 +131,16 @@
       body: 'Click any card to open that service. Think of this as your shortcut shelf.' },
 
     { tab: 'services',
-      title: 'Services — your shortcuts',
-      body: 'Every service you have access to, all in one place.' },
+      title: 'Services — what each app is for',
+      body: 'Pick any service and it explains what it does, what you would use it for, and what it replaces.' },
 
-    { target: '#sv-orbs',
-      title: 'Check before you click',
-      body: 'These show whether each service is running. Green means go.' },
+    { target: '#sv-list',
+      title: 'Pick a service',
+      body: 'Choose any service here — the panel beside it explains what it is, what you would use it for, and what it replaces.' },
 
-    { target: '.sv-guide-cta',
+    { target: '#sv-stage',
       title: 'Every service has a setup guide',
-      body: 'See this on a service card? It takes you straight to step-by-step instructions for that service — what to install, how to sign in, and what to do first.' },
+      body: 'Pick a service and its plain-language details appear here, with one button that opens that service’s step-by-step setup guide.' },
 
     { target: '.sv-foot-note',
       title: 'Missing something? Ask for it',

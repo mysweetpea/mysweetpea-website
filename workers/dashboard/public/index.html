@@ -3841,16 +3841,11 @@ function mspSessionBanner() {
     '</div>' +
     '</div>' +
     '<div class="tabpanel" id="panel-services" role="tabpanel" aria-labelledby="tab-services">' +
-    '<section class="card" id="sec-services"><div class="svhead"><p class="eyebrow">Services</p><h3>Services<span class="tier-echo" id="tier-echo-services"></span></h3><span class="spacer"></span><span class="sv-upsum" id="sv-upsum" hidden><span class="sdot ok"></span><span id="sv-upsum-txt"></span></span><button type="button" class="sv-ghostbtn" onclick="window.openSuggestDialog()">+ Suggest a service</button></div>' +
-    '<div class="bento1"><div class="sv-spot" id="sv-spot"></div>' +
-    '<div class="sv-glance">' +
-    '<span class="sv-glbl">Pinned</span>' +
-    '<div class="sv-orbs" id="sv-orbs"></div>' +
-    '<span class="sv-glbl">Recently opened</span>' +
-    '<div class="sv-chiprow" id="sv-recent"></div>' +
-    '<div class="sv-toolbar" id="sv-toolbar"></div>' +
-    '</div></div>' +
-    '<div class="sv-grid" id="svc-grid"></div>' +
+    '<section id="sec-services"><div class="svb-head"><p class="eyebrow">Services</p><h3 class="svb-title">Choose a service,<br>see what it does.</h3><p class="svb-sub">Nine private apps, each replacing paid subscriptions. Select one to see what it does &mdash; and why it beats the paid alternatives.</p></div>' +
+    '<div class="svb-grid">' +
+    '<div class="svb-list card" id="sv-list" role="listbox" aria-label="Services"><div class="svb-lhead"><span>Services</span><span>9 services</span></div><div class="svb-items" id="sv-items"></div></div>' +
+    '<div class="svb-stage card" id="sv-stage" aria-live="polite"><div class="svb-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c5.5-3 8-7.5 8-13-5.4 0-9.5 1.8-11.6 5.4C6.6 16 8.6 19 12 21Z"/><path d="M12 21c0-5 .8-9 3.4-12.4"/></svg><h4>Pick one from the list</h4><p>Its use cases and what it replaces will show up here.</p></div></div>' +
+    '</div>' +
     '<p class="sv-foot-note">Missing something? <a href="#" onclick="window.openSuggestDialog();return false;">Suggest a service</a> — members only, reviewed by a human.</p></section>' +
     '<section class="card" id="sec-uptime"><p class="eyebrow">Uptime</p><h3>Uptime — last 24h</h3><div class="skel"></div></section>' +
     '' +
@@ -4798,314 +4793,147 @@ function mspSessionBanner() {
   /* the footer's first fetch can land before this catalog exists; now that it
      does, re-run the count so it can never sit on 'unavailable' */
   try { window.updateFooterStatus(); } catch (e) {}
-  const SVC_COLORS = [
-    { fg: 'var(--primary-bright)', bg: 'var(--v-soft)' },
-    { fg: 'var(--sage)',           bg: 'rgba(163,201,182,.15)' },
-    { fg: 'var(--gold)',           bg: 'rgba(217,168,108,.15)' },
-  ];
-  const svcGrid = $('#svc-grid');
-  // ===== aurora services engine (sv*) =====
-  const SV_CATS = {}; /* derived: display name -> cat (single source: SERVICES[].cat) */
-  SERVICES.forEach((s) => { SV_CATS[s.name] = s.cat; });
+  /* ===== SERVICES — "The Stage" (chosen design B, 2026-12-18) =====
+     Left rail lists every service; picking one fills the stage panel with
+     what it is, what you would use it for, what it replaces and one setup-
+     guide button. No LIVE/SOON badges here by design (uptime keeps its card). */
+  const SVC_CAT_LABEL = { media: 'Media', cloud: 'Cloud & Files', tools: 'Tools', ai: 'AI' };
+  const SVC_DETAIL = {
+    moonfin: {
+      lede: 'Your movies, shows and anime.',
+      sub: 'Every title streams from our server \u2014 no\u00a0subscriptions, no\u00a0ads.',
+      uses: ['Movie night in 4K HDR', 'Anime with proper subtitles', 'Pick up on the TV where you left off'],
+      alt: 'Netflix \u00b7 Prime Video \u00b7 Disney+',
+      bullets: ['One library instead of a stack of subscriptions', 'No monthly bill and no ads', 'Apps for iPhone, Android, TV, Roku and desktop'],
+    },
+    jellyfin: {
+      lede: 'Live TV and sports.',
+      sub: '18 English sport channels from our server \u2014 no\u00a0cable\u00a0box or sports package.',
+      uses: ['Match day on the big screen', 'Sport on a Roku or phone', 'A second screen in the kitchen'],
+      alt: 'Cable TV \u00b7 sports packages',
+      bullets: ['18 English sport channels in one place', 'No cable box and no sports tier', 'Opens in one tap on TV, Roku or phone'],
+    },
+    nextcloud: {
+      lede: 'Your files, calendar and contacts.',
+      sub: 'Like Google Drive, but kept on our own server.',
+      uses: ['Back up your phone\u2019s camera roll', 'Sync a folder across computers', 'Share a folder with the family'],
+      alt: 'Google Drive \u00b7 iCloud \u00b7 Dropbox',
+      bullets: ['No storage quota to buy', 'No scanning your files for ads', 'Syncs to every device you sign in on'],
+    },
+    photos: {
+      lede: 'Your photo library.',
+      sub: 'Timeline, albums and memories over your Nextcloud photos \u2014 it never copies them.',
+      uses: ['Scroll your photos by date', 'Albums, favourites and memories', 'Find photos of a person or a place'],
+      alt: 'Google Photos \u00b7 iCloud Photos',
+      bullets: ['No storage cap on your library', 'No AI training on your pictures', 'Originals stay in Nextcloud \u2014 nothing stored twice'],
+    },
+    vaultwarden: {
+      lede: 'Your password manager.',
+      sub: 'Works with the Bitwarden apps and fills in your logins for you.',
+      uses: ['Autofill in your browser and on your phone', 'Store cards and secure notes', 'Share a login safely with family'],
+      alt: '1Password \u00b7 LastPass \u00b7 Bitwarden Cloud',
+      bullets: ['Works with the Bitwarden apps', 'No monthly fee', 'Your vault stays on our server'],
+    },
+    matrix: {
+      lede: 'Private chat for family and friends.',
+      sub: 'Encrypted messages, on our own server.',
+      uses: ['Family group chat', 'Message from phone or desktop', 'Share photos and files privately'],
+      alt: 'WhatsApp \u00b7 GroupMe \u00b7 Messenger',
+      bullets: ['End-to-end encrypted', 'No phone number and no Meta account', 'Chat history stays on our server'],
+    },
+    affine: {
+      lede: 'Notes, docs and whiteboards.',
+      sub: 'Like Notion, but yours \u2014 all in one place.',
+      uses: ['Shared notes and checklists', 'Plan on a whiteboard', 'Write a doc or a wiki page'],
+      alt: 'Notion \u00b7 Google Docs',
+      bullets: ['No per-seat pricing', 'No AI add-on upsell', 'Sits beside your files and chat'],
+    },
+    openwebui: {
+      lede: 'A private AI assistant.',
+      sub: 'Chat with several AI models in one place \u2014 conversations stay with us.',
+      uses: ['Ask questions and draft text', 'Summarise a document', 'Give it a task to run'],
+      alt: 'ChatGPT Plus \u00b7 Gemini Advanced',
+      bullets: ['No $20-a-month seat', 'No training on your prompts', 'Several AI models in one place'],
+    },
+    koalasync: {
+      lede: 'Watch parties, in sync.',
+      sub: 'Start a room, share a link, and everyone\u2019s video pauses and plays together.',
+      uses: ['Long-distance movie nights', 'A family watch party', 'YouTube and streaming sites'],
+      alt: 'Teleparty \u00b7 browser watch extensions',
+      bullets: ['Just an invite link to share', 'No extra sign-up', 'The sync relay is ours, not a third party\u2019s'],
+    },
+  };
   const HM_DOT_MATCH = {}; /* derived: display name -> Kuma monitor fragments */
   SERVICES.forEach((s) => { HM_DOT_MATCH[s.name] = s.mon; });
-  const SV_CAT_LABELS = [['all','All'],['media','Media'],['cloud','Cloud & Files'],['tools','Tools'],['ai','AI']];
-  window.svState = { filter: 'all', sort: 'default', featured: 0, upmap: {}, monmap: {}, updmap: {} };
-  const svState = window.svState;
-  const svLS = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
-  const svLSset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  let svPinned = svLS('msp-pinned-svcs', ['Jellyfin', 'Vaultwarden']);
-  let svRecent = svLS('msp-recent-svcs', []);
-  const svIsUp = (name) => svState.monmap[name] === true;
-  const svStatus = (s) => {
-    if (s.dev) return '<span class="sv-live dev"><span class="sv-livedot dev"></span>SOON</span>';
-    const v = svState.monmap[s.name], cls = v === true ? '' : v === false ? ' down' : ' unknown';
-    const label = v === true ? 'LIVE' : v === false ? 'DEGRADED' : (svState.statusError ? 'UNKNOWN' : 'CHECKING');
-    return '<span class="sv-live' + cls + '" title="' + (v === undefined ? 'Status not available yet' : '') + '"><span class="sv-livedot' + cls + '"></span>' + label + '</span>' + (svUp24(s.name) ? '<span class="sv-uppill">' + svUp24(s.name) + '</span>' : '');
+  const svbList = document.getElementById('sv-items');
+  const svbStage = document.getElementById('sv-stage');
+  let svbSelected = null;
+  const svbIco = (s, cls) => s.icon
+    ? '<img class="' + cls + '" src="' + esc(s.icon) + '" alt="" loading="lazy">'
+    : '<span class="' + cls + '">' + esc((s.name || '?')[0].toUpperCase()) + '</span>';
+  function svbDetailHtml(s) {
+    const d = SVC_DETAIL[s.key] || { lede: s.blurb || s.name, sub: '', uses: [], alt: '', bullets: [] };
+    const uses = d.uses.map((u, i) => '<li><span class="n">0' + (i + 1) + '</span>' + esc(u) + '</li>').join('');
+    const alts = String(d.alt || '').split(' \u00b7 ').filter(Boolean).map((a) => '<s>' + esc(a) + '</s>').join(' \u00b7 ');
+    const bullets = d.bullets.map((b) => '<li>' + esc(b) + '</li>').join('');
+    const cta = GUIDES[s.key]
+      ? '<div class="sv-guide-cta"><button type="button" class="svb-cta" data-gguide="' + esc(s.key) + '">Open ' + esc(s.name) + ' guide <span aria-hidden="true">&rarr;</span></button></div>'
+      : '';
+    return '<div class="svb-top">' + svbIco(s, 'svb-ico-lg') +
+      '<div class="svb-id"><span class="svb-cat">' + esc(SVC_CAT_LABEL[s.cat] || '') + '</span><h4>' + esc(s.name) + '</h4></div></div>' +
+      '<div class="svb-desc"><p class="svb-lede">' + esc(d.lede) + '</p>' +
+      (d.sub ? '<p class="svb-sub2">' + esc(d.sub) + '</p>' : '') + '</div>' +
+      '<div class="svb-cols">' +
+      '<section><h5 class="svb-k">Use it for</h5><ol class="svb-num">' + uses + '</ol></section>' +
+      '<section class="svb-why"><h5 class="svb-k">Why it\u2019s better</h5>' +
+      '<p class="svb-alt"><span class="lbl">Instead of</span>' + alts + '</p>' +
+      '<ul class="svb-ben">' + bullets + '</ul></section>' +
+      '</div>' + cta;
+  }
+  function svbRenderList() {
+    if (!svbList) return;
+    svbList.innerHTML = SERVICES.map((s) =>
+      '<button type="button" class="svb-item" role="option" aria-selected="' + (svbSelected === s.key ? 'true' : 'false') + '" data-k="' + esc(s.key) + '">' +
+      svbIco(s, 'svb-ico') + '<span class="svb-nm">' + esc(s.name) + '</span><span class="svb-go" aria-hidden="true">&rarr;</span></button>').join('');
+  }
+  window.svbSelect = function (key, opts) {
+    const s = SERVICES.find((x) => x.key === key);
+    if (!s || !svbStage) return;
+    svbSelected = key;
+    if (svbList) svbList.querySelectorAll('.svb-item').forEach((b) => {
+      const on = b.getAttribute('data-k') === key;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    svbStage.classList.add('has-detail');
+    svbStage.innerHTML = '<div class="svb-detail">' + svbDetailHtml(s) + '</div>';
+    const det = svbStage.firstChild;
+    if (det && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) det.classList.add('in');
+    if (opts && opts.scroll) { try { svbStage.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }
   };
-  /* Anchored match: the monitor name equals a fragment or contains it as a
-     word. Plain substring matching made 'media' hit unrelated monitors. */
-  const svUp24 = (name) => (typeof svState.upmap[name] === 'number' ? svState.upmap[name].toFixed(1) + '%' : '');
-  const svStar = (name, pinned) => '<button type="button" class="sv-pin' + (pinned ? ' pinned' : '') + '" title="' + (pinned ? 'Unpin' : 'Pin to Pinned') + '" aria-label="' + (pinned ? 'Unpin service' : 'Pin service') + '" onclick="window.svTrackPin(\'' + esc(name) + '\', event)">★</button>';
-  let svUseCounts = svLS('msp-use-counts', {});
-  window.svTrack = function (name) {
-    svRecent = [name].concat(svRecent.filter((n) => n !== name)).slice(0, 5);
-    svLSset('msp-recent-svcs', svRecent);
-    svUseCounts[name] = (svUseCounts[name] || 0) + 1;
-    svLSset('msp-use-counts', svUseCounts);
-    if (svState.sort === 'default') svRenderGrid();
-    svRenderRecent();
-  };
-  window.svTogglePin = function (name, ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-    if (svPinned.indexOf(name) >= 0) { svPinned = svPinned.filter((n) => n !== name); toast(name + ' unpinned'); }
-    else { svPinned = [name].concat(svPinned).slice(0, 8); toast(name + ' pinned'); }
-    svLSset('msp-pinned-svcs', svPinned);
-    svRenderOrbs(); svRenderGrid();
-  };
-  window.svTrackPin = function (name, ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); } svTogglePin(name); };
-  const svIcon = (s, cls) => s.icon ? '<img class="' + cls + '" src="' + s.icon + '" alt="" loading="lazy">' : '<span class="' + cls + '">' + esc(s.name[0].toUpperCase()) + '</span>';
-  window.svRenderOrbs = function () {
-    const host = document.getElementById('sv-orbs'); if (!host) return;
-    host.innerHTML = svPinned.map((name) => {
-      const s = SERVICES.find((x) => x.name === name); if (!s) return '';
-      const dot = svState.monmap[s.name] === false ? ' down' : svState.monmap[s.name] === true ? '' : ' unknown';
-      const inner = svIcon(s, 'orbico') + (s.dev ? '' : '<span class="sdot' + dot + '"></span>');
-      const orb = s.dev
-        ? '<span class="sv-orb isdev" title="' + esc(s.name + ' — in development') + '">' + inner + '</span>'
-        : '<a class="sv-orb" ' + svcLinkAttrs(s) + ' title="' + esc(s.name) + '" onclick="window.svTrack(\'' + esc(s.name) + '\')">' + inner + '</a>';
-      return '<span class="sv-orb-shell">' + orb + '<span class="sv-orb-nm">' + esc(s.name) + '</span><button type="button" class="unpin" aria-label="Unpin ' + esc(s.name) + '" onclick="window.svTogglePin(\'' + esc(s.name) + '\', event)">✕</button></span>';
-    }).join('') || '<span class="sv-chip sv-hint">Hover a service below and hit ★ to pin it here</span>';
-  };
-  window.svRenderRecent = function () {
-    const host = document.getElementById('sv-recent'); if (!host) return;
-    host.innerHTML = svRecent.map((name) => {
-      const s = SERVICES.find((x) => x.name === name); if (!s || s.dev) return '';
-      return '<a class="sv-chip" ' + svcLinkAttrs(s) + ' onclick="window.svTrack(\'' + esc(s.name) + '\')">' + (s.icon ? '<img src="' + s.icon + '" alt="">' : '') + esc(s.name) + '</a>';
-    }).join('') || '<span class="sv-chip">Open something and it shows up here</span>';
-  };
-  window.svRenderGrid = function () {
-    const host = svcGrid; if (!host) return;
-    let list = SERVICES.filter((s) => svState.filter === 'all' || SV_CATS[s.name] === svState.filter);
-    if (svState.sort === 'az') list = list.slice().sort((a, b) => a.name.localeCompare(b.name));
-    else if (svState.sort === 'updated') {
-      /* most recently UPDATED first (real update dates from /api/updates);
-         services with no recorded update keep catalog order after them */
-      list = list.slice().sort((a, b) => {
-        const da = svState.updmap[a.key], db = svState.updmap[b.key];
-        if (da && db) return String(db).localeCompare(String(da));
-        if (da) return -1;
-        if (db) return 1;
-        return 0;
-      });
-    } else {
-      /* default: most-used first (persistent open counters); never-opened keep catalog order */
-      list = list.slice().sort((a, b) => (svUseCounts[b.name] || 0) - (svUseCounts[a.name] || 0));
-    }
-    host.innerHTML = list.map((s) => {
-      const pinned = svPinned.indexOf(s.name) >= 0;
-      /* An in-development service is a promise, not a door: no href, no
-         click tracking, and the status pill says what it actually is. */
-      const state = svStatus(s);
-      const catLabel = (SV_CAT_LABELS.find((c) => c[0] === SV_CATS[s.name]) || ['',''])[1] || '';
-      const bookSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
-      const arrowSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
-      const guideBtn = GUIDES[s.key] ? '<button type="button" class="sv-guide-btn' + (s.dev || s.noWeb ? ' sv-guide-main' : '') + '" data-gguide="' + esc(s.key) + '" aria-label="Open the ' + esc(s.name) + ' guide">' + bookSvg + (s.dev ? 'Peek at guide' : s.noWeb ? 'Open guide' : 'Guide') + '</button>' : '';
-      const cta = s.dev || (s.noWeb && GUIDES[s.key])
-        ? (guideBtn ? '<div class="sv-guide-cta">' + guideBtn + '</div>' : '')
-        : ('<div class="sv-guide-cta"><a class="sv-open-btn" ' + svcLinkAttrs(s) + ' aria-label="Open ' + esc(s.name) + '" onclick="window.svTrack(\'' + esc(s.name) + '\')">Open ' + arrowSvg + '</a>' + guideBtn + '</div>');
-      const inner =
-        svStar(s.name, pinned) +
-        '<div class="top">' + svIcon(s, 'svc-ico') + '<div><div class="nm">' + esc(s.name) + '</div><div class="bl">' + esc(s.blurb) + '</div></div></div>' +
-        '<div class="meta">' + state + '<span class="sv-cat">' + esc(catLabel) + '</span></div>' +
-        cta;
-      return '<div class="sv-card' + (s.dev ? ' isdev' : svState.monmap[s.name] === false ? ' isdown' : '') + '">' +
-        (s.dev ? '' : '<a class="sv-card-hit" ' + svcLinkAttrs(s) + ' tabindex="-1" aria-hidden="true" onclick="window.svTrack(\'' + esc(s.name) + '\')"></a>') + inner + '</div>';
-    }).join('');
-  };
-  if (!window.__svGuideWire) {
-    window.__svGuideWire = true;
+  if (svbList && !svbList.dataset.wired) {
+    svbList.dataset.wired = '1';
+    svbList.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('.svb-item') : null;
+      if (!b) return;
+      const narrow = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
+      window.svbSelect(b.getAttribute('data-k'), { scroll: narrow });
+    });
+  }
+  svbRenderList();
+  /* the stage's guide button → the existing guide opener (one delegated listener) */
+  if (!window.__svbGuideWire) {
+    window.__svbGuideWire = true;
     document.addEventListener('click', (e) => {
-      const b = e.target && e.target.closest ? e.target.closest('.sv-guide-btn') : null;
+      const b = e.target && e.target.closest ? e.target.closest('[data-gguide]') : null;
       if (!b) return;
       e.preventDefault(); e.stopPropagation();
-      const k = b.dataset.gguide;
+      const k = b.getAttribute('data-gguide');
       if (typeof window.mspOpenGuide === 'function') { window.mspOpenGuide(k); return; }
       if (typeof window.setTab === 'function') window.setTab('guides');
       try { const c = document.querySelector('.svc-guide-chip[data-guide="' + k + '"]'); if (c) c.click(); } catch (err) {}
     });
   }
-  window.svSetFilter = function (f, ev) {
-    svState.filter = f;
-    document.querySelectorAll('.sv-fchip').forEach((b) => b.classList.toggle('on', b.dataset.f === f));
-    svRenderGrid();
-  };
-  const SV_SORTS = [['default', 'Most used'], ['az', 'A\u2013Z'], ['updated', 'Recently updated']];
-  window.svToggleSort = function () {
-    const i = SV_SORTS.findIndex((s) => s[0] === svState.sort);
-    svState.sort = SV_SORTS[(i + 1) % SV_SORTS.length][0];
-    const b = document.getElementById('sv-sortbtn');
-    if (b) {
-      const val = b.querySelector('.sv-sort-val');
-      const label = (SV_SORTS.find((s) => s[0] === svState.sort) || SV_SORTS[0])[1];
-      b.classList.add('sorting');
-      setTimeout(() => {
-        const v = b.querySelector('.sv-sort-val');
-        if (v) v.textContent = label;
-        b.classList.remove('sorting');
-      }, 180);
-    }
-    svRenderGrid();
-  };
-  // aurora polish 4 (fix2): feature ALL services (SERVICES order), not a hand-picked subset
-  let SV_FEATURED = SERVICES.map((s) => s.name);
-  window.svRenderSpot = function () {
-    const host = document.getElementById('sv-spot'); if (!host) return;
-    const s = SERVICES.find((x) => x.name === SV_FEATURED[svState.featured % SV_FEATURED.length]) || SERVICES[0];
-    /* featured-cycle animation: fade body out, swap, fade back in (reduced-motion safe) */
-    const rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!rm && host.dataset.spotInit === '1') {
-      host.classList.add('spot-swap');
-      setTimeout(() => host.classList.remove('spot-swap'), 300);
-    }
-    host.dataset.spotInit = '1';
-    const spotCat = (SV_CAT_LABELS.find((c) => c[0] === SV_CATS[s.name]) || ['',''])[1] || '';
-    host.innerHTML = '<div class="sv-spot-ico">' + svIcon(s, 'spotimg') + '</div>' +
-      '<div class="sv-spot-main"><div class="sv-cat">Featured' + (spotCat ? ' \u00b7 ' + esc(spotCat) : '') + '</div><div class="sv-spot-name">' + esc(s.name) + '</div>' +
-      '<div class="sv-spot-blurb">' + esc(s.blurb) + '</div>' +
-      '<div class="sv-spot-meta">' + svStatus(s) + '</div>' +
-      '<div class="sv-dots">' + SV_FEATURED.map((n, di) => '<button type="button" class="sv-dot' + (di === svState.featured % SV_FEATURED.length ? ' on' : '') + '" aria-label="Show ' + esc(n) + '" onclick="svState.featured=' + di + ';window.svRenderSpot();window.svSpotTimerReset()"></button>').join('') + '</div></div>' +
-      (s.noWeb && GUIDES[s.key]
-        ? '<a class="btn" href="#guides/' + esc(s.key) + '">Open guide</a>'
-        : s.dev
-          ? (GUIDES[s.key] ? '<a class="btn" href="#guides/' + esc(s.key) + '">Peek at guide</a>' : '')
-          : '<a class="btn" href="' + mspCfgUrl(s.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + esc(s.name) + '" onclick="window.svTrack(\'' + esc(s.name) + '\')">Open</a>') +
-      '<button type="button" class="sv-refresh" title="Next featured" aria-label="Next featured service" onclick="svState.featured++;window.svRenderSpot();window.svSpotTimerReset()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>' +
-      '<span class="sv-spot-timer" aria-hidden="true"><i></i></span>';
-  };
-  window.svRenderSpot(); window.svRenderOrbs(); window.svRenderRecent();
-  if (svcGrid) window.svRenderGrid();
-  (function svToolbar() {
-    const host = document.getElementById('sv-toolbar'); if (!host) return;
-    host.innerHTML = SV_CAT_LABELS.map((c, ci) => '<button type="button" class="sv-fchip' + (ci === 0 ? ' on' : '') + '" data-f="' + c[0] + '" onclick="window.svSetFilter(\'' + c[0] + '\')">' + c[1] + '</button>').join('') +
-      '<button type="button" class="sv-fchip sv-sort" id="sv-sortbtn" onclick="window.svToggleSort()" title="Cycle sort order"><span class="sv-sort-ico"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg></span><span class="sv-sort-lbl">SORT</span><span class="sv-sort-val">Most used</span><span class="sv-sort-car">\u25BE</span></button>';
-  })();
-  // OPT: rotate the spotlight only while the Services tab is visible (resettable; paused for reduced motion)
-  // aurora polish 4 (fix2): progress-slider timer — rAF drives the bar width via performance.now() deltas
-  let svSpotTimer = null;
-  const SV_SPOT_MS = 8000;
-  window.svSpotTimerReset = function () {
-    if (svSpotTimer) { cancelAnimationFrame(svSpotTimer); svSpotTimer = null; }
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const bar0 = document.querySelector('#sv-spot .sv-spot-timer i');
-    if (bar0) bar0.style.width = '0%';
-    let t0 = performance.now();
-    const step = (now) => {
-      const p = document.getElementById('panel-services');
-      if (document.hidden || (p && p.hidden)) { svSpotTimer = null; return; } // stop; setTab restarts on entry
-      else {
-        const el = Math.min(SV_SPOT_MS, now - t0);
-        const bar = document.querySelector('#sv-spot .sv-spot-timer i');
-        if (bar) bar.style.width = (el / SV_SPOT_MS) * 100 + '%';
-        if (el >= SV_SPOT_MS) { svState.featured++; window.svRenderSpot(); window.svSpotTimerReset(); return; }
-      }
-      svSpotTimer = requestAnimationFrame(step);
-    };
-    svSpotTimer = requestAnimationFrame(step);
-  };
-  window.svSpotTimerReset();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && window.currentTab === 'services') window.svSpotTimerReset(); });
-  // service update dates (for the 'Recently updated' sort) — /api/updates is SWR-cached 30min server-side
-  fetch('/api/updates').then((r) => (r.ok ? r.json() : null)).then((d) => {
-    ((d && d.updates) || []).forEach((u) => {
-      if (!u || !u.service || !u.date) return;
-      const key = u.service === 'open-webui' ? 'openwebui' : u.service;
-      const prev = svState.updmap[key];
-      if (!prev || String(u.date) > String(prev)) svState.updmap[key] = u.date;
-    });
-    if (svState.sort === 'updated') svRenderGrid();
-  }).catch(() => {});
-  // OPT: one fetch instead of two — extended carries current + up24 + beats
-  apiGet('/api/status/extended').then((d) => {
-    const ms = (d && d.monitors) || [];
-    ms.forEach((m) => {
-      /* dual-key: by RAW monitor name (Kuma lowercase keys like 'jellyfin')
-         AND by resolved display name (via each service's mon fragments).
-         Fixes the case-mismatch that left every grid card stuck on
-         'Operational' with no 24h uptime. */
-      svState.monmap[m.name] = !!m.current;
-      svState.upmap[m.name] = m.up24;
-      const hit = SERVICES.find((s) => (s.mon || []).some((k) => String(m.name || '').toLowerCase().indexOf(k) >= 0));
-      if (hit) {
-        svState.monmap[hit.name] = !!m.current;
-        svState.upmap[hit.name] = m.up24;
-      }
-    });
-    window.svRenderSpot(); window.svRenderOrbs(); window.svRenderGrid(); window.svUpsum();
-  }).catch(() => { svState.statusError = true; window.svRenderSpot(); window.svRenderOrbs(); window.svRenderGrid(); });
-  // suggest dialog wiring (native <dialog>: Esc + backdrop-click close)
-  window.openSuggestDialog = function () { const d = document.getElementById('sg-dialog'); if (d && !d.open) d.showModal(); };
-
-  /* ===== Referrals: recommend-a-friend (Tier 2) ===== */
-  window.openReferralDialog = function () {
-    const d = document.getElementById('rf-dialog');
-    if (!d) return;
-    d.showModal();
-    rfRefreshList();
-  };
-  function rfRefreshList() {
-    const host = document.getElementById('rf-list');
-    if (!host) return Promise.resolve();
-    return fetch('/api/referral').then((r) => (r.ok ? r.json() : { referrals: [] })).then((d) => {
-      const list = (d && d.referrals) || [];
-      if (!list.length) { host.hidden = true; host.innerHTML = ''; return; }
-      const dot = { pending: 'var(--gold)', approved: 'var(--up)', created: 'var(--up)', declined: 'var(--down)' };
-      host.hidden = false;
-      host.innerHTML = '<p class="rf-cap">Your referrals</p>' + list.map((r) =>
-        '<div class="rf-row"><span class="rf-dot" style="background:' + (dot[r.status] || 'var(--text-dim)') + '"></span>' +
-        '<span class="rf-name">' + esc(r.name) + '</span><span class="rf-svc">' + esc(r.service) + '</span>' +
-        '<span class="rf-status">' + esc(r.status) + '</span></div>').join('');
-    }).catch(() => {});
-  }
-  (function () {
-    const d = document.getElementById('rf-dialog');
-    if (!d) return;
-    const x = document.getElementById('rf-close');
-    if (x) x.addEventListener('click', function () { d.close(); });
-    let down = null;
-    d.addEventListener('pointerdown', function (e) { down = e.target; });
-    d.addEventListener('click', function (e) { if (down === d && e.target === d) d.close(); down = null; });
-    const f = document.getElementById('rff');
-    if (f) f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      const btn = document.getElementById('rf-submit');
-      const name = document.getElementById('rf-name').value;
-      const service = document.getElementById('rf-service').value;
-      const note = document.getElementById('rf-note').value;
-      if (!name.trim() || !service.trim()) return;
-      btn.disabled = true; btn.textContent = 'Sending…';
-      fetch('/api/referral', { method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name: name, service: service, note: note }) })
-        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-        .then(function (res) {
-          btn.disabled = false; btn.textContent = 'Send recommendation';
-          if (res.ok) {
-            f.reset();
-            rfRefreshList();
-            const n = document.getElementById('rf-list');
-            if (n) { n.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
-          } else {
-            btn.textContent = (res.j && res.j.error === 'too many pending referrals')
-              ? 'Too many pending — wait for review' : 'Failed — try again';
-            setTimeout(function () { btn.textContent = 'Send recommendation'; }, 3200);
-          }
-        })
-        .catch(function () { btn.disabled = false; btn.textContent = 'Failed — try again'; });
-    });
-  })();
-
-  (function () {
-    const sgd = document.getElementById('sg-dialog');
-    if (!sgd) return;
-    const sx = document.getElementById('sg-close');
-    if (sx) sx.addEventListener('click', function () { sgd.close(); });
-    let sgdDown = null;
-    sgd.addEventListener('pointerdown', function (e) { sgdDown = e.target; });
-    sgd.addEventListener('click', function (e) { if (e.target === sgd && sgdDown === sgd) sgd.close(); });
-  })();
-  // header live-summary pill (hidden until status lands = honest no-data)
-  window.svUpsum = function () {
-    const pill = document.getElementById('sv-upsum'); const txt = document.getElementById('sv-upsum-txt');
-    if (!pill || !txt) return;
-    if (!Object.keys(svState.monmap).length) return; /* no status data yet: keep hidden, never fake 'N/N LIVE' */
-    const live = SERVICES.filter(function (s) { return !s.dev; });
-    const up = live.filter(function (s) { return svIsUp(s.name); }).length;
-    const soon = SERVICES.length - live.length;
-    const nums = live.map(function (s) { return parseFloat(svUp24(s.name)); }).filter(function (n) { return !isNaN(n); });
-    const avg = nums.length ? (nums.reduce(function (a, b) { return a + b; }, 0) / nums.length).toFixed(1) : null;
-    txt.innerHTML = up + ' live' + (soon ? ' \u00b7 ' + soon + ' soon' : '') + (avg ? '<span class="sv-us-avg"> \u00b7 ' + avg + '% 24h</span>' : '');
-    pill.hidden = false;
-  };
-  window.svUpsum();
   // ===== AURORA HOME (hm*) — Home tab rebuild (Home-11 "Everything", .oc-tmp/mockups/home.html) =====
   const hmJF = () => ((window.MSP_CFG && window.MSP_CFG.moonfin) || 'https://aiostreams.mysweetpea.cc') + '/jellyfin';
   const hmJF_ITEM = '#guides/moonfin';   // fallback; data-msp-item opens the title in the web player
@@ -7522,6 +7350,82 @@ html:not([data-theme="light"]) #guide-nav .svc-guide-chip.isdev img[src$="/affin
 .dash-footer .footer-col a{display:inline-flex;align-items:center;min-height:24px}
 .ob-link{padding:3px 0}
 .ct3-mail{display:inline-flex;align-items:center;min-height:24px}
+</style>
+
+<style id="services-stage-20261218">
+/* ===== SERVICES — "The Stage" redesign (chosen design B, 2026-12-18) ===== */
+#panel-services .svb-head{padding:2px 2px 0}
+#panel-services .svb-title{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(2.1rem,4.4vw,3rem);line-height:1.03;letter-spacing:-.01em;margin:6px 0 0;color:var(--text)}
+#panel-services .svb-sub{color:var(--text-dim);font-size:.92rem;max-width:64ch;margin:10px 0 0;line-height:1.55}
+#panel-services .svb-grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:stretch;margin-top:18px}
+#panel-services .svb-list{padding:8px;display:flex;flex-direction:column;gap:2px;border-radius:var(--radius);min-width:0}
+#panel-services .svb-lhead{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--text-dim)}
+#panel-services .svb-lhead span:last-child{opacity:.75}
+#panel-services .svb-items{display:flex;flex-direction:column;gap:2px}
+#panel-services .svb-item{display:flex;align-items:center;gap:11px;width:100%;padding:8px 10px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--text);opacity:.72;font:inherit;cursor:pointer;text-align:left;transition:background .16s,opacity .16s,border-color .16s}
+#panel-services .svb-item:hover{opacity:1;background:var(--v-soft)}
+#panel-services .svb-item:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+#panel-services .svb-item.on{opacity:1;background:linear-gradient(135deg,var(--v-soft),var(--c-soft));border-color:var(--border-primary)}
+#panel-services .svb-item .svb-ico{width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;background:linear-gradient(145deg,rgba(139,126,246,.14),rgba(69,214,200,.07));border:1px solid var(--border)}
+#panel-services .svb-item .svb-ico img{width:60%;height:60%;object-fit:contain}
+#panel-services .svb-nm{font-family:'Instrument Serif',Georgia,serif;font-size:1.3rem;line-height:1;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#panel-services .svb-go{margin-left:auto;font-size:.8rem;color:var(--sage);opacity:0;transform:translateX(-4px);flex:none;transition:opacity .16s,transform .16s}
+#panel-services .svb-item:hover .svb-go,#panel-services .svb-item.on .svb-go{opacity:1;transform:none}
+#panel-services .svb-stage{min-height:470px;padding:30px 32px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;min-width:0}
+#panel-services .svb-stage::before{content:'';position:absolute;right:-110px;top:-130px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,var(--v-soft),transparent 66%);pointer-events:none}
+#panel-services .svb-empty{position:relative;text-align:center;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#panel-services .svb-empty svg{width:40px;height:40px;color:var(--sage);opacity:.8;margin-bottom:4px}
+#panel-services .svb-empty h4{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:2rem;margin:0}
+#panel-services .svb-empty p{color:var(--text-dim);font-size:.86rem;max-width:36ch;margin:0}
+#panel-services .svb-detail{position:relative}
+#panel-services .svb-detail.in{animation:none}
+#panel-services .svb-detail.in>*{animation:svbIn .4s cubic-bezier(.16,1,.3,1) both}
+#panel-services .svb-detail.in>*:nth-child(2){animation-delay:.05s}
+#panel-services .svb-detail.in>*:nth-child(3){animation-delay:.1s}
+#panel-services .svb-detail.in>*:nth-child(4){animation-delay:.15s}
+@keyframes svbIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+#panel-services .svb-top{display:flex;align-items:center;gap:16px}
+#panel-services .svb-ico-lg{width:72px;height:72px;border-radius:20px;flex:none;display:grid;place-items:center;background:linear-gradient(145deg,rgba(139,126,246,.14),rgba(69,214,200,.07));border:1px solid var(--border)}
+#panel-services .svb-ico-lg img{width:60%;height:60%;object-fit:contain}
+#panel-services .svb-cat{display:block;margin-bottom:5px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.6rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--sage)}
+#panel-services .svb-id h4{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:2.6rem;line-height:.95;letter-spacing:-.005em;margin:0}
+#panel-services .svb-desc{margin-top:18px;max-width:62ch}
+#panel-services .svb-lede{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.7rem;line-height:1.16;letter-spacing:-.005em;color:var(--text);margin:0;text-wrap:balance}
+#panel-services .svb-sub2{font-size:.88rem;line-height:1.55;color:var(--text-dim);margin:9px 0 0;max-width:56ch;text-wrap:pretty}
+#panel-services .svb-cols{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.28fr);gap:24px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+#panel-services .svb-k{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.6rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--text-dim);opacity:.85;margin:0 0 8px}
+#panel-services .svb-num{list-style:none;display:flex;flex-direction:column;margin:0;padding:0}
+#panel-services .svb-num li{display:flex;gap:11px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--border);font-size:.84rem;line-height:1.4;color:var(--text);text-wrap:pretty}
+#panel-services .svb-num li:last-child{border-bottom:0;padding-bottom:0}
+#panel-services .svb-num .n{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.6rem;font-weight:700;letter-spacing:.08em;color:var(--text-dim);opacity:.8;flex:none;width:15px}
+#panel-services .svb-why{border-left:1px solid var(--border);padding-left:22px}
+#panel-services .svb-alt{font-size:.78rem;line-height:1.5;color:var(--text-dim);margin:0 0 11px;text-wrap:pretty}
+#panel-services .svb-alt .lbl{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.6rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--text-faint);margin-right:7px}
+#panel-services .svb-alt s{text-decoration-color:var(--text-faint);color:var(--text-dim)}
+#panel-services .svb-ben{list-style:none;display:flex;flex-direction:column;gap:8px;margin:0;padding:0}
+#panel-services .svb-ben li{position:relative;padding-left:19px;font-size:.84rem;line-height:1.45;color:var(--text);text-wrap:pretty}
+#panel-services .svb-ben li::before{content:'';position:absolute;left:0;top:4px;width:9px;height:5px;border-left:1.5px solid var(--sage);border-bottom:1.6px solid var(--sage);transform:rotate(-45deg)}
+#panel-services .svb-detail .sv-guide-cta{margin-top:20px;padding-top:16px;border-top:1px solid var(--border);display:flex}
+#panel-services .svb-cta{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:.82rem;font-weight:600;padding:10px 20px;border-radius:12px;border:0;cursor:pointer;background:linear-gradient(135deg,#6A5BE0,#5443C4);color:#fff;box-shadow:0 8px 22px rgba(84,67,196,.34);transition:transform .15s,filter .15s}
+#panel-services .svb-cta:hover{transform:translateY(-1px);filter:brightness(1.06)}
+@media (max-width:760px){
+  #panel-services .svb-grid{grid-template-columns:1fr}
+  #panel-services .svb-lhead{display:none}
+  #panel-services .svb-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  #panel-services .svb-item{padding:7px 8px;gap:7px}
+  #panel-services .svb-item .svb-ico{width:28px;height:28px;border-radius:9px}
+  #panel-services .svb-nm{font-size:1.02rem}
+  #panel-services .svb-go{display:none}
+  #panel-services .svb-stage{min-height:0;padding:22px 18px}
+  #panel-services .svb-stage:not(.has-detail){display:none}
+  #panel-services .svb-id h4{font-size:2rem}
+  #panel-services .svb-lede{font-size:1.35rem}
+  #panel-services .svb-cols{grid-template-columns:1fr;gap:18px}
+  #panel-services .svb-why{border-left:0;padding-left:0;border-top:1px solid var(--border);padding-top:14px}
+  #panel-services .svb-alt .lbl{display:block;margin-bottom:2px;margin-right:0}
+  #panel-services .svb-cta{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){#panel-services .svb-detail.in>*{animation:none}}
 </style>
 
 </body></html>
