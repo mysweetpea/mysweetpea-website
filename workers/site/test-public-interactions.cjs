@@ -159,8 +159,11 @@ test('redemption POST aborts and recovers after 15s', async () => {
   const timers = fakeTimers(), calls = [];
   const btn = element('button');
   const values = { 'rc-code': 'PEA-ABCDEFGH', 'rc-name': 'Pea', 'rc-email': 'p@example.com', 'rc-username': 'pea' };
+  const rj = src.indexOf(' function readJson(r)');
+  assert.ok(rj > 0, 'readJson helper missing from redeem-page.js');
+  const readJsonSrc = src.slice(rj, src.indexOf('\n', rj));
   new Function('btn', 'document', 'window', 'fetch', 'setTimeout', 'clearTimeout',
-    `var endpoint = '/redeem', posting = false; function update(){} function normCode(v){return v;} ${handler}`
+    `${readJsonSrc}\nvar endpoint = '/redeem', posting = false; function update(){} function normCode(v){return v;} ${handler}`
   )(btn, { getElementById: id => ({ value: values[id] }) }, { location: {} },
     abortingFetch(calls), timers.setTimeout, timers.clearTimeout);
   btn.listeners.click[0]();
@@ -367,6 +370,16 @@ test('success countdown paints 4,3,2,1 then redirects once and stops', () => {
   assert.deepEqual(seq, ['4', '3', '2', '1', '1'], 'no 0 frame is painted');
   assert.equal(h.window.location.href, 'https://dashboard.mysweetpea.cc/');
   assert.equal(h.timers.pending.size, 0, 'interval cleared after redirect');
+});
+
+test('success redirect is pinned to the dashboard — anything else falls back', () => {
+  for (const bad of ['https://evil.example/phish', 'http://dashboard.mysweetpea.cc/', 'javascript:alert(1)', '']) {
+    const h = successHarness();
+    h.show(bad);
+    assert.equal(h.els['rc-success-go'].href, 'https://dashboard.mysweetpea.cc/', `anchor pinned for ${JSON.stringify(bad)}`);
+    for (let i = 0; i < 5; i++) for (const fn of [...h.timers.pending.values()]) fn();
+    assert.equal(h.window.location.href, 'https://dashboard.mysweetpea.cc/', `redirect pinned for ${JSON.stringify(bad)}`);
+  }
 });
 
 test('pagehide cancels the countdown and hides the dead timer line', () => {

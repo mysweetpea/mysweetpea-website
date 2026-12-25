@@ -56,7 +56,7 @@
    var seqR=++checkSeq;
    checkTimer=setTimeout(function(){
     fetch(RB+'/check-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite_code:norm})})
-    .then(function(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});})
+    .then(readJson)
     .then(function(data){if(seqR!==checkSeq)return;dbState=data.ok?'valid':'invalid';dbOk=!!data.ok;
      lhint.textContent=data.ok?'CODE VALID':'CODE REJECTED';lhint.classList.toggle('err',!data.ok);update();})
     .catch(function(){if(seqR!==checkSeq)return;dbState='error';dbOk=false;
@@ -78,7 +78,7 @@
    var seq=++checkSeq;
    checkTimer=setTimeout(function(){
     fetch(RB+'/check-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite_code:norm})})
-    .then(function(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});})
+    .then(readJson)
     .then(function(data){if(seq!==checkSeq)return;dbState=data.ok?'valid':'invalid';dbOk=!!data.ok;
      lhint.textContent=data.ok?'CODE VALID':'CODE REJECTED';lhint.classList.toggle('err',!data.ok);update();})
     .catch(function(){if(seq!==checkSeq)return;dbState='error';dbOk=false;
@@ -129,6 +129,7 @@
   lcount.textContent=cl.length+' / 11 CHARACTERS';
   metaRow(pre,tail,complete,full);
   update();
+  if(full)checkUsername();
  }
  function normalizeValue(){
   input.value = normCode(input.value);
@@ -139,6 +140,7 @@
  document.getElementById('ledger').addEventListener('click',function(){input.focus();});
 
  /* === Username checks (shape + live availability) ==================== */
+ function readJson(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}
  var availTimer=null,availSeq=0,availFor='';
  function paintUsernameChecks(){
   var el=document.getElementById('rc-username');if(!el)return;
@@ -163,13 +165,16 @@
   if(availFor!==v){availFor=v;usernameFree=null;availErr=false;availSeq++;clearTimeout(availTimer);}
   if(!valid('username',v)){paintUsernameChecks();update();return;}
   if(usernameFree!==null){paintUsernameChecks();update();return;}
+  /* no invite code yet -> the webhook cannot answer about the username; asking
+     now would record a bogus 'could not check' (and satisfy the gate) */
+  if(!codeValidFull(document.getElementById('rc-code').value)){paintUsernameChecks();update();return;}
   clearTimeout(availTimer);
   availTimer=setTimeout(function(){
    if(availFor!==v)return;
    var seq=++availSeq;
    var code=normCode(document.getElementById('rc-code').value);
    fetch(RB+'/check-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite_code:code,username:v})})
-   .then(function(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});})
+   .then(readJson)
    .then(function(data){if(seq!==availSeq)return;
     if(data&&data.username_taken===true){usernameFree=false;availErr=false;}
     else if(data&&data.username_taken===false){usernameFree=true;availErr=false;}
@@ -226,7 +231,7 @@
  var successTimer=null;
  function showSuccess(redirect){
   /* the redirect comes from the webhook response — pin it to our dashboard */
-  try{var ru=new URL(redirect||'',location.href);if(ru.protocol!=='https:'||ru.hostname!=='dashboard.mysweetpea.cc')redirect='';}catch(e){redirect='';}
+  try{var ru=new URL(redirect||'',window.location.href);if(ru.protocol!=='https:'||ru.hostname!=='dashboard.mysweetpea.cc')redirect='';}catch(e){redirect='';}
   redirect=redirect||'https://dashboard.mysweetpea.cc/';
   var sc=document.getElementById('rc-success');
   if(!sc){window.location.href=redirect;return;}
@@ -265,7 +270,7 @@
   var aborter=typeof AbortController!=='undefined'?new AbortController():null,timedOut=false;
   var abortTimer=setTimeout(function(){timedOut=true;if(aborter)aborter.abort();},15000);
   btn.disabled=true;btn.classList.add('loading');btn.textContent='Creating account…';
-  fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:aborter?aborter.signal:undefined}).then(function(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}).then(function(result){clearTimeout(abortTimer);if(!result.ok)throw new Error(result.msg||'Could not create account');showSuccess(result.redirect);}).catch(function(e){clearTimeout(abortTimer);posting=false;btn.disabled=false;btn.classList.remove('loading');var msg=timedOut?'Request timed out — try again':(e.message||'Try again');btn.textContent=timedOut?msg:'Try again';if(typeof window.showToast==='function'){try{window.showToast(msg,'error');}catch(_e){}}setTimeout(function(){btn.textContent='Create MySweetPea Account';update();},3000);});
+  fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:aborter?aborter.signal:undefined}).then(readJson).then(function(result){clearTimeout(abortTimer);if(!result.ok)throw new Error(result.msg||'Could not create account');showSuccess(result.redirect);}).catch(function(e){clearTimeout(abortTimer);posting=false;btn.disabled=false;btn.classList.remove('loading');var msg=timedOut?'Request timed out — try again':(e.message||'Try again');btn.textContent=timedOut?msg:'Try again';if(typeof window.showToast==='function'){try{window.showToast(msg,'error');}catch(_e){}}setTimeout(function(){btn.textContent='Create MySweetPea Account';update();},3000);});
  });
  paint();
 
