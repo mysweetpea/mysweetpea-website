@@ -131,7 +131,7 @@
   metaRow(pre,tail,complete,full);
   update();
   if(full)checkUsername();
-  else if(availFor){availFor='';usernameFree=null;availErr=false;availSeq++;clearTimeout(availTimer);paintUsernameChecks();}
+  else if(availFor){resetAvailability('');paintUsernameChecks();}
  }
  function normalizeValue(){
   input.value = normCode(input.value);
@@ -143,6 +143,7 @@
 
  /* === Username checks (shape + live availability) ==================== */
   var availTimer=null,availSeq=0,availFor='';
+ function resetAvailability(nextFor){availFor=nextFor;usernameFree=null;availErr=false;availSeq++;clearTimeout(availTimer);}
  function paintUsernameChecks(){
   var el=document.getElementById('rc-username');if(!el)return;
   var v=el.value.trim();
@@ -156,7 +157,7 @@
     var t=c.querySelector('.uc-text');
     var codeEl=document.getElementById('rc-code');
     var codeOk=!!(codeEl&&codeValidFull(normCode(codeEl.value)));
-    var text;
+    let text;
     if(usernameFree===true)text='That username is free';
     else if(usernameFree===false)text='That username is taken';
     else if(!(rules.len&&rules.underscore))text='Availability is checked as you type';
@@ -171,7 +172,7 @@
   var v=el.value.trim();
   /* value changed -> drop the old verdict at once (a stale "is free" chip on a
      new name, and a submit gate still trusting it, is the bug this prevents) */
-  if(availFor!==v){availFor=v;usernameFree=null;availErr=false;availSeq++;clearTimeout(availTimer);}
+  if(availFor!==v)resetAvailability(v);
   if(!valid('username',v)){paintUsernameChecks();update();return;}
   if(usernameFree!==null){paintUsernameChecks();update();return;}
   /* no invite code yet -> the webhook cannot answer about the username; asking
