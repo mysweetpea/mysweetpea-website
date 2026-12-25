@@ -4443,7 +4443,7 @@ function mspSessionBanner() {
                 '<div class="pf-pw-head"><div><div class="pf-gtitle">Password</div><p class="pf-ghint">Leave this alone unless you want a new password.</p></div><button type="button" class="pf-pw-toggle" id="pf-pw-toggle" aria-expanded="false" aria-controls="pf-pw-body">Change password</button></div>' +
                 '<div class="pf-pw-body" id="pf-pw-body" hidden>' +
                   '<div class="pwf pf-pwgrid">' +
-                    '<div><label for="pw-new">New password</label><span class="pw-wrap"><input type="password" id="pw-new" autocomplete="new-password" minlength="12" aria-describedby="pw-req-t"/>' + eyeBtn('pw-new') + '</span><span class="pw-req" id="pw-req"><span id="pw-req-t">At least 12 characters</span><span id="pw-req-c"></span></span><span class="sr-only" id="pw-req-live" aria-live="polite"></span><span class="pw-meter" aria-hidden="true"><i id="pw-meter-bar"></i></span></div>' +
+                    '<div><label for="pw-new">New password</label><span class="pw-wrap"><input type="password" id="pw-new" autocomplete="new-password" minlength="7" aria-describedby="pw-req-t"/>' + eyeBtn('pw-new') + '</span><span class="pw-req" id="pw-req"><span id="pw-req-t">At least 7 characters</span><span id="pw-req-c"></span></span><span class="sr-only" id="pw-req-live" aria-live="polite"></span><span class="pw-meter" aria-hidden="true"><i id="pw-meter-bar"></i></span></div>' +
                     '<div><label for="pw-confirm">Confirm new password</label><span class="pw-wrap"><input type="password" id="pw-confirm" autocomplete="new-password"/>' + eyeBtn('pw-confirm') + '</span><span class="pw-req" id="pw-match" aria-live="polite">Must match new password</span></div>' +
                   '</div>' +
                 '</div>' +
@@ -4476,7 +4476,7 @@ function mspSessionBanner() {
     const liveReq = document.getElementById('pw-req-live');
     const match = document.getElementById('pw-match');
     const meterBar = document.getElementById('pw-meter-bar');
-    const PW_MIN = 12;
+    const PW_MIN = 7;
     const UN_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
     const orig = { email: (me.email || ''), username: String(me.username || '').toLowerCase() };
     let posting = false;

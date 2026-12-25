@@ -4,7 +4,7 @@
     binding would die silently) — bail with a loud console warn instead */
  if(!btn||!document.getElementById('ledger')||!document.getElementById('lcells')||!document.getElementById('lcount')||!document.getElementById('lhint')||!document.querySelector('.redeem-code-group')){console.warn('[msp] redeem: required DOM missing — redeem wiring skipped');return;}
  var fields={'rc-code':'code','rc-username':'username'};
- function valid(type,v){v=v.trim();if(type==='code')return /^(PEA|FAM)-[A-Z0-9]{8}$/.test(v.toUpperCase());if(type==='username')return /^[A-Za-z0-9_]{3,30}$/.test(v);if(type==='password')return typeof v==='string'&&v.length>=12&&v.length<=200;return false;}
+ function valid(type,v){v=v.trim();if(type==='code')return /^(PEA|FAM)-[A-Z0-9]{8}$/.test(v.toUpperCase());if(type==='username')return /^[A-Za-z0-9_]{3,30}$/.test(v);if(type==='password')return typeof v==='string'&&v.length>=7&&v.length<=200;return false;}
  function normCode(v){var c=v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11);return c.length>=3?c.slice(0,3)+'-'+c.slice(3):c;}
  function readJson(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}
  /* submit gates on the LIVE DB verdict for the code: valid only when the
@@ -198,7 +198,7 @@
  function paintPasswordChecks(){
   var pw=document.getElementById('rc-password'),pw2=document.getElementById('rc-password2');
   if(!pw)return;
-  var rules={plen:pw.value.length>=12,match:!!(pw2&&pw2.value.length>0&&pw.value===pw2.value)};
+  var rules={plen:pw.value.length>=7,match:!!(pw2&&pw2.value.length>0&&pw.value===pw2.value)};
   document.querySelectorAll('#rc-password-checks .uc-item, #rc-password2-checks .uc-item').forEach(function(c){
    var k=c.getAttribute('data-uc');if(!(k in rules))return;
    var ok=!!rules[k];c.classList.toggle('ok',ok);

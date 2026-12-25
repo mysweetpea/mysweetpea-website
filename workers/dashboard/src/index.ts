@@ -1817,7 +1817,7 @@ button:disabled{opacity:.5;cursor:default}
         const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
         const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
         if (!currentPassword || !newPassword) return json({ error: 'Both fields are required.' }, 400);
-        if (newPassword.length < 12) return json({ error: 'New password must be at least 12 characters.' }, 400);
+        if (newPassword.length < 7) return json({ error: 'New password must be at least 7 characters.' }, 400);
 
         // rate limit: 5 attempts per hour (counter increments even on failure)
         const rlKey = `rl:pw:${sess.sub}`;
