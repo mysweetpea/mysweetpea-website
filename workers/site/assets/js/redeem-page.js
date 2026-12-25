@@ -5,7 +5,7 @@
     binding would die silently) — bail with a loud console warn instead */
  if(!btn||!document.getElementById('ledger')||!document.getElementById('lcells')||!document.getElementById('lcount')||!document.getElementById('lhint')||!document.querySelector('.redeem-code-group')){console.warn('[msp] redeem: required DOM missing — redeem wiring skipped');return;}
  var fields={'rc-code':'code','rc-username':'username'};
- function valid(type,v){v=v.trim();if(type==='code')return /^(PEA|FAM)-[A-Z0-9]{8}$/.test(v.toUpperCase());if(type==='username')return /^[A-Za-z0-9_]{3,30}$/.test(v);if(type==='password')return typeof v==='string'&&v.length>=PW_MIN&&v.length<=200;return false;}
+ function valid(type,v){if(type==='password')return typeof v==='string'&&v.length>=PW_MIN&&v.length<=200;v=v.trim();if(type==='code')return /^(PEA|FAM)-[A-Z0-9]{8}$/.test(v.toUpperCase());if(type==='username')return /^[A-Za-z0-9_]{3,30}$/.test(v);return false;}
  function normCode(v){var c=v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11);return c.length>=3?c.slice(0,3)+'-'+c.slice(3):c;}
  function readJson(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}
  /* submit gates on the LIVE DB verdict for the code: valid only when the
@@ -236,8 +236,10 @@
   var el=document.getElementById(id);if(!el)return;
   el.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();if(!btn.disabled&&!posting)btn.click();});
  });
- var plenItem=document.querySelector('#rc-password-checks [data-uc="plen"]');
- if(plenItem&&plenItem.lastChild&&plenItem.lastChild.nodeType===3)plenItem.lastChild.nodeValue=' At least '+PW_MIN+' characters';
+ var plenItem=document.querySelector('#rc-password-checks [data-uc="plen"] .uc-text');
+ if(plenItem)plenItem.textContent='At least '+PW_MIN+' characters';
+ var pwInput=document.getElementById('rc-password');
+ if(pwInput)pwInput.placeholder='At least '+PW_MIN+' characters';
  paintUsernameChecks();paintPasswordChecks();
 
  /* === Success screen: account ready -> 5s countdown -> dashboard ===== */
