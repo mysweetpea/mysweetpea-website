@@ -7,10 +7,11 @@
     var ENDPOINTS = { donationRequest: WEBHOOK_BASE + '/donation-request', sweetPeaRequest: WEBHOOK_BASE + '/sweetpea-request' };
     var WALLETS = { monero: 'Coming Soon', bitcoin: 'Coming Soon' };
     var chosenCrypto = '';
+    var WHY_MIN = 20; /* 'why you' note minimum — drives valid() AND the live rule line */
     function valid(type, value) {
         value = value.trim();
         if (type === 'name') return value.length >= 2;
-        if (type === 'why') return value.length >= 20; /* 'why you' note: a real sentence, not a shrug */
+        if (type === 'why') return value.length >= WHY_MIN; /* 'why you' note: a real sentence, not a shrug */
         if (type === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
         if (type === 'username') return /^[A-Za-z0-9_]{3,}$/.test(value);
         if (type === 'tx') {
@@ -72,14 +73,27 @@
     var spMsg = document.getElementById('sp-message');
     /* The textarea silently stopped accepting keystrokes at 500 characters —
        a real tester spent minutes assuming the field was broken. Show the
-       budget from the first character, and turn amber as it runs out. */
+       budget from the first character, turn amber as it runs out, and state
+       the 20-character minimum as a live rule (it is the rule people fail). */
     function syncWhyCount() {
         var el = document.getElementById('sp-message-count');
         if (!spMsg || !el) return;
-        var n = spMsg.value.length, max = Number(spMsg.getAttribute('maxlength')) || 500;
-        el.firstChild.textContent = String(n);
-        el.classList.toggle('is-near', n >= max * 0.9);
-        el.classList.toggle('is-full', n >= max);
+        var raw = spMsg.value.length, n = spMsg.value.trim().length;
+        var max = Number(spMsg.getAttribute('maxlength')) || 500;
+        var num = el.querySelector('.scount-n');
+        if (num) num.textContent = String(raw);
+        var rule = document.getElementById('sp-message-rule');
+        var more = document.getElementById('sp-message-more');
+        var met = n >= WHY_MIN;
+        if (more) more.textContent = met || !n ? '' : ' · ' + (WHY_MIN - n) + ' more to go';
+        if (rule) {
+            rule.classList.toggle('ok', met);
+            var ico = rule.querySelector('.uc-icon');
+            if (ico) ico.textContent = met ? '✓' : '×';
+        }
+        el.classList.toggle('is-met', met);
+        el.classList.toggle('is-near', raw >= max * 0.9);
+        el.classList.toggle('is-full', raw >= max);
     }
     if (spMsg) {
         spMsg.addEventListener('input', syncWhyCount);

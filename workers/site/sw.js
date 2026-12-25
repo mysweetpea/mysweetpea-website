@@ -4,7 +4,7 @@
    without this the SW dropped every response header and pages served through it
    ran WITHOUT a Content-Security-Policy. */
 
-const CACHE = 'mysweetpea-h033af83e';
+const CACHE = 'mysweetpea-h9b153e97';
 const CORE = [
         '/assets/js/services-page.js?v=hcced9488',
         '/assets/js/site-data.js?v=hdc6eff34',
@@ -12,7 +12,7 @@ const CORE = [
         '/assets/js/redeem-page.js?v=h38267321',
         '/assets/js/status-page.js?v=ha11d1f26',
         '/assets/js/about-page.js?v=h92d070a5',
-        '/assets/js/form-page.js?v=hb5cbfe52',
+        '/assets/js/form-page.js?v=h1200053e',
         '/assets/js/changelog-page.js?v=hffd54142',
         '/assets/js/support-page.js?v=h32bcd4cc',
         '/assets/css/type-tokens.css?v=h6e396228',
@@ -21,7 +21,7 @@ const CORE = [
   '/index.html',
   '/assets/css/fonts.css?v=h6b17b99d',
   '/assets/css/site.css?v=h72f28212',
-  '/assets/css/premium.css?v=hcda732c0',
+  '/assets/css/premium.css?v=hc86f937c',
   '/assets/css/home.css?v=h9eb357b0',
   '/assets/css/changelog.css?v=hcbf30dfb',
   '/assets/css/donate.css?v=h6ad33ac1',

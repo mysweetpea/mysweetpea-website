@@ -4358,3 +4358,38 @@ body[data-page='form'] .access-choice-card.selected .access-choice-cta {
     border: 1px solid rgba(120, 84, 34, 0.35);
     box-shadow: 0 6px 16px rgba(122, 90, 32, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
+
+/* ==========================================================================
+   form: "Why you" requirement line (2026-12-25)
+   The 20-character minimum was buried as "at least 20" at 72% opacity next to
+   a running counter — members could not tell why Submit stayed disabled.
+   The rule is now stated first as a live checklist item (uc-item) with a
+   ✓/× badge and an "N more to go" tail; the 500-char budget sits on the right.
+   ========================================================================== */
+body[data-page='form'] .tier-form-panel .scount {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    white-space: normal;
+}
+body[data-page='form'] .tier-form-panel .scount-rule { gap: 6px; color: var(--text-dim, #9BA1C7); }
+body[data-page='form'] .tier-form-panel .scount-rule.ok { color: var(--sage); }
+body[data-page='form'] .tier-form-panel .scount-more { color: var(--f-gold); }
+body[data-page='form'] .tier-form-panel .scount-rule.ok .scount-more { color: inherit; }
+body[data-page='form'] .tier-form-panel .scount-budget {
+    margin-left: auto;
+    white-space: nowrap;
+    color: var(--text-faint, #7E85AE);
+}
+@media (max-width: 640px) {
+    /* wrapped onto its own line at phone widths — left-align it under the rule */
+    body[data-page='form'] .tier-form-panel .scount-budget { margin-left: 0; }
+}
+body[data-page='form'] .tier-form-panel .scount.is-near .scount-budget { color: #E8B463; }
+body[data-page='form'] .tier-form-panel .scount.is-full .scount-budget { color: #E88A8A; }
+[data-theme='light'] body[data-page='form'] .tier-form-panel .scount.is-near,
+[data-theme='light'] body[data-page='form'] .tier-form-panel .scount.is-near .scount-n,
+[data-theme='light'] body[data-page='form'] .tier-form-panel .scount.is-near .scount-budget { color: var(--f-gold); }
+[data-theme='light'] body[data-page='form'] .tier-form-panel .scount.is-full,
+[data-theme='light'] body[data-page='form'] .tier-form-panel .scount.is-full .scount-n,
+[data-theme='light'] body[data-page='form'] .tier-form-panel .scount.is-full .scount-budget { color: var(--error); }
