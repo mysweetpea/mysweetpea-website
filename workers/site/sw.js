@@ -4,7 +4,7 @@
    without this the SW dropped every response header and pages served through it
    ran WITHOUT a Content-Security-Policy. */
 
-const CACHE = 'mysweetpea-h5d581038';
+const CACHE = 'mysweetpea-h373e82b2';
 const CORE = [
         '/assets/js/services-page.js?v=hcced9488',
         '/assets/js/site-data.js?v=hdc6eff34',
@@ -21,7 +21,7 @@ const CORE = [
   '/index.html',
   '/assets/css/fonts.css?v=h6b17b99d',
   '/assets/css/site.css?v=h1b6078b9',
-  '/assets/css/premium.css?v=h8cd5d53f',
+  '/assets/css/premium.css?v=h5008f9b6',
   '/assets/css/home.css?v=hf5d7f792',
   '/assets/css/changelog.css?v=h96217abf',
   '/assets/css/donate.css?v=h48b928d9',
