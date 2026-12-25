@@ -6,6 +6,7 @@
  var fields={'rc-code':'code','rc-username':'username'};
  function valid(type,v){v=v.trim();if(type==='code')return /^(PEA|FAM)-[A-Z0-9]{8}$/.test(v.toUpperCase());if(type==='username')return /^[A-Za-z0-9_]{3,30}$/.test(v);if(type==='password')return typeof v==='string'&&v.length>=12&&v.length<=200;return false;}
  function normCode(v){var c=v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11);return c.length>=3?c.slice(0,3)+'-'+c.slice(3):c;}
+ function readJson(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}
  /* submit gates on the LIVE DB verdict for the code: valid only when the
     check completed OK. Pending/error states keep the button disabled (the
     ledger hint tells the user why). */
@@ -140,8 +141,7 @@
  document.getElementById('ledger').addEventListener('click',function(){input.focus();});
 
  /* === Username checks (shape + live availability) ==================== */
- function readJson(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}
- var availTimer=null,availSeq=0,availFor='';
+  var availTimer=null,availSeq=0,availFor='';
  function paintUsernameChecks(){
   var el=document.getElementById('rc-username');if(!el)return;
   var v=el.value.trim();
@@ -153,7 +153,9 @@
    var icon=c.querySelector('.uc-icon');if(icon)icon.textContent=ok?'✓':'×';
    if(k==='available'){
     var t=c.querySelector('.uc-text');
-    if(t)t.textContent=usernameFree===true?'That username is free':usernameFree===false?'That username is taken':((rules.len&&rules.underscore)?(availErr?'Could not check availability — type to retry':'Checking availability…'):'Availability is checked as you type');
+    var codeEl=document.getElementById('rc-code');
+    var codeOk=!!(codeEl&&codeValidFull(normCode(codeEl.value)));
+    if(t)t.textContent=usernameFree===true?'That username is free':usernameFree===false?'That username is taken':((rules.len&&rules.underscore)?(availErr?'Could not check availability — type to retry':(codeOk?'Checking availability…':'Enter your invite code to check availability')):'Availability is checked as you type');
    }
   });
  }
@@ -167,7 +169,7 @@
   if(usernameFree!==null){paintUsernameChecks();update();return;}
   /* no invite code yet -> the webhook cannot answer about the username; asking
      now would record a bogus 'could not check' (and satisfy the gate) */
-  if(!codeValidFull(document.getElementById('rc-code').value)){paintUsernameChecks();update();return;}
+  if(!codeValidFull(normCode(document.getElementById('rc-code').value))){paintUsernameChecks();update();return;}
   clearTimeout(availTimer);
   availTimer=setTimeout(function(){
    if(availFor!==v)return;

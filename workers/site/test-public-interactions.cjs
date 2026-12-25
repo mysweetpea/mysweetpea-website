@@ -395,3 +395,13 @@ test('pagehide cancels the countdown and hides the dead timer line', () => {
   assert.equal(h.red.hidden, false, 'countdown line restored by showSuccess');
   assert.equal(h.timers.pending.size, 1, 'countdown re-armed');
 });
+
+test('availability waits for a complete invite code and re-runs when it lands', () => {
+  const src = read('assets/js/redeem-page.js');
+  const i = src.indexOf('function checkUsername(){');
+  assert.ok(i > 0, 'checkUsername missing');
+  const fn = src.slice(i, src.indexOf('\n }', i));
+  assert.ok(fn.includes('codeValidFull(normCode('), 'checkUsername must gate on a complete invite code');
+  assert.ok(fn.indexOf('codeValidFull(normCode(') < fn.indexOf('fetch('), 'the guard runs before the fetch');
+  assert.ok(/if\(full\)checkUsername\(\);/.test(src), 'paint() re-runs the check once the code is complete');
+});
