@@ -375,4 +375,8 @@ test('pagehide cancels the countdown and hides the dead timer line', () => {
   assert.equal(h.timers.pending.size, 0, 'countdown interval cancelled');
   assert.equal(h.red.hidden, true, 'countdown line hidden for a restored page');
   assert.equal(h.window.location.href, undefined, 'no redirect after pagehide');
+  // a fresh success after a bfcache restore (pagehide fired before submit) must show the line again
+  h.show('https://dashboard.mysweetpea.cc/');
+  assert.equal(h.red.hidden, false, 'countdown line restored by showSuccess');
+  assert.equal(h.timers.pending.size, 1, 'countdown re-armed');
 });

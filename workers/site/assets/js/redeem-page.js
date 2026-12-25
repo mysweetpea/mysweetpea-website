@@ -232,6 +232,8 @@
   if(card)card.hidden=true;if(callout)callout.hidden=true;if(hero)hero.hidden=true;
   document.body.classList.add('rc-done');
   sc.hidden=false;
+  /* pagehide may have hidden the countdown line on an earlier visit: restore it */
+  var red=document.querySelector('.rc-success-redirect');if(red)red.hidden=false;
   /* after unhide, so the live-region text change lands in the accessibility tree */
   if(un&&u)un.textContent=u.value.trim();
   try{sc.focus({preventScroll:true});}catch(e){}
