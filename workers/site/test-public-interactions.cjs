@@ -316,3 +316,63 @@ test('the why-you rule line tracks the 20-char minimum and the 500-char budget',
   sync();
   assert.ok(count.classList.contains('is-full'));
 });
+
+function successHarness() {
+  const src = read('assets/js/redeem-page.js');
+  const start = src.indexOf(' function showSuccess(redirect){');
+  assert.ok(start > 0, 'showSuccess not found');
+  const end = src.indexOf("\n btn.addEventListener('click'", start);
+  const body = src.slice(start, end);
+  const timers = {
+    id: 0, pending: new Map(),
+    setInterval(fn) { this.pending.set(++this.id, fn); return this.id; },
+    clearInterval(n) { this.pending.delete(n); }
+  };
+  const els = {
+    'rc-success': Object.assign(element(), { hidden: true }),
+    'rc-username': Object.assign(element(), { value: 'johncena' }),
+    'rc-success-username': element(),
+    'rc-success-go': element(),
+    'rc-success-count': Object.assign(element(), { textContent: '5' })
+  };
+  const bodyEl = { className: '' };
+  bodyEl.classList = classList(bodyEl);
+  const red = element();
+  const ctx = { red, pagehide: null };
+  const document = {
+    getElementById: id => els[id] || null,
+    querySelector: sel => sel === '.rc-success-redirect' ? red : element(),
+    body: bodyEl
+  };
+  const window = { location: {}, addEventListener: (type, fn) => { if (type === 'pagehide') ctx.pagehide = fn; } };
+  const show = new Function('document', 'window', 'clearInterval', 'setInterval',
+    'var successTimer=null;' + body + '; return showSuccess;'
+  )(document, window, n => timers.clearInterval(n), (fn) => timers.setInterval(fn));
+  return { show, timers, els, window, ctx, red };
+}
+
+test('success countdown paints 4,3,2,1 then redirects once and stops', () => {
+  const h = successHarness();
+  h.show('https://dashboard.mysweetpea.cc/');
+  assert.equal(h.els['rc-success'].hidden, false);
+  assert.equal(h.els['rc-success-username'].textContent, 'johncena');
+  assert.equal(h.timers.pending.size, 1, 'one countdown interval armed');
+  const seq = [];
+  for (let i = 0; i < 5; i++) {
+    for (const fn of [...h.timers.pending.values()]) fn();
+    seq.push(h.els['rc-success-count'].textContent);
+  }
+  assert.deepEqual(seq, ['4', '3', '2', '1', '1'], 'no 0 frame is painted');
+  assert.equal(h.window.location.href, 'https://dashboard.mysweetpea.cc/');
+  assert.equal(h.timers.pending.size, 0, 'interval cleared after redirect');
+});
+
+test('pagehide cancels the countdown and hides the dead timer line', () => {
+  const h = successHarness();
+  h.show('https://dashboard.mysweetpea.cc/');
+  assert.equal(typeof h.ctx.pagehide, 'function', 'pagehide listener registered');
+  h.ctx.pagehide();
+  assert.equal(h.timers.pending.size, 0, 'countdown interval cancelled');
+  assert.equal(h.red.hidden, true, 'countdown line hidden for a restored page');
+  assert.equal(h.window.location.href, undefined, 'no redirect after pagehide');
+});

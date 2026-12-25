@@ -227,12 +227,13 @@
   var sc=document.getElementById('rc-success');
   if(!sc){window.location.href=redirect;return;}
   var u=document.getElementById('rc-username'),un=document.getElementById('rc-success-username');
-  if(un&&u)un.textContent=u.value.trim();
   var go=document.getElementById('rc-success-go');if(go)go.href=redirect;
   var card=document.querySelector('.redeem-section .form-card:not(.rc-success)'),callout=document.querySelector('.redeem-callout'),hero=document.querySelector('.redeem-hero');
   if(card)card.hidden=true;if(callout)callout.hidden=true;if(hero)hero.hidden=true;
   document.body.classList.add('rc-done');
   sc.hidden=false;
+  /* after unhide, so the live-region text change lands in the accessibility tree */
+  if(un&&u)un.textContent=u.value.trim();
   try{sc.focus({preventScroll:true});}catch(e){}
   try{sc.scrollIntoView({block:'center'});}catch(e){}
   var c=document.getElementById('rc-success-count'),n=c?(parseInt(c.textContent,10)||5):5;
@@ -245,8 +246,12 @@
   },1000);
  }
  /* bfcache: a restored success page must not resume the countdown and bounce
-    the member forward again (Back would be unusable) */
- window.addEventListener('pagehide',function(){clearInterval(successTimer);successTimer=null;});
+    the member forward again (Back would be unusable); the dead countdown line
+    is hidden so the screen reads as ready, not frozen */
+ window.addEventListener('pagehide',function(){
+  clearInterval(successTimer);successTimer=null;
+  var red=document.querySelector('.rc-success-redirect');if(red)red.hidden=true;
+ });
  btn.addEventListener('click',function(){
   if(btn.disabled||posting)return;
   posting=true;
