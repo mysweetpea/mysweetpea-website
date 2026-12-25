@@ -241,14 +241,14 @@ try {
     if (u.endsWith('/Moonfin/Admin/Provision')) {
       const body = JSON.parse(String(options.body || '{}'));
       provBodies.push(body);
-      // Echo the persona name like the shim does: provisioning must hand back
-      // the name that sign-in will actually use.
-      return Response.json({ pin: '123456', name: body.name, renamed: body.rename ? true : undefined });
+      // Echo the persona name like the shim does (no name in the body means
+      // the shim names the persona after the username).
+      return Response.json({ pin: '123456', name: body.name || body.username, renamed: body.rename ? true : undefined });
     }
     if (u.endsWith('/Users/AuthenticateByName')) {
       const body = JSON.parse(String(options.body || '{}'));
       if (body.Username !== 'service') { personaLogins.push(u); personaNames.push(String(body.Username)); }
-      const token = u.includes('/config/mount/') ? (body.Username === 'Second Display' ? 'member-2' : 'member-1') : 'service-token';
+      const token = u.includes('/config/mount/') ? (body.Username === 'second' ? 'member-2' : 'member-1') : 'service-token';
       return Response.json({ AccessToken: token });
     }
     if (u.endsWith('/UserViews')) return Response.json({ Items: [{ Id: 'trend', Name: 'Trending Movies' }] });
@@ -265,27 +265,27 @@ try {
   assert.equal((await two.json()).items[0].name, 'Second movie');
   assert.equal(mediaAuth.length, 2, 'each member needs their own upstream query');
   assert.equal(mediaAuth.every(a => a.includes('member-')), true);
-  // The persona is keyed by USERNAME (so watch history never splits) while its
-  // NAME follows authentik's current display name — that is what Moonfin's
-  // Who's-watching tile and the mount sign-in show.
-  assert.deepEqual(provBodies.map((b) => [b.username, b.name, b.rename]),
-    [['member', 'Member Display', true], ['second', 'Second Display', true]]);
+  // The persona is keyed by USERNAME and its NAME is the username too — that
+  // name is what Moonfin signs in with. The request's display name is only for
+  // identifying the member, so it is never sent to Provision (no name, no rename).
+  assert.deepEqual(provBodies.map((b) => [b.username, b.tier, 'name' in b, 'rename' in b]),
+    [['member', 'sweetpea', false, false], ['second', 'sweetpea', false, false]]);
   // The persona sign-in MUST be an absolute URL on the composed mount path.
   // Concatenating the raw token secret produced 'config/mount/Users/...' —
   // an invalid URL that threw, was swallowed, and blanked every personal row.
   assert.equal(personaLogins.length, 2, 'each member signs in once');
-  // Sign-in uses the persona's returned name — which is now the display name.
-  assert.deepEqual(personaNames, ['Member Display', 'Second Display']);
+  // Sign-in uses the persona's returned name — the username.
+  assert.deepEqual(personaNames, ['member', 'second']);
   assert.equal(personaLogins.every((u) => /^https:\/\/aiostreams\.mysweetpea\.cc\/jellyfin\/service\/config\/mount\/Users\/AuthenticateByName$/.test(u)), true,
     'persona login must use fullMount(env), not the raw secret: ' + personaLogins.join(' | '));
 
-  // A display-name save always reconciles the persona (even when the name
-  // matches the session snapshot), and a KV failure fails CLOSED: no Provision
-  // under the post-rename username, which would mint a second persona.
+  // A display-name save must NOT touch the Moonfin persona: the sign-in name is
+  // the username, the display name only identifies the member in the dashboard.
   kv.map.clear(); kv.failKeys.clear(); cacheStore.clear();
   kv.map.set('sess:prof', JSON.stringify(validSession()));
   Object.assign(env, { AUTHENTIK_ADMIN_TOKEN: 'admin', MOONBASE_ADMIN_TOKEN: 'admin' });
   const profProvisions = [];
+  const profPatches = [];
   fetchImpl = async (url, options = {}) => {
     const u = String(url);
     if (u.includes('/api/v3/flows/executor/')) {
@@ -297,7 +297,10 @@ try {
     }
     if (u.endsWith('/api/v3/core/users/me/')) return Response.json({ user: { is_active: true, groups: [{ name: 'sweetpea' }] } });
     if (u.includes('/api/v3/core/users/?username=')) return Response.json({ results: [{ pk: 7 }] });
-    if (u.includes('/api/v3/core/users/7/')) return Response.json({ pk: 7 });
+    if (u.includes('/api/v3/core/users/7/')) {
+      if (options.method === 'PATCH') profPatches.push(JSON.parse(String(options.body || '{}')));
+      return Response.json({ pk: 7 });
+    }
     if (u.endsWith('/Moonfin/Admin/Provision')) {
       profProvisions.push(JSON.parse(String(options.body || '{}')));
       return Response.json({ success: true, pin: '1', name: 'Member', renamed: true });
@@ -309,19 +312,11 @@ try {
     headers: { ...cookie('prof'), origin: env.APP_URL, 'content-type': 'application/json' },
     body: JSON.stringify({ name, password: 'pw' }),
   }), env, ctx);
-  let profRes = await profile('Member');
+  const profRes = await profile('Member');
   assert.equal(profRes.status, 200);
   assert.equal((await profRes.json()).mediaName, true);
-  assert.deepEqual(profProvisions.map(b => [b.username, b.name, b.rename]),
-    [['member', 'Member', true]], 'a submitted name must always reach Provision with rename:true');
-  kv.failKeys.add('unmap:member');
-  profProvisions.length = 0;
-  profRes = await profile('Mom');
-  const profBody = await profRes.json();
-  assert.equal(profRes.status, 200);
-  assert.equal(profBody.mediaName, false, 'unresolvable persona key must report the rename as not done');
-  assert.equal(profProvisions.length, 0, 'no Provision may run when the persona key cannot be resolved');
-  kv.failKeys.clear();
+  assert.equal(profProvisions.length, 0, 'a display-name change must not call Provision (the sign-in name is the username)');
+  assert.deepEqual(profPatches.map(p => p.name), ['Member'], 'the display name still reaches authentik');
 
   // Vaultwarden request lane: member asks, Gardener sees it once, member closes it.
   kv.map.clear(); cacheStore.clear();

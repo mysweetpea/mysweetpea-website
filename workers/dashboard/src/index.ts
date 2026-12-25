@@ -718,30 +718,24 @@ async function provisionMember(env: Env, sess: SessionData, provisionTimeoutMs =
   // access. Groups come from authentik; SessionData has no groups field.
   let tier = '';
   let isAdmin = false;
-  // The display name must come from authentik, not the session doc: other
-  // browser sessions keep their own stale copy, and renaming from one of those
-  // would revert a name the member just set elsewhere.
-  let liveName = '';
   const tierKey = 'cache:tier:' + String(sess.sub || '');
   const tierRaw = await cacheGetJson(tierKey);
   if (tierRaw) {
     try {
-      const t = JSON.parse(tierRaw) as { tier?: string; admin?: boolean; name?: string };
+      const t = JSON.parse(tierRaw) as { tier?: string; admin?: boolean };
       tier = String(t.tier || '');
       isAdmin = !!t.admin;
-      liveName = typeof t.name === 'string' ? t.name.trim() : '';
     } catch { /* re-derive below */ }
   }
-  if (!tier || !liveName) try {
+  if (!tier) try {
     const r = await authentikFetch(env, sess.at, '/api/v3/core/users/me/');
     const d = await r.json() as any;
     const u = d && d.user ? d.user : d;
     const names = (u && u.groups ? u.groups : []).map((g: any) => String((g && g.name) || '').toLowerCase());
     tier = names.includes('sweetpea') ? 'sweetpea' : names.includes('seedling') ? 'seedling' : '';
     isAdmin = names.includes('authentik admins');
-    liveName = typeof (u && u.name) === 'string' ? String(u.name).trim() : '';
     if (tier) {
-      try { await cachePutJson(tierKey, JSON.stringify({ tier, admin: isAdmin, name: liveName }), 300); } catch { /* cache is optional */ }
+      try { await cachePutJson(tierKey, JSON.stringify({ tier, admin: isAdmin }), 300); } catch { /* cache is optional */ }
     }
   } catch { /* fall through to the no-tier error below */ }
   if (!tier) return { ok: false, error: 'could not verify your account tier', status: 502 };
@@ -755,19 +749,11 @@ async function provisionMember(env: Env, sess: SessionData, provisionTimeoutMs =
   }
   let r: Response;
   try {
-    // The persona is keyed by USERNAME, so renaming here can never mint a
-    // second identity: it only keeps the Who's-watching tile and the mount
-    // sign-in name in step with the member's CURRENT display name. Every
-    // PIN-card load therefore reconciles the name, so a rename that failed
-    // earlier (or happened in admin) heals on the next visit. The name comes
-    // from authentik (5-min cache) because session docs go stale and would
-    // revert a rename made in another browser.
-    r = await postProvision(env, {
-      username,
-      name: (liveName || username).slice(0, 80),
-      tier,
-      rename: !!liveName,
-    }, provisionTimeoutMs);
+    // The persona is keyed by USERNAME and its NAME is the username too: that
+    // name is what Moonfin signs in with. The request form's Name is only for
+    // identifying who asked, so it never reaches the Moonfin login. No name or
+    // rename is sent, so an existing persona keeps the name it was minted with.
+    r = await postProvision(env, { username, tier }, provisionTimeoutMs);
   } catch {
     return { ok: false, error: 'media service is unreachable right now', status: 502 };
   }
@@ -783,22 +769,6 @@ async function provisionMember(env: Env, sess: SessionData, provisionTimeoutMs =
   // and personaByName matches on `name`; the shim returns the persona's actual
   // name (n8n creates some personas with the display name, not the username).
   return { ok: true, pin, name: String(d.name || username).trim(), isAdmin };
-}
-
-/* Rename the member's Moonfin persona after a display-name change.
-   Best-effort: the authentik name is already saved; a false return only means
-   the Who's-watching tile keeps the old label until the next successful sync. */
-async function renamePersona(env: Env, sess: SessionData, name: string): Promise<boolean> {
-  if (!env.MOONBASE_ADMIN_TOKEN) return false;
-  try {
-    const username = await personaUsername(env, sess);
-    if (!username || !/^[a-z0-9][a-z0-9_-]{0,31}$/.test(username)) return false;
-    const r = await postProvision(env, { username, name, rename: true });
-    const d: any = await r.json().catch(() => ({}));
-    // The shim keeps the old label when the new name is already taken by
-    // another persona (sign-in resolves by name, so duplicates would collide).
-    return r.ok && d.renamed !== false;
-  } catch { return false; }
 }
 
 /* Base URL + auth header scoped to ONE member, for per-user rows.
@@ -1834,16 +1804,10 @@ button:disabled{opacity:.5;cursor:default}
         const now = Date.now();
         await env.SESSIONS.put(`audit:${sess.sub}:${now}`, JSON.stringify({ t: now, event: 'profile_updated', fields: Object.keys(updates) }), { expirationTtl: 90 * 86400 });
         await cacheDeleteJson('cache:me:' + sess.sub); // invalidate /api/me cache
-        // The tier cache also carries the display name; drop it so the next
-        // PIN-card load reads the new name instead of renaming the persona back.
-        if (updates.name) await cacheDeleteJson('cache:tier:' + sess.sub);
-        // A display-name change must reach Moonfin too: its Who's-watching tile
-        // and mount sign-in name are the persona's name, not the authentik name.
-        // Always rename when a name was submitted: sess.name is the sign-in
-        // snapshot and is stale in other browsers, so comparing against it can
-        // skip a rename that is actually needed. The shim call is idempotent.
-        const mediaName = updates.name ? await renamePersona(env, sess, updates.name) : true;
-        return json({ ok: true, name: updates.name ?? sess.name, email: updates.email ?? sess.email, mediaName });
+        // The display name is only for identifying the member in the dashboard;
+        // the Moonfin sign-in name is the username, so a name change never
+        // touches the persona.
+        return json({ ok: true, name: updates.name ?? sess.name, email: updates.email ?? sess.email, mediaName: true });
       }
 
       // ---------- inline password change (verifies current, writes to authentik) ----------
