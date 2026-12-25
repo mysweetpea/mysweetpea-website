@@ -131,6 +131,7 @@
   metaRow(pre,tail,complete,full);
   update();
   if(full)checkUsername();
+  else if(availFor){availFor='';usernameFree=null;availErr=false;availSeq++;clearTimeout(availTimer);paintUsernameChecks();}
  }
  function normalizeValue(){
   input.value = normCode(input.value);
@@ -155,7 +156,13 @@
     var t=c.querySelector('.uc-text');
     var codeEl=document.getElementById('rc-code');
     var codeOk=!!(codeEl&&codeValidFull(normCode(codeEl.value)));
-    if(t)t.textContent=usernameFree===true?'That username is free':usernameFree===false?'That username is taken':((rules.len&&rules.underscore)?(availErr?'Could not check availability — type to retry':(codeOk?'Checking availability…':'Enter your invite code to check availability')):'Availability is checked as you type');
+    var text;
+    if(usernameFree===true)text='That username is free';
+    else if(usernameFree===false)text='That username is taken';
+    else if(!(rules.len&&rules.underscore))text='Availability is checked as you type';
+    else if(availErr)text='Could not check availability — type to retry';
+    else text=codeOk?'Checking availability…':'Enter your invite code to check availability';
+    if(t)t.textContent=text;
    }
   });
  }

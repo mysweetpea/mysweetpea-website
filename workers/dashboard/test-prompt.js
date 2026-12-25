@@ -31,5 +31,5 @@ assert.equal(run(makeEls(function () { this.open = true; })), true, 'dialog open
 assert.equal(run(makeEls(function () { throw new Error('nope'); })), false, 'showModal throws -> false');
 assert.equal(run(makeEls(function () { /* leaves open false */ })), false, 'dialog did not open -> false');
 assert.ok(/mfOpened\s*=\s*window\.mspMoonfinPrompt\('first'\)\s*!==\s*false/.test(html), 'boot must read the boolean return');
-assert.ok(/if \(mfOpened\) \{ try \{ localStorage\.setItem\(mfKey, '1'\)/.test(html), 'seen flag is written only when the dialog opened');
+assert.ok(/if\s*\(mfOpened\)\s*\{[^}]*localStorage\.setItem\(mfKey,\s*'1'\)/.test(html), 'seen flag is written only when the dialog opened');
 console.log('ok   Moonfin first-run prompt reports whether the dialog opened');
