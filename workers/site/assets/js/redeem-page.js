@@ -229,20 +229,24 @@
   var u=document.getElementById('rc-username'),un=document.getElementById('rc-success-username');
   if(un&&u)un.textContent=u.value.trim();
   var go=document.getElementById('rc-success-go');if(go)go.href=redirect;
-  var card=document.querySelector('.redeem-section .form-card'),callout=document.querySelector('.redeem-callout'),hero=document.querySelector('.redeem-hero');
+  var card=document.querySelector('.redeem-section .form-card:not(.rc-success)'),callout=document.querySelector('.redeem-callout'),hero=document.querySelector('.redeem-hero');
   if(card)card.hidden=true;if(callout)callout.hidden=true;if(hero)hero.hidden=true;
   document.body.classList.add('rc-done');
   sc.hidden=false;
+  try{sc.focus({preventScroll:true});}catch(e){}
   try{sc.scrollIntoView({block:'center'});}catch(e){}
-  var n=5,c=document.getElementById('rc-success-count');
+  var c=document.getElementById('rc-success-count'),n=c?(parseInt(c.textContent,10)||5):5;
   if(c)c.textContent=String(n);
   clearInterval(successTimer);
   successTimer=setInterval(function(){
    n-=1;
-   if(c)c.textContent=String(Math.max(n,0));
-   if(n<=0){clearInterval(successTimer);successTimer=null;window.location.href=redirect;}
+   if(n<=0){clearInterval(successTimer);successTimer=null;window.location.href=redirect;return;}
+   if(c)c.textContent=String(n);
   },1000);
  }
+ /* bfcache: a restored success page must not resume the countdown and bounce
+    the member forward again (Back would be unusable) */
+ window.addEventListener('pagehide',function(){clearInterval(successTimer);successTimer=null;});
  btn.addEventListener('click',function(){
   if(btn.disabled||posting)return;
   posting=true;

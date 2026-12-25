@@ -56,7 +56,7 @@ html[data-theme="light"]{background:#E7EDEA;color-scheme:light}
     <link rel="preload" href="/assets/fonts/jbm-bold.l.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/jbm-medium.l.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/site.css?v=h72f28212">
-    <link rel="stylesheet" href="/assets/css/premium.css?v=h83c02106">
+    <link rel="stylesheet" href="/assets/css/premium.css?v=h21aca01a">
     <link rel="stylesheet" href="/assets/css/type-tokens.css?v=h6e396228">
     <link rel="stylesheet" href="/assets/css/hermes-type.css?v=h9e87acdd">
 <link rel="canonical" href="https://mysweetpea.cc/redeem">
@@ -169,10 +169,10 @@ html[data-theme="light"]{background:#E7EDEA;color-scheme:light}
                 <label class="verify-check rc-saved" for="rc-saved"><input type="checkbox" id="rc-saved" required aria-label="I have saved my username and password somewhere"><span class="cov-head"><span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><span class="cov-title">Save your details<b>I have saved my username and password somewhere.</b></span></span></label>
                 <button type="button" class="form-submit" id="rc-submit" disabled>Create MySweetPea Account</button>
             </div>
-            <div class="form-card glow-card rc-success" id="rc-success" hidden>
+            <div class="form-card glow-card rc-success" id="rc-success" tabindex="-1" hidden>
                 <span class="rc-success-seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
                 <h2 class="glass-text">Your account is ready</h2>
-                <p class="rc-success-lede">Your MySweetPea account was created. Your username is <strong id="rc-success-username"></strong></p>
+                <p class="rc-success-lede" role="status">Your MySweetPea account was created. Your username is <strong id="rc-success-username"></strong></p>
                 <p class="rc-success-redirect">Taking you to your dashboard in <strong id="rc-success-count">5</strong> seconds…</p>
                 <a class="btn btn-primary" id="rc-success-go" href="https://dashboard.mysweetpea.cc/">Go to your dashboard now</a>
             </div>
@@ -231,7 +231,7 @@ html[data-theme="light"]{background:#E7EDEA;color-scheme:light}
     <script src="/assets/js/site.js?v=h58a832b0" defer></script>
     <script src="/assets/js/site-data.js?v=hdc6eff34" defer></script>
     <script src="/assets/js/premium.js?v=hade6b530" defer></script>
-    <script src="/assets/js/redeem-page.js?v=hf0703c4d" defer></script>    <script>
+    <script src="/assets/js/redeem-page.js?v=hab54568f" defer></script>    <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
             navigator.serviceWorker.register('/sw.js').catch(function (err) { console.warn('[msp] service worker registration failed:', err); });

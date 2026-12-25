@@ -4,12 +4,12 @@
    without this the SW dropped every response header and pages served through it
    ran WITHOUT a Content-Security-Policy. */
 
-const CACHE = 'mysweetpea-hd3eb1aed';
+const CACHE = 'mysweetpea-hc10e16fa';
 const CORE = [
         '/assets/js/services-page.js?v=hcced9488',
         '/assets/js/site-data.js?v=hdc6eff34',
         '/assets/site-data.json',
-        '/assets/js/redeem-page.js?v=hf0703c4d',
+        '/assets/js/redeem-page.js?v=hab54568f',
         '/assets/js/status-page.js?v=ha11d1f26',
         '/assets/js/about-page.js?v=h92d070a5',
         '/assets/js/form-page.js?v=he6b607a7',
@@ -21,7 +21,7 @@ const CORE = [
   '/index.html',
   '/assets/css/fonts.css?v=h6b17b99d',
   '/assets/css/site.css?v=h72f28212',
-  '/assets/css/premium.css?v=h83c02106',
+  '/assets/css/premium.css?v=h21aca01a',
   '/assets/css/home.css?v=h9eb357b0',
   '/assets/css/changelog.css?v=hcbf30dfb',
   '/assets/css/donate.css?v=h6ad33ac1',

@@ -4395,9 +4395,9 @@ body[data-page='form'] .tier-form-panel .scount.is-full .scount-budget { color: 
 [data-theme='light'] body[data-page='form'] .tier-form-panel .scount.is-full .scount-budget { color: var(--error); }
 
 /* === Redeem page: saved-details acknowledgement + account-ready screen (Dec 2026) === */
+body[data-page='redeem'] { --rc-gold: var(--gold, #D9A86C); --rc-ink: #0B1417; }
+[data-theme="light"] body[data-page='redeem'] { --rc-gold: #8A6428; --rc-ink: #F2F6F5; }
 body[data-page='redeem'] .rc-saved {
-    --rc-gold: var(--gold, #D9A86C);
-    --rc-ink: #0B1417;
     display: block;
     margin: 14px 0 16px;
     padding: 13px 16px 13px;
@@ -4407,7 +4407,7 @@ body[data-page='redeem'] .rc-saved {
     background: rgba(12, 19, 22, .35);
     cursor: pointer;
 }
-[data-theme="light"] body[data-page='redeem'] .rc-saved { --rc-gold: #8A6428; --rc-ink: #F2F6F5; background: rgba(250, 253, 250, .65); }
+[data-theme="light"] body[data-page='redeem'] .rc-saved { background: rgba(250, 253, 250, .65); }
 body[data-page='redeem'] .rc-saved:hover { border-color: var(--border-primary); }
 body[data-page='redeem'] .rc-saved input { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
 body[data-page='redeem'] .rc-saved .cov-head { display: flex; align-items: center; gap: 12px; }
@@ -4422,7 +4422,7 @@ body[data-page='redeem'] .rc-saved .cov-title b { display: block; font-family: v
 body[data-page='redeem'] .rc-success { text-align: center; }
 body[data-page='redeem'].rc-done .redeem-section { padding-top: 112px; padding-bottom: 84px; }
 body[data-page='redeem'] .rc-success-seal { display: grid; place-items: center; width: 64px; height: 64px; margin: 6px auto 16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #E5BC85, var(--gold, #D9A86C) 70%); box-shadow: 0 10px 30px -10px rgba(217, 168, 108, .6); }
-body[data-page='redeem'] .rc-success-seal svg { width: 30px; height: 30px; stroke: #0B1417; stroke-width: 2.6; fill: none; }
+body[data-page='redeem'] .rc-success-seal svg { width: 30px; height: 30px; stroke: var(--rc-ink); stroke-width: 2.6; fill: none; }
 body[data-page='redeem'] .rc-success h2 { margin: 0 0 10px; }
 body[data-page='redeem'] .rc-success-lede { max-width: 44ch; margin: 0 auto 10px; color: var(--text-dim); font-size: 15px; line-height: 1.7; }
 body[data-page='redeem'] .rc-success-lede strong { color: var(--text); font-weight: 600; }
@@ -4430,3 +4430,4 @@ body[data-page='redeem'] .rc-success-redirect { margin: 0 auto 22px; font-family
 body[data-page='redeem'] .rc-success-redirect strong { color: var(--sage); }
 body[data-page='redeem'] .rc-success .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 30px; border: none; border-radius: 999px; background: linear-gradient(135deg, var(--sage), var(--primary-bright)); color: #10201D; font-weight: 700; text-decoration: none; box-shadow: 0 6px 20px -8px rgba(143,175,181,.45); }
 body[data-page='redeem'] .rc-success .btn:hover, body[data-page='redeem'] .rc-success .btn:focus-visible { filter: brightness(1.07); box-shadow: 0 10px 28px -8px rgba(143,175,181,.6); }
+[data-theme="light"] body[data-page='redeem'] .rc-success .btn { color: #F2F6F4; }
