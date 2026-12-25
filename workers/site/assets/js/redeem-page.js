@@ -9,7 +9,7 @@
  /* submit gates on the LIVE DB verdict for the code: valid only when the
     check completed OK. Pending/error states keep the button disabled (the
     ledger hint tells the user why). */
- var dbOk=false,posting=false,usernameFree=null;
+ var dbOk=false,posting=false,usernameFree=null,availErr=false;
  function update(){
   var all=Object.keys(fields).every(function(id){var el=document.getElementById(id);if(!el)return false;var v=el.value;if(id==='rc-code'){v=normCode(v);}return valid(fields[id],v);});
   var pw=document.getElementById('rc-password'),pw2=document.getElementById('rc-password2');
@@ -18,7 +18,7 @@
   /* the member confirms they saved their username + password before the account is made */
   var saved=document.getElementById('rc-saved');
   var savedOk=!!(saved&&saved.checked);
-  btn.disabled=posting?true:!(all&&pwOk&&matchOk&&dbOk&&usernameFree!==false&&savedOk);
+  btn.disabled=posting?true:!(all&&pwOk&&matchOk&&dbOk&&(usernameFree===true||availErr)&&savedOk);
  }
  /* === Ledger key tray (approved mockup port) ===
     One invisible real input (#rc-code) drives everything; the 8 underline
@@ -139,7 +139,7 @@
  document.getElementById('ledger').addEventListener('click',function(){input.focus();});
 
  /* === Username checks (shape + live availability) ==================== */
- var availTimer=null,availSeq=0,availFor='',availErr=false;
+ var availTimer=null,availSeq=0,availFor='';
  function paintUsernameChecks(){
   var el=document.getElementById('rc-username');if(!el)return;
   var v=el.value.trim();
@@ -151,7 +151,7 @@
    var icon=c.querySelector('.uc-icon');if(icon)icon.textContent=ok?'✓':'×';
    if(k==='available'){
     var t=c.querySelector('.uc-text');
-    if(t)t.textContent=usernameFree===true?'That username is free':usernameFree===false?'That username is taken':((rules.len&&rules.underscore)?(availErr?'Could not check availability — type to retry':'Checking availability…'):'That username is free');
+    if(t)t.textContent=usernameFree===true?'That username is free':usernameFree===false?'That username is taken':((rules.len&&rules.underscore)?(availErr?'Could not check availability — type to retry':'Checking availability…'):'Availability is checked as you type');
    }
   });
  }
@@ -160,18 +160,20 @@
   var v=el.value.trim();
   /* value changed -> drop the old verdict at once (a stale "is free" chip on a
      new name, and a submit gate still trusting it, is the bug this prevents) */
-  if(availFor!==v){availFor=v;usernameFree=null;availErr=false;availSeq++;}
+  if(availFor!==v){availFor=v;usernameFree=null;availErr=false;availSeq++;clearTimeout(availTimer);}
   if(!valid('username',v)){paintUsernameChecks();update();return;}
   if(usernameFree!==null){paintUsernameChecks();update();return;}
   clearTimeout(availTimer);
   availTimer=setTimeout(function(){
+   if(availFor!==v)return;
    var seq=++availSeq;
    var code=normCode(document.getElementById('rc-code').value);
    fetch(RB+'/check-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite_code:code,username:v})})
-   .then(function(r){return r.json().catch(function(){return {};});})
+   .then(function(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});})
    .then(function(data){if(seq!==availSeq)return;
-    availErr=false;
-    usernameFree=(data&&data.username_taken===true)?false:((data&&data.username_taken===false)?true:null);
+    if(data&&data.username_taken===true){usernameFree=false;availErr=false;}
+    else if(data&&data.username_taken===false){usernameFree=true;availErr=false;}
+    else{usernameFree=null;availErr=true;}
     paintUsernameChecks();update();})
    .catch(function(){if(seq!==availSeq)return;usernameFree=null;availErr=true;paintUsernameChecks();update();});
   },450);
@@ -209,7 +211,7 @@
    update();
   });
  });
- ['rc-username','rc-password','rc-password2'].forEach(function(id){
+ ['rc-password','rc-password2'].forEach(function(id){
   var el=document.getElementById(id);if(!el)return;
   el.addEventListener('input',function(){paintPasswordChecks();update();});
  });
@@ -223,6 +225,8 @@
  /* === Success screen: account ready -> 5s countdown -> dashboard ===== */
  var successTimer=null;
  function showSuccess(redirect){
+  /* the redirect comes from the webhook response — pin it to our dashboard */
+  try{var ru=new URL(redirect||'',location.href);if(ru.protocol!=='https:'||ru.hostname!=='dashboard.mysweetpea.cc')redirect='';}catch(e){redirect='';}
   redirect=redirect||'https://dashboard.mysweetpea.cc/';
   var sc=document.getElementById('rc-success');
   if(!sc){window.location.href=redirect;return;}

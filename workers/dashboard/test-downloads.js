@@ -56,6 +56,13 @@ for (const m of dl.matchAll(/\{ p: '([a-z]+)', (repo: '([^']+)', match: '([^']*)
   /* `match` is captured from JS SOURCE, where a regex escape is written `\\.`.
      Normalise before compiling or every matcher looks for a literal backslash. */
   const pattern = match ? match.replace(/\\\\/g, '\\') : '';
+  /* Store-first: a phone/console/TV chip must open the official store listing,
+     never a GitHub release file (an .apk there is a sideload — owner report).
+     Checked before the repo/url split so a repo: entry cannot slip past. */
+  if (STORE_PLATS.has(plat)) {
+    assert(!repo, `${plat} chip is a repo asset, not an official store listing: ${repo}`);
+    assert(STORE_RE.test(url || ''), `${plat} chip is not an official store listing: ${url}`);
+  }
   if (repo) {
     assert(/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(repo), `bad repo for ${plat}: ${repo}`);
     assert(pattern, `${plat} (${repo}) has a repo but no match regex`);
@@ -67,11 +74,6 @@ for (const m of dl.matchAll(/\{ p: '([a-z]+)', (repo: '([^']+)', match: '([^']*)
     /* moonfin.io was fully replaced; jellyfin.org/downloads legitimately remains
        for Roku + Kodi (no verifiable direct channel/repo URL), capped below. */
     assert(!/^https:\/\/(www\.)?moonfin\.io\/#clients/.test(url), `${plat} still points at the moonfin.io clients page`);
-    /* Store-first: a phone/console/TV chip must open the official store listing,
-       never a GitHub release file (an .apk there is a sideload — owner report). */
-    if (STORE_PLATS.has(plat)) {
-      assert(STORE_RE.test(url), `${plat} chip is not an official store listing: ${url}`);
-    }
   }
 }
 assert(chipCount >= 35, 'expected the full chip table, parsed only ' + chipCount);

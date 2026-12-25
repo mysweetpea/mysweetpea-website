@@ -185,6 +185,7 @@ function suggestHarness(fetchImpl) {
   const src = read('suggest.html');
   const start = src.indexOf("        document.getElementById('s-submit').addEventListener('click'");
   const end = src.indexOf('        /* Keep aria-invalid', start);
+  assert.ok(end > start, 'suggest handler slice end marker not found');
   const handler = src.slice(start, end);
   const ids = ['s-name', 's-url', 's-category', 's-reason', 's-yourname', 's-youremail'];
   const els = Object.fromEntries(ids.map(id => [id, { value: id === 's-category' ? 'other' : id }]));
@@ -322,6 +323,7 @@ function successHarness() {
   const start = src.indexOf(' function showSuccess(redirect){');
   assert.ok(start > 0, 'showSuccess not found');
   const end = src.indexOf("\n btn.addEventListener('click'", start);
+  assert.ok(end > start, 'showSuccess slice end marker not found');
   const body = src.slice(start, end);
   const timers = {
     id: 0, pending: new Map(),

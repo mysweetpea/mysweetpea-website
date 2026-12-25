@@ -2057,9 +2057,9 @@ html[data-theme="light"] .pf-save-row .b-cancel{border-color:rgba(20,32,36,.18)!
 <script>
 window.mspMoonfinPrompt = function (mode) {
   var dlg = document.getElementById('mf-dialog');
-  if (!dlg) return;
+  if (!dlg) return false;
   var yes = document.getElementById('mf-yes'), no = document.getElementById('mf-no'), x = document.getElementById('mf-close');
-  if (!yes || !no || !x) return;
+  if (!yes || !no || !x) return false;
   var eye = document.getElementById('mf-eyebrow'), cp = document.getElementById('mf-copy');
   if (mode === 'first') {
     if (eye) eye.textContent = 'You are in';
@@ -2068,7 +2068,8 @@ window.mspMoonfinPrompt = function (mode) {
     if (eye) eye.textContent = 'Password updated';
     if (cp) cp.textContent = 'Your password is live. Want to set up Moonfin now? It takes about a minute \u2014 we will take you to the Moonfin guide in Guides.';
   }
-  try { if (!dlg.open) dlg.showModal(); } catch (e) {}
+  var opened = false;
+  try { if (!dlg.open) dlg.showModal(); opened = !!dlg.open; } catch (e) { opened = !!dlg.open; }
   setTimeout(function () { try { yes.focus(); } catch (e) {} }, 60);
   function close() { try { if (dlg.open) dlg.close(); } catch (e) {} }
   yes.onclick = function () { close(); try { if (typeof window.mspOpenGuide === 'function') window.mspOpenGuide('moonfin'); else setTab('guides'); } catch (e) {} };
@@ -2077,6 +2078,7 @@ window.mspMoonfinPrompt = function (mode) {
   var down = null;
   dlg.onpointerdown = function (e) { down = e.target; };
   dlg.onclick = function (e) { if (e.target === dlg && down === dlg) close(); down = null; };
+  return opened;
 };
 /* Install links inside guides: a sheet that carries the values the member needs,
    so leaving the dashboard never loses them. Timed like the password gate —
@@ -3631,8 +3633,11 @@ function mspSessionBanner() {
       var mfKey = 'msp_mf_firstrun_v1:' + String(me.username || '').toLowerCase(), mfSeen = false;
       try { mfSeen = localStorage.getItem(mfKey) === '1'; } catch (e) {}
       if (!mfSeen && typeof window.mspMoonfinPrompt === 'function') {
-        try { localStorage.setItem(mfKey, '1'); } catch (e) {}
-        window.mspMoonfinPrompt('first');
+        /* only mark it seen once the dialog really opened — a transient failure
+           (missing node, showModal throw) must not eat the one-time prompt */
+        var mfOpened = false;
+        try { mfOpened = window.mspMoonfinPrompt('first') !== false; } catch (e) {}
+        if (mfOpened) { try { localStorage.setItem(mfKey, '1'); } catch (e) {} }
       }
     }
   } catch (e) {}
