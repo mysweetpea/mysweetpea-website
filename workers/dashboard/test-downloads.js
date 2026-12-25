@@ -68,7 +68,9 @@ for (const m of dl.matchAll(/\{ p: '([a-z]+)', (repo: '([^']+)', match: '([^']*)
   }
 }
 assert(chipCount >= 35, 'expected the full chip table, parsed only ' + chipCount);
-assert(repos.size >= 4, 'expected the GitHub-backed clients to be resolved by repo, found ' + repos.size);
+/* 2 after the store-first pass: desktop apps with no store listing (AFFiNE and
+   Jellyfin Windows/macOS) are the only repo-resolved chips left. */
+assert(repos.size >= 2, 'expected the GitHub-backed clients to be resolved by repo, found ' + repos.size);
 console.log(`ok   entries: ${chipCount} chips, ${repos.size} repos resolved at runtime`);
 
 // ── the resolution path must stay same-origin

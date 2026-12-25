@@ -2779,10 +2779,11 @@ const GH_LATEST = (repo) => 'https://github.com/' + repo + '/releases/latest';
 const DL_PLATFORMS = {
   moonfin: [
     { p: 'ios', url: 'https://apps.apple.com/app/moonfin/id6761283970' },
-    { p: 'android', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_Android_v.*\\.apk$' },
-    { p: 'windows', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_Windows_v.*\\.exe$' },
-    { p: 'macos', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_macOS_.*\\.dmg$' },
-    { p: 'linux', repo: 'Moonfin-Client/Moonfin-Core', match: '^Moonfin_Linux_v.*\\.AppImage$' },
+    /* Store first (owner rule): an APK straight from GitHub is a sideload. */
+    { p: 'android', url: 'https://play.google.com/store/apps/details?id=org.moonfin.androidtv' },
+    { p: 'windows', url: 'https://apps.microsoft.com/detail/9plb327dd51d' },
+    { p: 'macos', url: 'https://apps.apple.com/app/moonfin/id6761283970' },
+    { p: 'linux', url: 'https://flathub.org/en/apps/io.moonfin.moonfin' },
     { p: 'androidtv', url: 'https://play.google.com/store/apps/details?id=org.moonfin.androidtv' },
     { p: 'appletv', url: 'https://apps.apple.com/app/moonfin/id6761283970' },
     { p: 'firetv', url: 'https://www.amazon.com/Moonfin/dp/B0H76BG3DW' },
@@ -2792,15 +2793,15 @@ const DL_PLATFORMS = {
   ],
   jellyfin: [
     { p: 'ios', url: 'https://apps.apple.com/app/jellyfin-mobile/id1480192618' },
-    { p: 'android', repo: 'jellyfin/jellyfin-android', match: 'proprietary-release\\.apk$' },
+    { p: 'android', url: 'https://play.google.com/store/apps/details?id=org.jellyfin.mobile' },
     { p: 'windows', repo: 'jellyfin/jellyfin-desktop', match: 'windows-x64\\.exe$' },
     /* Apple Silicon first — every Mac sold since 2020 is ARM. Intel builds stay on
        the release page, one tap from the same card. */
     { p: 'macos', repo: 'jellyfin/jellyfin-desktop', match: 'AppleSilicon\\.dmg$' },
-    /* Jellyfin Media Player ships .debs only (no AppImage); noble = Ubuntu 24.04. */
-    { p: 'linux', repo: 'jellyfin/jellyfin-desktop', match: 'noble\\.deb$' },
-    { p: 'androidtv', repo: 'jellyfin/jellyfin-androidtv', match: 'release\\.apk$' },
-    { p: 'firetv', repo: 'jellyfin/jellyfin-androidtv', match: 'release\\.apk$' },
+    /* Jellyfin Desktop is on Flathub; the .deb stays as a direct install option. */
+    { p: 'linux', url: 'https://flathub.org/apps/org.jellyfin.JellyfinDesktop' },
+    { p: 'androidtv', url: 'https://play.google.com/store/apps/details?id=org.jellyfin.androidtv' },
+    { p: 'firetv', url: 'https://www.amazon.com/gp/aw/d/B07TX7Z725' },
     { p: 'appletv', url: 'https://apps.apple.com/us/app/swiftfin/id1604098728' },
     { p: 'roku', url: 'https://channelstore.roku.com/details/592369/jellyfin' },
     { p: 'smarttv', url: 'https://www.samsung.com/us/tvs/smart-tv/samsung-tv-apps-detail/?appId=3202007021208' },
@@ -3011,7 +3012,7 @@ const PLATFORMS_MOONFIN = [
     { title: 'Add the server and sign in', text: 'Type the server address below, tap Connect, then Continue. Next, choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code below and tap Approve. One-time setup.' },
   ] },
   { p: 'desktop', label: 'Desktop', glyph: 'desktop', platformSteps: [
-    { title: 'Get the Moonfin desktop app', text: 'Native app for Windows, macOS and Linux. The platform buttons just below go straight to the file (Windows is also on the Microsoft Store, macOS on the App Store, Linux on Flathub).', url: 'https://github.com/Moonfin-Client/Moonfin-Core/releases/latest', btn: 'Get Moonfin' },
+    { title: 'Get the Moonfin desktop app', text: 'Native app for Windows, macOS and Linux. The platform buttons below open the Microsoft Store, the App Store and Flathub \u2014 direct installers are on the releases page.', url: 'https://github.com/Moonfin-Client/Moonfin-Core/releases/latest', btn: 'Get Moonfin' },
     { title: 'Add the server and sign in', text: 'Tap Add server, then type the server address below. Tap Connect, then Continue. Next, choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code below and tap Approve. One-time setup.' },
   ] },
 ];
