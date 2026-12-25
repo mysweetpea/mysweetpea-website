@@ -46,6 +46,8 @@ const jfHubUses = (dl.match(/jellyfin\.org\/downloads/g) || []).length;
 assert(jfHubUses <= 2, 'jellyfin.org/downloads is back as a catch-all (' + jfHubUses + ' uses; only Roku/Kodi should use it)');
 
 // ── every entry resolves to something, and every regex compiles
+const STORE_PLATS = new Set(['ios', 'android', 'androidtv', 'firetv', 'appletv', 'roku', 'xbox']);
+const STORE_RE = /^https:\/\/(play\.google\.com|apps\.apple\.com|apps\.microsoft\.com|www\.amazon\.com|channelstore\.roku\.com)\//;
 const repos = new Map();
 let chipCount = 0;
 for (const m of dl.matchAll(/\{ p: '([a-z]+)', (repo: '([^']+)', match: '([^']*)'|url: '([^']+)') \}/g)) {
@@ -65,6 +67,11 @@ for (const m of dl.matchAll(/\{ p: '([a-z]+)', (repo: '([^']+)', match: '([^']*)
     /* moonfin.io was fully replaced; jellyfin.org/downloads legitimately remains
        for Roku + Kodi (no verifiable direct channel/repo URL), capped below. */
     assert(!/^https:\/\/(www\.)?moonfin\.io\/#clients/.test(url), `${plat} still points at the moonfin.io clients page`);
+    /* Store-first: a phone/console/TV chip must open the official store listing,
+       never a GitHub release file (an .apk there is a sideload — owner report). */
+    if (STORE_PLATS.has(plat)) {
+      assert(STORE_RE.test(url), `${plat} chip is not an official store listing: ${url}`);
+    }
   }
 }
 assert(chipCount >= 35, 'expected the full chip table, parsed only ' + chipCount);
