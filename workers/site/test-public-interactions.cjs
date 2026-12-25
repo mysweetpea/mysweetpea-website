@@ -270,3 +270,49 @@ test('only the available access tier carries the CTA pill', () => {
   assert.ok(/body\[data-page='form'\] \.access-choice-cta\s*\{/.test(css), 'CTA pill styles missing from premium.css');
   assert.ok(css.includes("body[data-page='form'] .access-choice-card:not(.coming-soon) .access-choice-copy"), 'copy margin must stay scoped to the card that has the CTA');
 });
+
+
+test('the why-you rule line tracks the 20-char minimum and the 500-char budget', () => {
+  const html = read('form.html');
+  assert.ok(html.includes('id="sp-message-rule"') && html.includes('id="sp-message-more"'), 'requirement line markup missing from form.html');
+  const src = read('assets/js/form-page.js');
+  assert.ok(/var WHY_MIN = 20;/.test(src), 'WHY_MIN must stay the single source of the minimum');
+  const start = src.indexOf('    function syncWhyCount()');
+  assert.ok(start > 0, 'syncWhyCount missing from form-page.js');
+  const fnSrc = src.slice(start, src.indexOf('if (spMsg) {', start));
+
+  const cl = (...names) => { const s = new Set(names); return { toggle(n, f) { if (f) s.add(n); else s.delete(n); }, contains: n => s.has(n) }; };
+  const node = (children = {}) => ({ textContent: '', classList: cl(), children, querySelector(sel) { return this.children[sel] || null; } });
+  const count = node(), num = node(), rule = node(), ico = node(), more = node();
+  count.children['.scount-n'] = num;
+  rule.children['.uc-icon'] = ico;
+  const spMsg = { value: '', getAttribute: k => (k === 'maxlength' ? '500' : null) };
+  const document = { getElementById: id => ({ 'sp-message-count': count, 'sp-message-rule': rule, 'sp-message-more': more }[id] || null) };
+  const sync = new Function('document', 'spMsg', 'WHY_MIN', fnSrc + '; return syncWhyCount;')(document, spMsg, 20);
+
+  sync();
+  assert.equal(num.textContent, '0');
+  assert.equal(more.textContent, '');
+  assert.equal(ico.textContent, '×');
+  assert.ok(!rule.classList.contains('ok') && !count.classList.contains('is-met'));
+
+  spMsg.value = 'I want in';
+  sync();
+  assert.equal(num.textContent, '9');
+  assert.equal(more.textContent, ' · 11 more to go');
+  assert.equal(ico.textContent, '×');
+  assert.ok(!rule.classList.contains('ok'));
+
+  spMsg.value = 'Because I love self-hosted gardens!';
+  sync();
+  assert.equal(more.textContent, '');
+  assert.equal(ico.textContent, '✓');
+  assert.ok(rule.classList.contains('ok') && count.classList.contains('is-met'));
+
+  spMsg.value = 'x'.repeat(470);
+  sync();
+  assert.ok(count.classList.contains('is-near') && !count.classList.contains('is-full'));
+  spMsg.value = 'x'.repeat(500);
+  sync();
+  assert.ok(count.classList.contains('is-full'));
+});
