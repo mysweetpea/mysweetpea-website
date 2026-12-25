@@ -3,14 +3,20 @@
  /* a missing/misnamed element must not abort the whole IIFE (every later
     binding would die silently) — bail with a loud console warn instead */
  if(!btn||!document.getElementById('ledger')||!document.getElementById('lcells')||!document.getElementById('lcount')||!document.getElementById('lhint')||!document.querySelector('.redeem-code-group')){console.warn('[msp] redeem: required DOM missing — redeem wiring skipped');return;}
- var fields={'rc-code':'code','rc-name':'name','rc-email':'email','rc-username':'username'};
- function valid(type,v){v=v.trim();if(type==='code')return /^(PEA|FAM)-[A-Z0-9]{8}$/.test(v.toUpperCase());if(type==='name')return v.length>=2;if(type==='email')return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);return /^[A-Za-z0-9_]{3,}$/.test(v);}
+ var fields={'rc-code':'code','rc-username':'username'};
+ function valid(type,v){v=v.trim();if(type==='code')return /^(PEA|FAM)-[A-Z0-9]{8}$/.test(v.toUpperCase());if(type==='username')return /^[A-Za-z0-9_]{3,30}$/.test(v);if(type==='password')return typeof v==='string'&&v.length>=12&&v.length<=200;return false;}
  function normCode(v){var c=v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11);return c.length>=3?c.slice(0,3)+'-'+c.slice(3):c;}
  /* submit gates on the LIVE DB verdict for the code: valid only when the
     check completed OK. Pending/error states keep the button disabled (the
     ledger hint tells the user why). */
- var dbOk=false,posting=false;
- function update(){var all=Object.keys(fields).every(function(id){var v=document.getElementById(id).value;if(id==='rc-code'){v=normCode(v);}return valid(fields[id],v);});btn.disabled=posting?true:!(all&&dbOk);}
+ var dbOk=false,posting=false,usernameFree=null;
+ function update(){
+  var all=Object.keys(fields).every(function(id){var el=document.getElementById(id);if(!el)return false;var v=el.value;if(id==='rc-code'){v=normCode(v);}return valid(fields[id],v);});
+  var pw=document.getElementById('rc-password'),pw2=document.getElementById('rc-password2');
+  var pwOk=pw&&valid('password',pw.value);
+  var matchOk=!!(pw&&pw2&&pw2.value.length>0&&pw.value===pw2.value);
+  btn.disabled=posting?true:!(all&&pwOk&&matchOk&&dbOk&&usernameFree!==false);
+ }
  /* === Ledger key tray (approved mockup port) ===
     One invisible real input (#rc-code) drives everything; the 8 underline
     cells, counter and meta line are painted from it. Normalization always
@@ -18,7 +24,6 @@
     webhook payload keeps its dash. */
  var cells=document.querySelectorAll('#lcells .cell'),
      lcount=document.getElementById('lcount'),
-     
      ledger=document.getElementById('ledger'),
      lhint=document.getElementById('lhint');
  var input=document.createElement('input');
@@ -128,54 +133,112 @@
  }
  input.addEventListener('blur',normalizeValue);
  input.addEventListener('input',paint);input.addEventListener('keyup',paint);input.addEventListener('click',paint);input.addEventListener('focus',paint);
-
  document.getElementById('ledger').addEventListener('click',function(){input.focus();});
- Object.keys(fields).forEach(function(id){var el=document.getElementById(id);function updateUsernameChecks(){if(id!=='rc-username')return;var v=el.value;var checks=document.querySelectorAll('#rc-username-checks .uc-item');if(!checks.length)return;var rules={len:v.length>=3,underscore:/^[A-Za-z0-9_]+$/.test(v)}; /* alnum dropped: no data-uc=alnum item in markup */checks.forEach(function(c){var k=c.getAttribute('data-uc');var ok=rules[k];c.classList.toggle('ok',ok);var icon=c.querySelector('.uc-icon');if(icon)icon.textContent=ok?'✓':'×';});}/* placeCaret was wired to removed mockup markup ('.cb-caret'/'.cb-cell') —
-   nothing matched, so the keyup/click/select listeners were dead code. */
-el.addEventListener('input',function(){if(id==='rc-code')return;var ok=valid(fields[id],el.value);el.classList.toggle('valid',ok);el.classList.toggle('invalid',el.value.trim().length>0&&!ok);var icon=document.getElementById(id+'-icon');if(icon){icon.classList.toggle('show',el.value.trim().length>0);icon.classList.toggle('valid',ok);icon.classList.toggle('invalid',el.value.trim().length>0&&!ok);icon.textContent=ok?'✓':'×';}update();updateUsernameChecks();});el.addEventListener('blur',function(){if(id==='rc-code')return;var ok=valid(fields[id],el.value);el.classList.toggle('valid',ok);el.classList.toggle('invalid',el.value.trim().length>0&&!ok);var icon=document.getElementById(id+'-icon');if(icon){icon.classList.toggle('show',el.value.trim().length>0);icon.classList.toggle('valid',ok);icon.classList.toggle('invalid',el.value.trim().length>0&&!ok);icon.textContent=ok?'✓':'×';}update();updateUsernameChecks();});});
- Object.keys(fields).forEach(function(id){var el=document.getElementById(id);if(!el)return;el.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();if(!btn.disabled&&!posting)btn.click();});});
+
+ /* === Username checks (shape + live availability) ==================== */
+ var availTimer=null,availSeq=0,availFor='';
+ function paintUsernameChecks(){
+  var el=document.getElementById('rc-username');if(!el)return;
+  var v=el.value.trim();
+  var checks=document.querySelectorAll('#rc-username-checks .uc-item');
+  var rules={len:v.length>=3,underscore:/^[A-Za-z0-9_]+$/.test(v),available:usernameFree===true};
+  checks.forEach(function(c){
+   var k=c.getAttribute('data-uc');var ok=!!rules[k];
+   c.classList.toggle('ok',ok);
+   var icon=c.querySelector('.uc-icon');if(icon)icon.textContent=ok?'✓':'×';
+   if(k==='available'){
+    var t=c.querySelector('.uc-text');
+    if(t)t.textContent=usernameFree===false?'That username is taken':(v&&rules.len&&rules.underscore&&usernameFree===null?'Checking availability…':'That username is free');
+   }
+  });
+ }
+ function checkUsername(){
+  var el=document.getElementById('rc-username');if(!el)return;
+  var v=el.value.trim();
+  if(!valid('username',v)){availSeq++;availFor='';usernameFree=null;paintUsernameChecks();update();return;}
+  if(availFor===v&&usernameFree!==null){paintUsernameChecks();update();return;}
+  availFor=v;
+  clearTimeout(availTimer);
+  availTimer=setTimeout(function(){
+   var seq=++availSeq;
+   var code=normCode(document.getElementById('rc-code').value);
+   fetch(RB+'/check-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite_code:code,username:v})})
+   .then(function(r){return r.json().catch(function(){return {};});})
+   .then(function(data){if(seq!==availSeq)return;
+    usernameFree=(data&&data.username_taken===true)?false:((data&&data.username_taken===false)?true:null);
+    paintUsernameChecks();update();})
+   .catch(function(){if(seq!==availSeq)return;usernameFree=null;paintUsernameChecks();update();});
+  },450);
+  paintUsernameChecks();update();
+ }
+ /* === Password checks ================================================= */
+ function paintPasswordChecks(){
+  var pw=document.getElementById('rc-password'),pw2=document.getElementById('rc-password2');
+  if(!pw)return;
+  var rules={plen:pw.value.length>=12,match:!!(pw2&&pw2.value.length>0&&pw.value===pw2.value)};
+  document.querySelectorAll('#rc-password-checks .uc-item, #rc-password2-checks .uc-item').forEach(function(c){
+   var k=c.getAttribute('data-uc');if(!(k in rules))return;
+   var ok=!!rules[k];c.classList.toggle('ok',ok);
+   var icon=c.querySelector('.uc-icon');if(icon)icon.textContent=ok?'✓':'×';
+  });
+ }
+
+ /* === Field wiring ==================================================== */
+ Object.keys(fields).forEach(function(id){
+  var el=document.getElementById(id);if(!el)return;
+  el.addEventListener('input',function(){
+   if(id==='rc-code')return;
+   var ok=valid(fields[id],el.value);
+   el.classList.toggle('valid',ok);el.classList.toggle('invalid',el.value.trim().length>0&&!ok);
+   var icon=document.getElementById(id+'-icon');
+   if(icon){icon.classList.toggle('show',el.value.trim().length>0);icon.classList.toggle('valid',ok);icon.classList.toggle('invalid',el.value.trim().length>0&&!ok);icon.textContent=ok?'✓':'×';}
+   if(id==='rc-username')checkUsername();
+   update();
+  });
+  el.addEventListener('blur',function(){
+   if(id==='rc-code')return;
+   var ok=valid(fields[id],el.value);
+   el.classList.toggle('valid',ok);el.classList.toggle('invalid',el.value.trim().length>0&&!ok);
+   if(id==='rc-username')checkUsername();
+   update();
+  });
+ });
+ ['rc-username','rc-password','rc-password2'].forEach(function(id){
+  var el=document.getElementById(id);if(!el)return;
+  el.addEventListener('input',function(){paintPasswordChecks();update();});
+ });
+ ['rc-code','rc-username','rc-password','rc-password2'].forEach(function(id){
+  var el=document.getElementById(id);if(!el)return;
+  el.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();if(!btn.disabled&&!posting)btn.click();});
+ });
+ paintUsernameChecks();paintPasswordChecks();
+
  btn.addEventListener('click',function(){
   if(btn.disabled||posting)return;
   posting=true;
-  var data={invite_code:normCode(document.getElementById('rc-code').value),name:document.getElementById('rc-name').value.trim(),email:document.getElementById('rc-email').value.trim(),username:document.getElementById('rc-username').value.trim()};
+  var data={invite_code:normCode(document.getElementById('rc-code').value),username:document.getElementById('rc-username').value.trim(),password:document.getElementById('rc-password').value};
   var aborter=typeof AbortController!=='undefined'?new AbortController():null,timedOut=false;
   var abortTimer=setTimeout(function(){timedOut=true;if(aborter)aborter.abort();},15000);
   btn.disabled=true;btn.classList.add('loading');btn.textContent='Creating account…';
-  fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:aborter?aborter.signal:undefined}).then(function(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}).then(function(result){clearTimeout(abortTimer);if(!result.ok)throw new Error(result.msg||'Could not create account');window.location.href='/success.html?type=redeem';}).catch(function(e){clearTimeout(abortTimer);posting=false;btn.disabled=false;btn.classList.remove('loading');btn.textContent=timedOut?'Request timed out — try again':(e.message||'Try again');setTimeout(function(){btn.textContent='Create MySweetPea Account';update();},3000);});
+  fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:aborter?aborter.signal:undefined}).then(function(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}).then(function(result){clearTimeout(abortTimer);if(!result.ok)throw new Error(result.msg||'Could not create account');window.location.href=result.redirect||'https://dashboard.mysweetpea.cc/';}).catch(function(e){clearTimeout(abortTimer);posting=false;btn.disabled=false;btn.classList.remove('loading');btn.textContent=timedOut?'Request timed out — try again':(e.message||'Try again');setTimeout(function(){btn.textContent='Create MySweetPea Account';update();},3000);});
  });
  paint();
 
  /* === Prefill from an invite link =====================================
-    The invite email carries ?code=&name=&email=, so the member lands with
-    the code in the ledger and their details filled in — they only pick a
-    username. Values are only written into the form, never trusted or posted
-    on their own; the webhook still validates every field server-side. */
+    The invite email carries ?code= — the name and email come from the
+    request (stored on the invite row), so the link only needs the code. */
  (function prefill() {
    var q;
    /* Some mail clients hand the href through verbatim, so a link written as
-      &amp;name= arrives with the entity intact and every param after the first
+      &amp;... arrives with the entity intact and every param after the first
       is lost. Normalising here is what makes the email button work. */
    try { q = new URLSearchParams(location.search.replace(/&amp;/g, '&')); } catch (e) { return; }
    var code = (q.get('code') || '').trim().toUpperCase();
-   var name = (q.get('name') || '').trim().slice(0, 60);
-   var email = (q.get('email') || '').trim().slice(0, 120);
    if (code) {
      input.value = normCode(code);
      input.dispatchEvent(new Event('input', { bubbles: true }));
    }
-   var pairs = [['rc-name', name], ['rc-email', email]];
-   var filled = false;
-   pairs.forEach(function (pair) {
-     if (!pair[1]) return;
-     var el = document.getElementById(pair[0]);
-     if (!el) return;
-     el.value = pair[1];
-     el.dispatchEvent(new Event('input', { bubbles: true }));
-     filled = true;
-   });
-   if (filled) {
-     var u = document.getElementById('rc-username');
-     if (u) { try { u.focus({ preventScroll: true }); u.scrollIntoView({ block: 'center' }); } catch (e) {} }
-   }
+   var u = document.getElementById('rc-username');
+   if (u) { try { u.focus({ preventScroll: true }); u.scrollIntoView({ block: 'center' }); } catch (e) {} }
  })();
 })();

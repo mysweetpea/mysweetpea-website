@@ -1830,9 +1830,6 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
   </div>
 </div>
 <style id="pwg-css">
-#pw-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
-  padding:20px;background:rgba(4,5,10,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-#pw-gate[hidden]{display:none!important}
 .pwg-card{width:100%;max-width:440px;box-sizing:border-box;padding:30px 28px 24px;border-radius:20px;
   background:#121320;border:1px solid #2A2E44;box-shadow:0 24px 70px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.04) inset;text-align:left}
 .pwg-eyebrow{margin:0 0 10px;font-size:.7rem;letter-spacing:1.6px;text-transform:uppercase;color:#8B7EF6}
@@ -2028,18 +2025,6 @@ html[data-theme="light"] .pf-save-row .b-cancel{border-color:rgba(20,32,36,.18)!
 .rc-list code{background:rgba(10,11,16,.6);border:1px solid rgba(151,146,255,.18);border-radius:9px;padding:10px 8px;text-align:center;font-family:var(--mono);font-size:.96rem;letter-spacing:.04em;color:var(--text)}
 @media(max-width:520px){.rc-list{grid-template-columns:1fr}}
 </style>
-<div id="pw-gate" hidden>
-  <div class="pwg-card" role="dialog" aria-modal="true" aria-labelledby="pwg-h" tabindex="-1">
-    <p class="pwg-eyebrow">One thing first</p>
-    <h2 id="pwg-h">Set your new password</h2>
-    <p>We emailed you a <b>temporary password</b>. Replace it in the <b>Account</b> tab to secure your account.</p>
-    <p class="pwg-warn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Change it within <b>7 days</b>. Accounts still on a temporary password are <b>suspended after 14 days</b>.</span></p>
-    <div class="pwg-row">
-      <button type="button" class="mp-btn mp-btn-primary" id="pwg-go" disabled>Change password (8)</button>
-      <button type="button" class="mp-btn pwg-ghost" id="pwg-ok" disabled>Remind me later</button>
-    </div>
-  </div>
-</div>
 <div id="goh-dialog" hidden>
   <div class="pwg-card" role="dialog" aria-modal="true" aria-labelledby="goh-h" tabindex="-1">
     <p class="pwg-eyebrow">Before you go</p>
@@ -2060,8 +2045,8 @@ html[data-theme="light"] .pf-save-row .b-cancel{border-color:rgba(20,32,36,.18)!
 <dialog id="mf-dialog" aria-labelledby="mf-h">
   <div class="dlg-h"><h3 id="mf-h">Set up Moonfin?</h3><button type="button" class="dlg-x" id="mf-close" aria-label="Close">&#10005;</button></div>
   <div class="mf-body">
-    <p class="mf-eyebrow">Password updated</p>
-    <p class="mf-copy">Your password is live. Want to set up Moonfin now? It takes about a minute — we&rsquo;ll take you to the Moonfin guide in Guides.</p>
+    <p class="mf-eyebrow" id="mf-eyebrow">Password updated</p>
+    <p class="mf-copy" id="mf-copy">Your password is live. Want to set up Moonfin now? It takes about a minute — we&rsquo;ll take you to the Moonfin guide in Guides.</p>
     <div class="mf-actions">
       <button type="button" class="mf-btn primary" id="mf-yes">Set up Moonfin</button>
       <button type="button" class="mf-btn" id="mf-no">Not now</button>
@@ -2070,46 +2055,28 @@ html[data-theme="light"] .pf-save-row .b-cancel{border-color:rgba(20,32,36,.18)!
   </div>
 </dialog>
 <script>
-/* First-run gate. Sits above the page and cannot be dismissed for 8 seconds, so
-   the one instruction that matters (change the temp password) is actually read.
-   It does not open the tour — the tour is started only from its own button. */
-window.mspPwGate = function (username) {
-  var KEY = 'msp_pw_gate_v1:' + String(username || '').toLowerCase(), seen = false;
-  try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
-  var el = document.getElementById('pw-gate');
-  if (!el || seen) return;
-  el.hidden = false;
-  document.body.classList.add('pwg-lock');
-  var card = el.querySelector('.pwg-card');
-  if (card) { try { card.focus(); } catch (e) {} }
-  var go = document.getElementById('pwg-go'), ok = document.getElementById('pwg-ok'), n = 8;
-  /* Both buttons stay dead for 8 seconds. The user clicked "Change password"
-     straight through the warning on the first test, so the read time is the
-     feature — the primary button counts down and then unlocks both. */
-  function paint() { go.textContent = n > 0 ? 'Change password (' + n + ')' : 'Change password'; }
-  paint();
-  var t = setInterval(function () {
-    n--;
-    paint();
-    if (n <= 0) {
-      clearInterval(t);
-      go.disabled = false; ok.disabled = false;
-      try { go.focus(); } catch (e) {}
-    }
-  }, 1000);
-  function close() {
-    try { localStorage.setItem(KEY, '1'); } catch (e) {}
-    el.hidden = true;
-    document.body.classList.remove('pwg-lock');
+window.mspMoonfinPrompt = function (mode) {
+  var dlg = document.getElementById('mf-dialog');
+  if (!dlg) return;
+  var yes = document.getElementById('mf-yes'), no = document.getElementById('mf-no'), x = document.getElementById('mf-close');
+  if (!yes || !no || !x) return;
+  var eye = document.getElementById('mf-eyebrow'), cp = document.getElementById('mf-copy');
+  if (mode === 'first') {
+    if (eye) eye.textContent = 'You are in';
+    if (cp) cp.textContent = 'Your account is ready. Want to set up Moonfin now? It takes about a minute \u2014 we will take you to the Moonfin guide in Guides.';
+  } else {
+    if (eye) eye.textContent = 'Password updated';
+    if (cp) cp.textContent = 'Your password is live. Want to set up Moonfin now? It takes about a minute \u2014 we will take you to the Moonfin guide in Guides.';
   }
-  document.getElementById('pwg-go').addEventListener('click', function () {
-    close();
-    try { setTab('account'); } catch (e) { location.hash = '#account'; }
-    try {
-      if (typeof window.openProfileModal === 'function') window.openProfileModal('password');
-    } catch (e) {}
-  });
-  ok.addEventListener('click', close);
+  try { if (!dlg.open) dlg.showModal(); } catch (e) {}
+  setTimeout(function () { try { yes.focus(); } catch (e) {} }, 60);
+  function close() { try { if (dlg.open) dlg.close(); } catch (e) {} }
+  yes.onclick = function () { close(); try { if (typeof window.mspOpenGuide === 'function') window.mspOpenGuide('moonfin'); else setTab('guides'); } catch (e) {} };
+  no.onclick = close;
+  x.onclick = close;
+  var down = null;
+  dlg.onpointerdown = function (e) { down = e.target; };
+  dlg.onclick = function (e) { if (e.target === dlg && down === dlg) close(); down = null; };
 };
 /* Store links inside guides: a sheet that carries the values the member needs,
    so leaving the dashboard never loses them. Timed like the password gate —
@@ -3665,7 +3632,16 @@ function mspSessionBanner() {
     gate.innerHTML = '<a data-msp-site="/" href="https://mysweetpea.cc" style="display:block;color:inherit;text-decoration:none"><img class="gate-logo" src="/icons/seal.png" alt="MySweetPea logo"/></a><p class="gate-eyebrow">MySweetPea</p><h1 class="gate-h">The garden, from anywhere.</h1><p class="gate-sub">One sign-in for your media, notes, passwords and chat — self-hosted, ad-free, members-only.</p><a class="btn gate-cta" href="/auth/login">Sign in with MySweetPea</a><div class="gate-links gate-join"><span>New here?</span><a href="https://mysweetpea.cc/form.html" data-msp-site="/form.html" class="gate-alt">Get access</a></div><div class="gate-links"><a href="/auth/ceremony?f=recovery" class="gate-alt">Forgot your password?</a><span aria-hidden="true">&middot;</span><a href="mailto:support@mysweetpea.cc" data-msp-email="1" class="gate-alt">Need a hand?</a></div><p class="gate-foot">Members only &middot; invites via recommendation</p>';
     return;
   }
-  try { if (me.temp_password === true && window.mspPwGate) window.mspPwGate(me.username); } catch (e) {}
+  try {
+    if (me.temp_password === true) {
+      var mfKey = 'msp_mf_firstrun_v1:' + String(me.username || '').toLowerCase(), mfSeen = false;
+      try { mfSeen = localStorage.getItem(mfKey) === '1'; } catch (e) {}
+      if (!mfSeen && typeof window.mspMoonfinPrompt === 'function') {
+        try { localStorage.setItem(mfKey, '1'); } catch (e) {}
+        window.mspMoonfinPrompt('first');
+      }
+    }
+  } catch (e) {}
   const initialsOf = (n, u) => (n || u || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   const CAM = '<span class="av-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>';
   const avatarInner = () => (me.has_avatar && me.avatar_ts ? '<img src="/api/avatar?v=' + me.avatar_ts + '" alt="Profile picture"/>' : esc(initialsOf(me.username, me.username)));
@@ -4486,28 +4462,6 @@ function mspSessionBanner() {
     );
     $('#mbody').classList.add('pf-wide');
 
-    // Moonfin prompt wiring (kept here because password changes now only live in this modal)
-    try {
-      const mfDlg = document.getElementById('mf-dialog');
-      const mfYes = document.getElementById('mf-yes');
-      if (!window.mspMoonfinPrompt && mfDlg && mfYes) {
-        const mfClose = () => { try { if (mfDlg.open) mfDlg.close(); } catch (e) {} };
-        const mfOpen = () => {
-          try { if (!mfDlg.open) mfDlg.showModal(); } catch (e) {}
-          setTimeout(() => { try { mfYes.focus(); } catch (e) {} }, 60);
-        };
-        mfYes.addEventListener('click', () => {
-          mfClose();
-          try { if (typeof window.mspOpenGuide === 'function') window.mspOpenGuide('moonfin'); else setTab('guides'); } catch (e) {}
-        });
-        ['mf-no', 'mf-close'].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener('click', mfClose); });
-        let mfDown = null;
-        mfDlg.addEventListener('pointerdown', (e) => { mfDown = e.target; });
-        mfDlg.addEventListener('click', (e) => { if (e.target === mfDlg && mfDown === mfDlg) mfClose(); mfDown = null; });
-        window.mspMoonfinPrompt = mfOpen;
-      }
-    } catch (e) {}
-
     const form = document.getElementById('pf-form');
     const un = document.getElementById('pf-un-input');
     const unState = document.getElementById('pf-un-state');
@@ -4744,7 +4698,7 @@ function mspSessionBanner() {
     });
 
     renderPending();
-    if (startTab === 'password' || me.temp_password) setPwOpen(true);
+    if (startTab === 'password') setPwOpen(true);
     else state();
     const focusEl = startTab === 'password' ? nw : (startTab === 'username' ? un : em);
     setTimeout(() => {
