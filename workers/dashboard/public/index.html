@@ -2911,8 +2911,7 @@ const GUIDES = {
       { title: 'Your setup values', text: 'At the top of this page: your server address and Moonfin Quick Connect. On a TV, type the address; on a phone or computer, Copy saves the typing.' },
       { title: 'Watch in your browser', text: 'No install needed — open Moonfin in your browser and sign in with Quick Connect: approve the 6-digit code under Moonfin Quick Connect at the top of this page.', url: 'https://aiostreams.mysweetpea.cc/jellyfin/', btn: 'Open Moonfin' },
       { title: 'Or install the app', text: 'Moonfin is also an app for your phone, tablet and TV. Pick your device below for the exact steps.' },
-      { title: 'Add the server', text: 'In Moonfin choose Add Server, then Server Address. Type the address from the top of this page. Tap Connect and Moonfin finds MySweetPea.' },
-      { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. It is not your MySweetPea password.' },
+      { title: 'Add the server and sign in', text: 'In Moonfin choose Add Server, then Server Address, type the address below, tap Connect and Moonfin finds MySweetPea. Then choose Quick Connect \u2014 it shows a 6-digit code; enter that code below and tap Approve. It is not your MySweetPea password.' },
       { title: 'That is it', text: 'Moonfin remembers the server, so this is a one-time setup. Your progress syncs on every device.' },
     ],
   },
@@ -2977,53 +2976,43 @@ const guidePlatSel = {};
 const PLATFORMS_MOONFIN = [
   { p: 'iphone', label: 'iPhone', glyph: 'phone', platformSteps: [
     { title: 'Get Moonfin from the App Store', text: 'Install Moonfin from the App Store. iPhone and iPad need iOS 18 or later.', url: 'https://apps.apple.com/us/app/moonfin/id6761283970', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
+    { title: 'Add the server and sign in', text: 'Tap Add server, then type the server address below. Tap Connect, then Continue. Next, choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code below and tap Approve. One-time setup.' },
   ] },
   { p: 'android', label: 'Android', glyph: 'phone', platformSteps: [
     { title: 'Get Moonfin from the Play Store', text: 'One app covers phones and tablets (Android 7.0 or later).', url: 'https://play.google.com/store/apps/details?id=org.moonfin.androidtv', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
+    { title: 'Add the server and sign in', text: 'Tap Add server, then type the server address below. Tap Connect, then Continue. Next, choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code below and tap Approve. One-time setup.' },
   ] },
   { p: 'androidtv', label: 'Android TV', glyph: 'tv', platformSteps: [
     { title: 'Install Moonfin on your TV', text: 'Find Moonfin in the Play Store on your TV.', url: 'https://play.google.com/store/apps/details?id=org.moonfin.androidtv', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Type the server address shown at the top of this page, tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
+    { title: 'Add the server and sign in', text: 'Type the server address below, tap Connect, then Continue. Next, choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code below and tap Approve. One-time setup.' },
   ] },
   { p: 'appletv', label: 'Apple TV', glyph: 'tv', platformSteps: [
     { title: 'Get Moonfin from the App Store', text: 'Moonfin has a native Apple TV app (tvOS 18 or later) \u2014 install it from the App Store on your Apple TV.', url: 'https://apps.apple.com/us/app/moonfin/id6761283970', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
+    { title: 'Add the server and sign in', text: 'Tap Add server, then type the server address below. Tap Connect, then Continue. Next, choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code below and tap Approve. One-time setup.' },
   ] },
   { p: 'firetv', label: 'Fire TV', glyph: 'tv', platformSteps: [
     { title: 'Get Moonfin from the Amazon Appstore', text: 'Install Moonfin from the Amazon Appstore on your Fire TV (Fire OS 6 and newer, or a Fire TV Stick running Vega OS).', url: 'https://www.amazon.com/Moonfin/dp/B0H76BG3DW', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Type the server address shown at the top of this page, tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
+    { title: 'Add the server and sign in', text: 'Type the server address below, tap Connect, then Continue. Next, choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code below and tap Approve. One-time setup.' },
   ] },
   { p: 'roku', label: 'Roku', glyph: 'tv', platformSteps: [
     { title: 'Add Moonfin from the Channel Store', text: 'Search "Moonfin" in the Roku Channel Store and add the channel.', url: 'https://channelstore.roku.com/details/92a83c9f4112b76a7bcee3dc076254ca:3251a91bf7af7339652d5409ccfdcb39/moonfin', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
+    { title: 'Add the server and sign in', text: 'Tap Add server, then type the server address below. Tap Connect, then Continue. Next, choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code below and tap Approve. One-time setup.' },
   ] },
   { p: 'samsung', label: 'Samsung TV', glyph: 'tv', platformSteps: [
     { title: 'Install Moonfin on your Samsung TV', text: 'Moonfin is not in the Samsung app store. Download the Tizen package (Moonfin_Tizen_Regular or _Oblong) from the releases page and install it with Apps2Samsung \u2014 the install guide shows how, including turning on Developer Mode.', url: 'https://github.com/Moonfin-Client/Smart-TV/wiki/Installation-and-Sideloading', btn: 'Install guide' },
-    { title: 'Add the server', text: 'Type the server address shown at the top of this page, tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
+    { title: 'Add the server and sign in', text: 'Type the server address below, tap Connect, then Continue. Next, choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code below and tap Approve. One-time setup.' },
   ] },
   { p: 'lg', label: 'LG TV', glyph: 'tv', platformSteps: [
     { title: 'Install Moonfin on your LG TV', text: 'Moonfin is not in the LG store. Install the webOS package via the LG Homebrew Channel if your TV has it, or turn on LG Developer Mode and use Dev Manager Desktop to install Moonfin_webOS\u2026.ipk \u2014 the install guide covers both.', url: 'https://github.com/Moonfin-Client/Smart-TV/wiki/Installation-and-Sideloading', btn: 'Install guide' },
-    { title: 'Add the server', text: 'Type the server address shown at the top of this page, tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
+    { title: 'Add the server and sign in', text: 'Type the server address below, tap Connect, then Continue. Next, choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code below and tap Approve. One-time setup.' },
   ] },
   { p: 'xbox', label: 'Xbox', glyph: 'tv', platformSteps: [
     { title: 'Get Moonfin from the Microsoft Store', text: 'Install Moonfin on your Xbox from the Microsoft Store.', url: 'https://apps.microsoft.com/detail/9plb327dd51d', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Type the server address shown at the top of this page, tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
+    { title: 'Add the server and sign in', text: 'Type the server address below, tap Connect, then Continue. Next, choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code below and tap Approve. One-time setup.' },
   ] },
   { p: 'desktop', label: 'Desktop', glyph: 'desktop', platformSteps: [
     { title: 'Get the Moonfin desktop app', text: 'Native app for Windows, macOS and Linux. The platform buttons just below go straight to the file (Windows is also on the Microsoft Store, macOS on the App Store, Linux on Flathub).', url: 'https://github.com/Moonfin-Client/Moonfin-Core/releases/latest', btn: 'Get Moonfin' },
-    { title: 'Add the server', text: 'Tap Add server, then type the server address shown at the top of this page. Tap Connect, then Continue.' },
-    { title: 'Sign in', text: 'Choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code in Moonfin Quick Connect at the top of this page and tap Approve. One-time setup.', url: '', btn: '' },
+    { title: 'Add the server and sign in', text: 'Tap Add server, then type the server address below. Tap Connect, then Continue. Next, choose Quick Connect in Moonfin \u2014 it shows a 6-digit code. Enter that code below and tap Approve. One-time setup.' },
   ] },
 ];
 const PLATFORMS_JELLYFIN = [
@@ -3379,11 +3368,12 @@ function moonfinServerHtml() {
     '</div>';
 }
 function moonfinQcHtml() {
-  return '<div class="sf-action sf-qcbox" id="gpin" data-gpin-part="qc">' +
+  /* Sits under moonfinServerHtml() in the same step — that block owns the
+     #gpin wrapper and its error line, so this one carries neither. */
+  return '<div class="sf-action sf-qcbox" data-gpin-part="qc">' +
     '<div class="sf-action-lbl">Moonfin Quick Connect</div>' +
     '<p class="sf-qc-hint">Open Quick Connect in Moonfin on your device \u2014 it shows a 6-digit code. Enter that code here and tap Approve; the device signs in by itself.</p>' +
     qcApproveHtml('gpin') +
-    '<p class="gpin-err" id="gpin-err" hidden>Could not load your setup just now. <button type="button" class="mp-btn pwg-ghost" id="gpin-retry" onclick="mspGuidePinFill(true)">Try again</button></p>' +
     '</div>';
 }
 function moonfinQuickCardHtml() {
@@ -3561,8 +3551,7 @@ function guideDetailHtml(key) {
   if (step.addr) h += serverAddrHtml(step.addr, step.addrLabel);
   if (step.vaultStep) h += vaultCardHtml();
   const t = String(step.title || '').toLowerCase();
-  if (key === 'moonfin' && t.indexOf('add the server') >= 0) h += moonfinServerHtml();
-  if (key === 'moonfin' && t.indexOf('sign in') >= 0) h += moonfinQcHtml();
+  if (key === 'moonfin' && t.indexOf('add the server') >= 0) { h += moonfinServerHtml(); h += moonfinQcHtml(); }
   const act = guideStepAction(step);
   if (act) h += '<div class="sf-step-action">' + act + '</div>';
   h += '<div class="sf-btns">';
