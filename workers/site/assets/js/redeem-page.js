@@ -1,10 +1,11 @@
 (function () {
  var RB=((window.MSP&&window.MSP.bakedConfig&&window.MSP.bakedConfig().formBase)||'https://subscribe.mysweetpea.cc')+'/webhook',endpoint=RB+'/redeem-code',btn=document.getElementById('rc-submit');
+ const PW_MIN=***
  /* a missing/misnamed element must not abort the whole IIFE (every later
     binding would die silently) — bail with a loud console warn instead */
  if(!btn||!document.getElementById('ledger')||!document.getElementById('lcells')||!document.getElementById('lcount')||!document.getElementById('lhint')||!document.querySelector('.redeem-code-group')){console.warn('[msp] redeem: required DOM missing — redeem wiring skipped');return;}
  var fields={'rc-code':'code','rc-username':'username'};
- function valid(type,v){v=v.trim();if(type==='code')return /^(PEA|FAM)-[A-Z0-9]{8}$/.test(v.toUpperCase());if(type==='username')return /^[A-Za-z0-9_]{3,30}$/.test(v);if(type==='password')return typeof v==='string'&&v.length>=7&&v.length<=200;return false;}
+ function valid(type,v){v=v.trim();if(type==='code')return /^(PEA|FAM)-[A-Z0-9]{8}$/.test(v.toUpperCase());if(type==='username')return /^[A-Za-z0-9_]{3,30}$/.test(v);if(type==='password')return typeof v==='string'&&v.length>=PW_MIN&&v.length<=200;return false;}
  function normCode(v){var c=v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11);return c.length>=3?c.slice(0,3)+'-'+c.slice(3):c;}
  function readJson(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}
  /* submit gates on the LIVE DB verdict for the code: valid only when the
@@ -198,7 +199,7 @@
  function paintPasswordChecks(){
   var pw=document.getElementById('rc-password'),pw2=document.getElementById('rc-password2');
   if(!pw)return;
-  var rules={plen:pw.value.length>=7,match:!!(pw2&&pw2.value.length>0&&pw.value===pw2.value)};
+  var rules={plen:pw.value.length>=PW_MIN,match:!!(pw2&&pw2.value.length>0&&pw.value===pw2.value)};
   document.querySelectorAll('#rc-password-checks .uc-item, #rc-password2-checks .uc-item').forEach(function(c){
    var k=c.getAttribute('data-uc');if(!(k in rules))return;
    var ok=!!rules[k];c.classList.toggle('ok',ok);
@@ -235,6 +236,8 @@
   var el=document.getElementById(id);if(!el)return;
   el.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();if(!btn.disabled&&!posting)btn.click();});
  });
+ var plenItem=document.querySelector('#rc-password-checks [data-uc="plen"]');
+ if(plenItem&&plenItem.lastChild&&plenItem.lastChild.nodeType===3)plenItem.lastChild.nodeValue=' At least '+PW_MIN+' characters';
  paintUsernameChecks();paintPasswordChecks();
 
  /* === Success screen: account ready -> 5s countdown -> dashboard ===== */

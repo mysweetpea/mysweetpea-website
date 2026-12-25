@@ -105,6 +105,9 @@ interface VaultRequest {
 }
 
 const COOKIE = 'msp_dash_session';
+
+/** Minimum password length enforced by the dashboard (mirrors PW_MIN in the UI and the redeem page). */
+const PASSWORD_MIN_LEN = 7;
 /* Production shares the session cookie across *.mysweetpea.cc; preview versions
    are served from *.workers.dev (uploaded with APP_URL=<preview URL>) and cannot
    set that Domain, so the cookie stays host-only there. */
@@ -1817,7 +1820,7 @@ button:disabled{opacity:.5;cursor:default}
         const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
         const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
         if (!currentPassword || !newPassword) return json({ error: 'Both fields are required.' }, 400);
-        if (newPassword.length < 7) return json({ error: 'New password must be at least 7 characters.' }, 400);
+        if (newPassword.length < PASSWORD_MIN_LEN) return json({ error: `New password must be at least ${PASSWORD_MIN_LEN} characters.` }, 400);
 
         // rate limit: 5 attempts per hour (counter increments even on failure)
         const rlKey = `rl:pw:${sess.sub}`;
