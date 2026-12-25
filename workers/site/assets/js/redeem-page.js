@@ -15,7 +15,10 @@
   var pw=document.getElementById('rc-password'),pw2=document.getElementById('rc-password2');
   var pwOk=pw&&valid('password',pw.value);
   var matchOk=!!(pw&&pw2&&pw2.value.length>0&&pw.value===pw2.value);
-  btn.disabled=posting?true:!(all&&pwOk&&matchOk&&dbOk&&usernameFree!==false);
+  /* the member confirms they saved their username + password before the account is made */
+  var saved=document.getElementById('rc-saved');
+  var savedOk=!!(saved&&saved.checked);
+  btn.disabled=posting?true:!(all&&pwOk&&matchOk&&dbOk&&usernameFree!==false&&savedOk);
  }
  /* === Ledger key tray (approved mockup port) ===
     One invisible real input (#rc-code) drives everything; the 8 underline
@@ -210,12 +213,36 @@
   var el=document.getElementById(id);if(!el)return;
   el.addEventListener('input',function(){paintPasswordChecks();update();});
  });
+ var savedBox=document.getElementById('rc-saved');if(savedBox)savedBox.addEventListener('change',update);
  ['rc-code','rc-username','rc-password','rc-password2'].forEach(function(id){
   var el=document.getElementById(id);if(!el)return;
   el.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();if(!btn.disabled&&!posting)btn.click();});
  });
  paintUsernameChecks();paintPasswordChecks();
 
+ /* === Success screen: account ready -> 5s countdown -> dashboard ===== */
+ var successTimer=null;
+ function showSuccess(redirect){
+  redirect=redirect||'https://dashboard.mysweetpea.cc/';
+  var sc=document.getElementById('rc-success');
+  if(!sc){window.location.href=redirect;return;}
+  var u=document.getElementById('rc-username'),un=document.getElementById('rc-success-username');
+  if(un&&u)un.textContent=u.value.trim();
+  var go=document.getElementById('rc-success-go');if(go)go.href=redirect;
+  var card=document.querySelector('.redeem-section .form-card'),callout=document.querySelector('.redeem-callout'),hero=document.querySelector('.redeem-hero');
+  if(card)card.hidden=true;if(callout)callout.hidden=true;if(hero)hero.hidden=true;
+  document.body.classList.add('rc-done');
+  sc.hidden=false;
+  try{sc.scrollIntoView({block:'center'});}catch(e){}
+  var n=5,c=document.getElementById('rc-success-count');
+  if(c)c.textContent=String(n);
+  clearInterval(successTimer);
+  successTimer=setInterval(function(){
+   n-=1;
+   if(c)c.textContent=String(Math.max(n,0));
+   if(n<=0){clearInterval(successTimer);successTimer=null;window.location.href=redirect;}
+  },1000);
+ }
  btn.addEventListener('click',function(){
   if(btn.disabled||posting)return;
   posting=true;
@@ -223,7 +250,7 @@
   var aborter=typeof AbortController!=='undefined'?new AbortController():null,timedOut=false;
   var abortTimer=setTimeout(function(){timedOut=true;if(aborter)aborter.abort();},15000);
   btn.disabled=true;btn.classList.add('loading');btn.textContent='Creating account…';
-  fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:aborter?aborter.signal:undefined}).then(function(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}).then(function(result){clearTimeout(abortTimer);if(!result.ok)throw new Error(result.msg||'Could not create account');window.location.href=result.redirect||'https://dashboard.mysweetpea.cc/';}).catch(function(e){clearTimeout(abortTimer);posting=false;btn.disabled=false;btn.classList.remove('loading');var msg=timedOut?'Request timed out — try again':(e.message||'Try again');btn.textContent=timedOut?msg:'Try again';if(typeof window.showToast==='function'){try{window.showToast(msg,'error');}catch(_e){}}setTimeout(function(){btn.textContent='Create MySweetPea Account';update();},3000);});
+  fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:aborter?aborter.signal:undefined}).then(function(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}).then(function(result){clearTimeout(abortTimer);if(!result.ok)throw new Error(result.msg||'Could not create account');showSuccess(result.redirect);}).catch(function(e){clearTimeout(abortTimer);posting=false;btn.disabled=false;btn.classList.remove('loading');var msg=timedOut?'Request timed out — try again':(e.message||'Try again');btn.textContent=timedOut?msg:'Try again';if(typeof window.showToast==='function'){try{window.showToast(msg,'error');}catch(_e){}}setTimeout(function(){btn.textContent='Create MySweetPea Account';update();},3000);});
  });
  paint();
 
