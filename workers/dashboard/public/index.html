@@ -2037,8 +2037,8 @@ html[data-theme="light"] .pf-save-row .b-cancel{border-color:rgba(20,32,36,.18)!
       </div>
     </div>
     <div class="pwg-row">
-      <button type="button" class="mp-btn mp-btn-primary" id="goh-go" disabled>Continue (8)</button>
-      <button type="button" class="mp-btn pwg-ghost" id="goh-stay" disabled>Stay here</button>
+      <button type="button" class="mp-btn mp-btn-primary" id="goh-go" disabled>Continue (3)</button>
+      <button type="button" class="mp-btn pwg-ghost" id="goh-stay">Stay here</button>
     </div>
   </div>
 </div>
@@ -2110,16 +2110,17 @@ window.mspHandoff = function (url) {
   document.body.classList.add('pwg-lock');
   var card = el.querySelector('.pwg-card');
   if (card) { try { card.focus(); } catch (e) {} }
-  var go = document.getElementById('goh-go'), stay = document.getElementById('goh-stay'), n = 8, unlocked = false;
+  var go = document.getElementById('goh-go'), stay = document.getElementById('goh-stay'), n = 3;
   function paint() { if (go) go.textContent = n > 0 ? 'Continue (' + n + ')' : 'Continue'; }
   paint();
   if (go) go.disabled = true;
-  if (stay) stay.disabled = true;
   var t = setInterval(function () {
     n--; paint();
-    if (n <= 0) { clearInterval(t); unlocked = true; if (go) go.disabled = false; if (stay) stay.disabled = false; try { go.focus(); } catch (e) {} }
+    if (n <= 0) { clearInterval(t); if (go) { go.disabled = false; try { go.focus(); } catch (e) {} } }
   }, 1000);
-  function close() { clearInterval(t); el.hidden = true; document.body.classList.remove('pwg-lock'); }
+  /* Stay here (and backdrop / Escape) close at once: only Continue waits for the timer */
+  function esc(ev) { if (ev.key === 'Escape') close(); }
+  function close() { clearInterval(t); document.removeEventListener('keydown', esc); el.hidden = true; document.body.classList.remove('pwg-lock'); }
   function wire(sel, text) {
     var b = document.getElementById(sel);
     if (!b) return;
@@ -2132,11 +2133,9 @@ window.mspHandoff = function (url) {
   }
   if (hasVals) { wire('goh-copy-addr', addr); }
   if (go) go.onclick = function () { close(); window.open(url, '_blank', 'noopener'); };
-  if (stay) stay.onclick = function () { if (unlocked) close(); };
-  el.onclick = function (ev) { if (ev.target === el && unlocked) close(); };
-  document.addEventListener('keydown', function esc(ev) {
-    if (ev.key === 'Escape' && unlocked) { close(); document.removeEventListener('keydown', esc); }
-  });
+  if (stay) stay.onclick = close;
+  el.onclick = function (ev) { if (ev.target === el) close(); };
+  document.addEventListener('keydown', esc);
 };
 /* Delegated: install steps inside any guide open the sheet first. Two signals —
    a known store host, or a button that literally says Get/Install (the guides
@@ -3189,10 +3188,6 @@ const PLATFORMS = {
     ] },
   ],
   koalasync: [
-    { p: 'web', label: 'Web browser', glyph: 'web', platformSteps: [
-      { title: 'Joining a room', text: 'Open the share link a friend sent \u2014 the invite page loads in your browser and asks you to sign in with your MySweetPea account. With the extension installed it joins the room automatically; without it, the page links you to install it.', url: 'https://sync.mysweetpea.cc', btn: 'Open KoalaSync' },
-      { title: 'Heads up', text: "The website alone cannot sync playback \u2014 the browser extension is what keeps everyone watching in step.", url: '', btn: '' },
-    ] },
     { p: 'extension', label: 'Browser extension', glyph: 'plug', platformSteps: [
       { title: 'Add the extension', text: 'KoalaSync is a browser extension for Chrome (and Chromium browsers) \u2014 it lets the room see your player tab.', url: 'https://chromewebstore.google.com/detail/koalasync/obbnmkmlaaddodakcbdljknjpagklifc', btn: 'Add to Chrome' },
       { title: 'On Firefox or Edge?', text: 'Get KoalaSync from Firefox Add-ons instead \u2014 or search "KoalaSync" in the Microsoft Edge Add-ons store.', url: 'https://addons.mozilla.org/en-US/firefox/addon/koalasync/', btn: 'Add to Firefox' },
