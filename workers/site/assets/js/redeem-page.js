@@ -136,7 +136,7 @@
  document.getElementById('ledger').addEventListener('click',function(){input.focus();});
 
  /* === Username checks (shape + live availability) ==================== */
- var availTimer=null,availSeq=0,availFor='';
+ var availTimer=null,availSeq=0,availFor='',availErr=false;
  function paintUsernameChecks(){
   var el=document.getElementById('rc-username');if(!el)return;
   var v=el.value.trim();
@@ -148,16 +148,18 @@
    var icon=c.querySelector('.uc-icon');if(icon)icon.textContent=ok?'✓':'×';
    if(k==='available'){
     var t=c.querySelector('.uc-text');
-    if(t)t.textContent=usernameFree===false?'That username is taken':(v&&rules.len&&rules.underscore&&usernameFree===null?'Checking availability…':'That username is free');
+    if(t)t.textContent=usernameFree===true?'That username is free':usernameFree===false?'That username is taken':((rules.len&&rules.underscore)?(availErr?'Could not check availability — type to retry':'Checking availability…'):'That username is free');
    }
   });
  }
  function checkUsername(){
   var el=document.getElementById('rc-username');if(!el)return;
   var v=el.value.trim();
-  if(!valid('username',v)){availSeq++;availFor='';usernameFree=null;paintUsernameChecks();update();return;}
-  if(availFor===v&&usernameFree!==null){paintUsernameChecks();update();return;}
-  availFor=v;
+  /* value changed -> drop the old verdict at once (a stale "is free" chip on a
+     new name, and a submit gate still trusting it, is the bug this prevents) */
+  if(availFor!==v){availFor=v;usernameFree=null;availErr=false;availSeq++;}
+  if(!valid('username',v)){paintUsernameChecks();update();return;}
+  if(usernameFree!==null){paintUsernameChecks();update();return;}
   clearTimeout(availTimer);
   availTimer=setTimeout(function(){
    var seq=++availSeq;
@@ -165,9 +167,10 @@
    fetch(RB+'/check-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite_code:code,username:v})})
    .then(function(r){return r.json().catch(function(){return {};});})
    .then(function(data){if(seq!==availSeq)return;
+    availErr=false;
     usernameFree=(data&&data.username_taken===true)?false:((data&&data.username_taken===false)?true:null);
     paintUsernameChecks();update();})
-   .catch(function(){if(seq!==availSeq)return;usernameFree=null;paintUsernameChecks();update();});
+   .catch(function(){if(seq!==availSeq)return;usernameFree=null;availErr=true;paintUsernameChecks();update();});
   },450);
   paintUsernameChecks();update();
  }
@@ -220,7 +223,7 @@
   var aborter=typeof AbortController!=='undefined'?new AbortController():null,timedOut=false;
   var abortTimer=setTimeout(function(){timedOut=true;if(aborter)aborter.abort();},15000);
   btn.disabled=true;btn.classList.add('loading');btn.textContent='Creating account…';
-  fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:aborter?aborter.signal:undefined}).then(function(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}).then(function(result){clearTimeout(abortTimer);if(!result.ok)throw new Error(result.msg||'Could not create account');window.location.href=result.redirect||'https://dashboard.mysweetpea.cc/';}).catch(function(e){clearTimeout(abortTimer);posting=false;btn.disabled=false;btn.classList.remove('loading');btn.textContent=timedOut?'Request timed out — try again':(e.message||'Try again');setTimeout(function(){btn.textContent='Create MySweetPea Account';update();},3000);});
+  fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:aborter?aborter.signal:undefined}).then(function(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}).then(function(result){clearTimeout(abortTimer);if(!result.ok)throw new Error(result.msg||'Could not create account');window.location.href=result.redirect||'https://dashboard.mysweetpea.cc/';}).catch(function(e){clearTimeout(abortTimer);posting=false;btn.disabled=false;btn.classList.remove('loading');var msg=timedOut?'Request timed out — try again':(e.message||'Try again');btn.textContent=timedOut?msg:'Try again';if(typeof window.showToast==='function'){try{window.showToast(msg,'error');}catch(_e){}}setTimeout(function(){btn.textContent='Create MySweetPea Account';update();},3000);});
  });
  paint();
 
