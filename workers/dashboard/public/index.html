@@ -2037,7 +2037,7 @@ html[data-theme="light"] .pf-save-row .b-cancel{border-color:rgba(20,32,36,.18)!
       </div>
     </div>
     <div class="pwg-row">
-      <button type="button" class="mp-btn mp-btn-primary" id="goh-go" disabled>Continue (3)</button>
+      <button type="button" class="mp-btn mp-btn-primary" id="goh-go" disabled>Continue (2)</button>
       <button type="button" class="mp-btn pwg-ghost" id="goh-stay">Stay here</button>
     </div>
   </div>
@@ -2078,17 +2078,9 @@ window.mspMoonfinPrompt = function (mode) {
   dlg.onpointerdown = function (e) { down = e.target; };
   dlg.onclick = function (e) { if (e.target === dlg && down === dlg) close(); down = null; };
 };
-/* Store links inside guides: a sheet that carries the values the member needs,
+/* Install links inside guides: a sheet that carries the values the member needs,
    so leaving the dashboard never loses them. Timed like the password gate —
    the read time is the feature. */
-var MSP_STORE_HOSTS = ['apps.apple.com', 'play.google.com', 'channelstore.roku.com', 'moonfin.io'];
-function mspIsStoreUrl(u) {
-  try {
-    var h = new URL(u, location.href).hostname.toLowerCase();
-    return MSP_STORE_HOSTS.some(function (d) { return h === d || h.slice(-(d.length + 1)) === '.' + d; });
-  } catch (e) { return false; }
-}
-window.mspIsStoreUrl = mspIsStoreUrl;
 window.mspHandoff = function (url) {
   var el = document.getElementById('goh-dialog');
   if (!el) { window.open(url, '_blank', 'noopener'); return; }
@@ -2110,7 +2102,7 @@ window.mspHandoff = function (url) {
   document.body.classList.add('pwg-lock');
   var card = el.querySelector('.pwg-card');
   if (card) { try { card.focus(); } catch (e) {} }
-  var go = document.getElementById('goh-go'), stay = document.getElementById('goh-stay'), n = 3;
+  var go = document.getElementById('goh-go'), stay = document.getElementById('goh-stay'), n = 2;
   function paint() { if (go) go.textContent = n > 0 ? 'Continue (' + n + ')' : 'Continue'; }
   paint();
   if (go) go.disabled = true;
@@ -2137,19 +2129,32 @@ window.mspHandoff = function (url) {
   el.onclick = function (ev) { if (ev.target === el) close(); };
   document.addEventListener('keydown', esc);
 };
-/* Delegated: install steps inside any guide open the sheet first. Two signals —
-   a known store host, or a button that literally says Get/Install (the guides
-   use that wording for every "install this app" step, including direct
-   downloads like bitwarden.com/download). */
-function mspIsInstallStep(a) {
-  if (!a) return false;
-  if (mspIsStoreUrl(a.getAttribute('href') || '')) return true;
-  return /^\s*(get|install)\b/i.test(a.textContent || '');
+/* Delegated: the install sheet opens ONLY for the guide + platform pairs the
+   owner approved (owner list, Dec 2026). Every other platform opens its link
+   directly — no popup. */
+var MSP_HANDOFF_PLATS = {
+  moonfin: ['iphone', 'android', 'appletv', 'androidtv', 'firetv', 'roku', 'xbox', 'desktop'],
+  nextcloud: ['desktop', 'iphone', 'android'],
+  vaultwarden: ['browser', 'iphone', 'android', 'desktop'],
+  openwebui: ['desktop'],
+  koalasync: ['extension'],
+  jellyfin: ['iphone', 'android', 'appletv', 'androidtv', 'firetv', 'roku', 'xbox', 'desktop', 'kodi'],
+  matrix: ['desktop', 'iphone', 'android'],
+  affine: ['desktop', 'iphone', 'android'],
+};
+function mspHandoffAllowed() {
+  try {
+    var key = (typeof guideSel === 'string' && guideSel) || '';
+    var list = MSP_HANDOFF_PLATS[key];
+    if (!list) return false;
+    var sel = (typeof guidePlatSel === 'object' && guidePlatSel && guidePlatSel[key]) || '';
+    return list.indexOf(sel) >= 0;
+  } catch (e) { return false; }
 }
-window.mspIsInstallStep = mspIsInstallStep;
+window.mspHandoffAllowed = mspHandoffAllowed;
 document.addEventListener('click', function (e) {
   var a = e.target && e.target.closest ? e.target.closest('a.svc-guide-btn') : null;
-  if (!mspIsInstallStep(a)) return;
+  if (!a || !mspHandoffAllowed()) return;
   e.preventDefault();
   window.mspHandoff(a.getAttribute('href'));
 });
@@ -2808,7 +2813,7 @@ const DL_PLATFORMS = {
     { p: 'webos', url: 'https://us.lgappstv.com/main/tvapp/detail?appId=1030579' },
     { p: 'xbox', url: 'https://apps.microsoft.com/detail/9P2DRTG62QF8' },
     { p: 'kodi', url: 'https://jellyfin.org/docs/general/clients/kodi/' },
-    { p: 'web', url: 'https://media.«redacted:secret-source».cc' },
+    { p: 'web', url: 'https://media.mysweetpea.cc' },
   ],
   nextcloud: [
     { p: 'ios', url: 'https://apps.apple.com/app/nextcloud/id1125420102' },
@@ -2837,7 +2842,7 @@ const DL_PLATFORMS = {
     { p: 'windows', url: 'https://vault.bitwarden.com/download/?app=desktop&platform=windows' },
     { p: 'macos', url: 'https://vault.bitwarden.com/download/?app=desktop&platform=macos' },
     { p: 'linux', url: 'https://vault.bitwarden.com/download/?app=desktop&platform=linux' },
-    { p: 'web', url: 'https://vault.«redacted:secret-source».cc' },
+    { p: 'web', url: 'https://vault.mysweetpea.cc' },
   ],
   affine: [
     { p: 'windows', repo: 'toeverything/AFFiNE', match: 'windows-x64\\.nsis\\.exe$' },
@@ -2855,7 +2860,7 @@ const DL_PLATFORMS = {
   /* No native client exists — the browser IS the app. Kept so every guide has
      the same "get it on <platform>" row instead of one silently missing it. */
   openwebui: [
-    { p: 'web', url: 'https://ai.«redacted:secret-source».cc' },
+    { p: 'web', url: 'https://ai.mysweetpea.cc' },
     { p: 'desktop', url: 'https://github.com/open-webui/tether/releases/latest' },
   ],
 };
@@ -2865,8 +2870,8 @@ const GUIDES = {
     url: 'https://vault.mysweetpea.cc',
     plain: 'Your password manager — one safe place for every login.',
     steps: [
-      { title: 'Get the app', text: 'Install Bitwarden for your browser, phone or computer. On the login screen choose Self-hosted, paste the server address below, then sign in with single sign-on.', addr: 'https://vault.«redacted:secret-source».cc', url: 'https://bitwarden.com/download/', btn: 'Get the app' },
-      { title: 'Sign in', text: 'Tap "Use single sign-on" and log in with your MySweetPea account.', url: 'https://vault.«redacted:secret-source».cc', btn: 'Open Vaultwarden' },
+      { title: 'Get the app', text: 'Install Bitwarden for your browser, phone or computer. On the login screen choose Self-hosted, paste the server address below, then sign in with single sign-on.', addr: 'https://vault.mysweetpea.cc', url: 'https://bitwarden.com/download/', btn: 'Get the app' },
+      { title: 'Sign in', text: 'Tap "Use single sign-on" and log in with your MySweetPea account.', url: 'https://vault.mysweetpea.cc', btn: 'Open Vaultwarden' },
       { title: 'Set your master password', text: 'You will be asked to create one. It unlocks your vault and cannot be reset — make it strong and memorable.' },
       { title: 'Make it effortless', text: 'After you sign in, open Settings → Account security (desktop app: Settings → Security) and turn on unlock with Face ID / biometrics / Windows Hello — or "Unlock with PIN" in the browser extension. Then set Session timeout to Never and Session timeout action to Lock. Each app keeps its own setting, so repeat it once per device.' },
       { title: 'Harden it (1 minute)', text: 'Settings → Security: set KDF to Argon2id — stronger than the default and unlocks faster. For two-step login, add an authenticator app under MFA Devices in your MySweetPea account settings (not in Bitwarden).' },
@@ -2877,7 +2882,7 @@ const GUIDES = {
     url: 'https://chat.mysweetpea.cc',
     plain: 'Private chat — only you and the people you invite can read it.',
     steps: [
-      { title: 'Open Element', text: 'Go to chat.«redacted:secret-source».cc — it takes you straight to the MySweetPea sign-in page.', url: 'https://chat.«redacted:secret-source».cc', btn: 'Open chat' },
+      { title: 'Open Element', text: 'Go to chat.mysweetpea.cc — it takes you straight to the MySweetPea sign-in page.', url: 'https://chat.mysweetpea.cc', btn: 'Open chat' },
       { title: 'Sign in', text: 'Use your MySweetPea account — you land back in Element.' },
       { title: 'Get the app (optional)', text: 'Install Element X on your phone or Element Desktop on your computer and sign in the same way.', url: 'https://element.io/download', btn: 'Get the app' },
     ],
@@ -2897,8 +2902,12 @@ const GUIDES = {
     url: 'https://sync.mysweetpea.cc',
     plain: 'Watch together in sync — everyone sees the same scene.',
     steps: [
-      { title: 'Add the extension', text: 'Works in Chrome, Firefox and Edge.', url: 'https://chromewebstore.google.com/detail/koalasync/obbnmkmlaaddodakcbdljknjpagklifc', btn: 'Add to Chrome' },
-      { title: 'Set the server', text: 'In the KoalaSync popup open the Room tab, choose Custom Server and paste the WebSocket address below.', addr: 'wss://sync.«redacted:secret-source».cc', addrLabel: 'Server URL', url: 'https://addons.mozilla.org/en-US/firefox/addon/koalasync/', btn: 'Firefox version' },
+      { title: 'Add the extension', text: 'Works in Chromium browsers, Firefox and Edge.', links: [
+        { url: 'https://chromewebstore.google.com/detail/koalasync/obbnmkmlaaddodakcbdljknjpagklifc', btn: 'Add to Chromium' },
+        { url: 'https://addons.mozilla.org/en-US/firefox/addon/koalasync/', btn: 'Add to Firefox' },
+        { url: 'https://microsoftedge.microsoft.com/addons/detail/koalasync/gefnlpeoagcjfbmmfjjildkmofekbibg', btn: 'Add to Edge' },
+      ] },
+      { title: 'Set the server', text: 'In the KoalaSync popup open the Room tab, choose Custom Server and paste the WebSocket address below.', addr: 'wss://sync.mysweetpea.cc', addrLabel: 'Server URL' },
       { title: 'Create a room', text: 'Popup → + Create New Room → share the link. Friends open it and sign in with their MySweetPea account.' },
       { title: 'Pick your video tab', text: 'Popup → Sync → select the tab playing your video. Works with Netflix, YouTube, Disney+, Prime Video, Twitch, Jellyfin and most sites.' },
       { title: 'Press play', text: 'Pauses and seeks sync for everyone. Tip: the Smart Audio Compressor in Settings levels quiet dialogue.' },
@@ -2931,7 +2940,7 @@ const GUIDES = {
     url: 'https://cloud.mysweetpea.cc',
     plain: 'Your files, calendar and contacts — like a private Google Workspace.',
     steps: [
-      { title: 'Open Nextcloud', text: 'Go to cloud.«redacted:secret-source».cc — it takes you straight to the MySweetPea sign-in page.', url: 'https://cloud.«redacted:secret-source».cc', btn: 'Open files' },
+      { title: 'Open Nextcloud', text: 'Go to cloud.mysweetpea.cc — it takes you straight to the MySweetPea sign-in page.', url: 'https://cloud.mysweetpea.cc', btn: 'Open files' },
       { title: 'Sign in', text: 'Use your MySweetPea account — you land back in Nextcloud.' },
       { title: 'Bulk upload from a phone', text: 'Install the Nextcloud app, sign in, then Settings \u2192 Auto upload and pick your camera folder. Photos and videos upload in the background and retry on their own.', url: 'https://nextcloud.com/install/', btn: 'Get the app' },
       { title: 'Bulk upload from a computer', text: 'Use the Nextcloud desktop app and point it at the folder you want here. It uploads in chunks and resumes after sleep or a dropped connection.', url: 'https://nextcloud.com/install/#install-clients', btn: 'Desktop app' },
@@ -2955,7 +2964,7 @@ const GUIDES = {
     url: 'https://ai.mysweetpea.cc',
     plain: 'A private AI chat — your conversations stay on our servers.',
     steps: [
-      { title: 'Open the chat', text: 'Go to ai.«redacted:secret-source».cc and click "Continue with SSO".', url: 'https://ai.«redacted:secret-source».cc', btn: 'Open chat' },
+      { title: 'Open the chat', text: 'Go to ai.mysweetpea.cc and click "Continue with SSO".', url: 'https://ai.mysweetpea.cc', btn: 'Open chat' },
       { title: 'Sign in', text: 'Use your MySweetPea account — you land back in the chat.' },
     ],
   },
@@ -3168,19 +3177,18 @@ const PLATFORMS = {
       { title: 'Get Open WebUI Tether', text: 'The official companion app for Windows, macOS and Linux. It connects to our Open WebUI \u2014 and can optionally let the AI work with files on your computer.', url: 'https://github.com/open-webui/tether/releases/latest', btn: 'Get Tether' },
       { title: 'Point it at your server', text: 'Enter the server address below, then sign in with Continue with SSO and your MySweetPea account.', addr: 'https://ai.mysweetpea.cc', url: '', btn: '' },
     ] },
-    { p: 'iphone', label: 'iPhone', glyph: 'phone', platformSteps: [
-      { title: 'Open Open WebUI in Safari', text: 'Go to ai.mysweetpea.cc and sign in with Continue with SSO.', url: 'https://ai.mysweetpea.cc', btn: 'Open Open WebUI' },
-      { title: 'Add to Home Screen', text: 'Tap Share, then Add to Home Screen. It opens full-screen, like an app.' },
-    ] },
-    { p: 'android', label: 'Android', glyph: 'phone', platformSteps: [
-      { title: 'Open Open WebUI in Chrome', text: 'Go to ai.mysweetpea.cc and sign in with Continue with SSO.', url: 'https://ai.mysweetpea.cc', btn: 'Open Open WebUI' },
-      { title: 'Install from the address bar', text: 'Tap the install icon in the address bar (or \u22EE \u2192 Add to Home screen). Same full-screen app experience.' },
+    { p: 'pwa', label: 'Web App / PWA', glyph: 'web', platformSteps: [
+      { title: 'Open Open WebUI in your browser', text: 'Go to ai.mysweetpea.cc and sign in with Continue with SSO.', url: 'https://ai.mysweetpea.cc', btn: 'Open Open WebUI' },
+      { title: 'Add it to your home screen', text: 'iPhone and iPad: Share \u2192 Add to Home Screen. Android: the \u22EE menu \u2192 Add to Home screen (or Install app). It opens full-screen, like an app.' },
     ] },
   ],
   koalasync: [
     { p: 'extension', label: 'Browser extension', glyph: 'plug', platformSteps: [
-      { title: 'Add the extension', text: 'KoalaSync is a browser extension for Chrome (and Chromium browsers) \u2014 it lets the room see your player tab.', url: 'https://chromewebstore.google.com/detail/koalasync/obbnmkmlaaddodakcbdljknjpagklifc', btn: 'Add to Chrome' },
-      { title: 'On Firefox or Edge?', text: 'Get KoalaSync from Firefox Add-ons instead \u2014 or search "KoalaSync" in the Microsoft Edge Add-ons store.', url: 'https://addons.mozilla.org/en-US/firefox/addon/koalasync/', btn: 'Add to Firefox' },
+      { title: 'Add the extension', text: 'KoalaSync is a browser extension for Chromium browsers, Firefox and Edge \u2014 it lets the room see your player tab.', links: [
+        { url: 'https://chromewebstore.google.com/detail/koalasync/obbnmkmlaaddodakcbdljknjpagklifc', btn: 'Add to Chromium' },
+        { url: 'https://addons.mozilla.org/en-US/firefox/addon/koalasync/', btn: 'Add to Firefox' },
+        { url: 'https://microsoftedge.microsoft.com/addons/detail/koalasync/gefnlpeoagcjfbmmfjjildkmofekbibg', btn: 'Add to Edge' },
+      ] },
       { title: 'Set the server', text: 'Open the KoalaSync popup \u2192 Room tab \u2192 select Custom Server \u2192 paste the WebSocket address below.', addr: 'wss://sync.mysweetpea.cc', addrLabel: 'Server URL', url: '', btn: '' },
       { title: 'Create a room', text: 'Click + Create New Room, then share the invite link.' },
       { title: 'Pick your video tab', text: 'Open the Sync tab and select the tab playing your video.' },
@@ -3511,8 +3519,9 @@ function guideStepText(s) {
   return t;
 }
 function guideStepAction(s) {
-  if (!(s.url && s.btn)) return '';
-  return '<a class="svc-guide-btn sf-step-link" href="' + esc(mspCfgUrl(s.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(s.btn) + '</a>';
+  const links = Array.isArray(s.links) ? s.links.filter((l) => l && l.url && l.btn) : (s.url && s.btn ? [{ url: s.url, btn: s.btn }] : []);
+  if (!links.length) return '';
+  return links.map((l) => '<a class="svc-guide-btn sf-step-link" href="' + esc(mspCfgUrl(l.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(l.btn) + '</a>').join('');
 }
 function guideDetailHtml(key) {
   const g = GUIDES[key];
@@ -6741,7 +6750,7 @@ body.st-top-absent .st3-hero{grid-column:1/-1}
 .sf-qcbox .gpin-in{flex:1 1 160px;height:42px;border-radius:10px;font-size:.9rem;background:rgba(8,9,15,.55);border:1px solid rgba(151,146,255,.22);color:var(--text);padding:0 12px}
 .sf-qcbox .mp-btn{height:42px;padding:0 16px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--primary-dim,var(--primary)));color:#08090F;border:0;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
 .sf-qcbox .mp-btn:disabled{opacity:.55}
-.sf-step-action{margin:0 0 6px}
+.sf-step-action{margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px}
 .sf-step-action .svc-guide-btn{display:inline-flex;align-items:center;min-height:40px;padding:9px 18px;border-radius:999px;border:1px solid rgba(151,146,255,.4);background:rgba(139,126,246,.1);color:var(--primary-bright);font:inherit;font-size:.82rem;font-weight:600;text-decoration:none}
 .sf-step-action .svc-guide-btn:hover{border-color:var(--gold);color:var(--gold)}
 .sf-btns{display:flex;align-items:center;gap:9px;margin-top:16px;flex-wrap:wrap}
