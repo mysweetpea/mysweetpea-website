@@ -3,7 +3,8 @@
 The public face of **MySweetPea** — a privacy-first, self-hosted, community-funded
 service platform. This repo contains the marketing and signup site: plain
 HTML/CSS/JS with no framework and no build step, served as static files through
-a Cloudflare Worker — plus a small email auto-reply worker.
+a Cloudflare Worker — plus the members' dashboard Worker and a small email
+auto-reply Worker.
 
 **Live:** https://mysweetpea.cc · **Status:** https://status.mysweetpea.cc
 **Infrastructure:** https://github.com/mysweetpea/mysweetpea-homelab
@@ -37,10 +38,12 @@ The site is deliberately boring in the best way:
   features (form submissions, invite-code validation, live status) are handled
   by webhooks to an n8n automation backend, not server code in this repo.
 - **Security by construction** — a strict Content-Security-Policy with
-  per-request nonces, hardened headers on every response, and no third-party
-  scripts or trackers anywhere.
-- **Invite-only private area** — a private "garden" section is fully denied to
-  search engines (`robots.txt` + `noindex`/`nofollow`/`noarchive`).
+  build-time script hashes, hardened headers on every response, and no
+  third-party scripts or trackers. The one exception is Cloudflare Turnstile on
+  the public forms.
+- **Hardened edge** — the site Worker gates every request by geography
+  (US-NJ / US-MD / US-NY / CA-ON) and refuses hosting/VPS ASNs; `/.well-known/*`
+  stays reachable so Matrix federation keeps working.
 
 The result: a site that is fast, cheap to run, easy to audit, and hard to break.
 
@@ -54,25 +57,26 @@ workers/
 │   ├── index.html         # Landing page
 │   ├── services.html      # Live service catalog
 │   ├── pricing.html       # Tiers, services grid, per-service modals, FAQ
-│   ├── form.html          # Get Access ($5 donation) + Redeem Invite Code
+│   ├── form.html          # Get Access request forms (Seedling + Sweet Pea)
 │   ├── redeem.html        # Invite-code redemption
 │   ├── suggest.html       # Service suggestion form
 │   ├── support.html       # Anonymous crypto donation page
 │   ├── about.html         # Mission, self-hosting rationale, costs, FOSS
 │   ├── status.html        # Live status + incidents (Uptime Kuma + n8n)
-│   ├── changelog.html     # GitHub commits feed (portfolio + homelab-k8s)
+│   ├── changelog.html     # GitHub commits feed (homelab + website)
 │   ├── contact.html       # Contact + "before you write" checklist
 │   ├── success.html       # Confirmation (?type=donation|redeem|...)
 │   ├── error.html, 404.html
 │   ├── manifest.json      # PWA manifest (installable, shortcuts, maskable icon)
-│   ├── sw.js              # Service worker (stale-while-revalidate, v27)
+│   ├── sw.js              # Service worker (stale-while-revalidate)
 │   ├── _partials/         # Shared nav + footer includes (fetched at runtime)
-│   ├── src/index.js       # Worker: CSP nonces, security headers, canonical/
-│   │                      #   JSON-LD injection, 404, /api/commits proxy
+│   ├── src/index.js       # Worker: geo/ASN gate, 404, /api/commits and
+│   │                      #   /api/suggest proxies
 │   ├── assets/            # css/ js/ icons/ — shared theme + page packs
 │   ├── DEPLOY.md          # Deploy notes
 │   ├── fetch-icons.sh     # Icon refresh helper
 │   └── wrangler.jsonc     # Worker config (routes, assets)
+├── dashboard/             # Members' dashboard Worker (OIDC PKCE, KV sessions)
 └── email-auto-reply/      # Cloudflare Email Worker: auto-acks support mail
     ├── src/index.js       #   uses send_email binding — no server involved
     └── wrangler.toml
@@ -87,9 +91,9 @@ docs/screenshots/          # README screenshots
 |-------|------|
 | Hosting | Cloudflare Workers + Workers Assets |
 | Frontend | Vanilla HTML / CSS / JS (no framework, no build step) |
-| Fonts | Self-hosted Inter + Fraunces (variable, `font-display: swap`) |
-| PWA | `manifest.json` + service worker (`sw.js`, v27) |
-| Backend | n8n webhooks at `https://subscribe.mysweetpea.cc/webhook/*` |
+| Fonts | Self-hosted Instrument Serif, Archivo, Inter, JetBrains Mono (woff2, `font-display: swap`) |
+| PWA | `manifest.json` + service worker (`sw.js`) |
+| Backend | n8n webhooks at `https://subscribe.mysweetpea.cc/webhook/*`, Cloudflare Turnstile |
 | Status | Uptime Kuma public page at `https://status.mysweetpea.cc` |
 | Email | Cloudflare Email Worker (auto-reply) |
 
@@ -112,19 +116,21 @@ The site is static, but several pages POST to webhooks at
 
 | Page | Endpoint | Purpose |
 |------|----------|---------|
-| form.html | `/webhook/donation-request` | $5 donation access request |
-| form.html | `/webhook/check-code` | Live invite-code validation |
-| form.html | `/webhook/redeem-code` | Account creation from invite |
-| suggest.html | `/webhook/suggest` | Service suggestion submission |
+| form.html | `/webhook/donation-request` | Seedling ($5) access request |
+| form.html | `/webhook/sweetpea-request` | Sweet Pea access request |
+| redeem.html | `/webhook/check-code` | Live invite-code + username validation |
+| redeem.html | `/webhook/redeem-code` | Account creation from invite |
+| suggest.html | `/api/suggest` → `/webhook/suggest` | Service suggestion (Worker proxy) |
 | status.html | `/webhook/incidents` (GET) | Active incidents feed |
 
 Expected responses are JSON: `{ "ok": true }` on success, or
 `{ "ok": false, "msg": "..." }` on failure (msg is shown on the button).
 
-After successful submissions the user is redirected to
-`/success.html?type=donation`, `/success.html?type=redeem`, or
-`/success.html?type=sweetpea-request`; the success page reads the `type`
-param and shows the appropriate message and next-steps list.
+After a successful form submission the user is redirected to
+`/success.html?type=seedling` or `/success.html?type=sweetpea-request`; the
+success page reads the `type` param and shows the appropriate message and
+next-steps list. Redemption (`redeem.html`) shows an in-page success screen and
+then sends the member to the dashboard.
 
 ### Email auto-reply worker
 
@@ -136,17 +142,20 @@ See [`workers/email-auto-reply/README.md`](workers/email-auto-reply/README.md).
 
 ## Security
 
-The Cloudflare Worker (`workers/site/src/index.js`) enforces a **strict
-Content-Security-Policy** with **per-request nonces**:
+The site's **Content-Security-Policy and security headers are a static
+`_headers` file**, applied by Cloudflare's assets layer. Inline scripts are
+allowed by build-time sha256 hashes — `rebuild_csp.py` computes the hash list,
+and the deploy gate (`deploy.py`) fails when it drifts.
 
-- `script-src 'self' 'nonce-<random>'` — no `unsafe-inline` for scripts
-- `style-src 'self' 'unsafe-inline'` — styles use `unsafe-inline` **without** a
-  nonce (per CSP spec, `unsafe-inline` is ignored when a nonce is present in
-  the same source list, so the two must not be mixed)
+- `script-src 'self' https://challenges.cloudflare.com 'sha256-…'` — hashed
+  inline scripts plus the Turnstile widget script (no `unsafe-inline`)
+- `style-src 'self' 'unsafe-inline'` — styles use `unsafe-inline` without a
+  nonce (per CSP spec `unsafe-inline` is ignored when a nonce is present)
 - `object-src 'none'`, `base-uri 'self'`, `form-action 'self' https://subscribe.mysweetpea.cc`
-- `frame-ancestors 'none'`, `upgrade-insecure-requests`
+- `frame-ancestors 'none'`, `frame-src https://challenges.cloudflare.com`,
+  `upgrade-insecure-requests`
 
-Additional headers set on every response:
+Headers on every response (from `_headers`):
 
 - `X-Content-Type-Options: nosniff`
 - `X-Frame-Options: DENY`
@@ -155,19 +164,28 @@ Additional headers set on every response:
 - `Strict-Transport-Security` (2-year, preload)
 - `Cross-Origin-Opener-Policy: same-origin`
 - `Cross-Origin-Embedder-Policy: credentialless`
-- `Cross-Origin-Resource-Policy: same-origin`
+- `X-DNS-Prefetch-Control: off`
 
-The Worker also:
+Canonical links and the JSON-LD `Organization` schema are baked into the HTML at
+build time (`bake_html.py`), not injected per request.
 
-- Injects a per-page `<link rel="canonical">` + JSON-LD `Organization` schema
+The Worker (`workers/site/src/index.js`) runs before every static asset
+(`assets.run_worker_first: true`) and:
+
+- **Gates by geography and network** — only US-NJ, US-MD, US-NY and CA-ON are
+  served; hosting/VPS ASNs are refused with a dark 403 page. `/.well-known/*`
+  stays open for Matrix federation.
 - Serves `404.html` for unknown HTML routes
 - Proxies `/api/commits` to GitHub (token stays server-side, 5-min cache)
+- Proxies `/api/suggest` to the n8n suggestion webhook for signed-in members
 
-> **Note:** HTML responses are **dynamic** (per-request nonces) — the Worker
-> sets `Cache-Control: no-store` and strips `If-None-Match`/`If-Modified-Since`
-> before `env.ASSETS.fetch` so edge caching never serves stale nonces. The
-> Worker must be redeployed (`wrangler deploy`) after any change to
-> `src/index.js`; static asset changes (HTML/CSS/JS) are served directly.
+All anonymous form POSTs are also **Cloudflare Turnstile**-verified in n8n —
+the token is validated server-side before any DB or mail work happens.
+
+> **Note:** the Worker must be redeployed (`wrangler deploy`) after any change
+> to `src/index.js`; static asset changes (HTML/CSS/JS) go live with the same
+> deploy. Run `python deploy.py` first — it re-hashes every asset pin,
+> regenerates `sw.js`, and runs the gates (refs, CSP hashes, interactions).
 
 ---
 
@@ -175,12 +193,15 @@ The Worker also:
 
 ```bash
 cd workers/site
-wrangler deploy
+python3 deploy.py        # gates: re-hash pins, regenerate sw.js, CSP check
+git add -A && git commit && git push
+npx wrangler deploy
 ```
 
 Details in [`workers/site/DEPLOY.md`](workers/site/DEPLOY.md). The Worker
-serves the directory as static assets, applies security headers, and
-intercepts unknown HTML routes with `404.html`.
+runs before static assets (`run_worker_first`), applies the geo/ASN gate, and
+intercepts unknown HTML routes with `404.html`. The dashboard Worker
+(`workers/dashboard`) deploys separately from its own directory.
 
 ---
 
@@ -211,14 +232,10 @@ Page-specific styles live in the shared `site.css` scoped via
 
 ## Wallet addresses
 
-Crypto wallet addresses live in a `WALLETS` object in the inline script of
-`form.html` and `support.html`:
-
-```js
-var WALLETS = { monero: 'Coming Soon', bitcoin: 'Coming Soon' };
-```
-
-Replace both values (in both files) when real addresses are available.
+Crypto wallet addresses live in the `WALLETS` object at the top of
+`workers/site/assets/js/form-page.js` (still `'Coming Soon'` placeholders) —
+the `support.html` crypto buttons stay disabled ("Soon") until real addresses
+exist. Update the object and re-enable the buttons together.
 
 ---
 
