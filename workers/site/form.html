@@ -54,7 +54,7 @@ html[data-theme="light"]{background:#E7EDEA;color-scheme:light}
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/archivo-var.woff2" crossorigin>
                     <link rel="stylesheet" href="/assets/css/fonts.css?v=h6b17b99d">
     <link rel="stylesheet" href="/assets/css/site.css?v=h1b6078b9">
-    <link rel="stylesheet" href="/assets/css/premium.css?v=h5008f9b6">
+    <link rel="stylesheet" href="/assets/css/premium.css?v=hce4f91b6">
     <link rel="stylesheet" href="/assets/css/type-tokens.css?v=h6e396228">
     <link rel="stylesheet" href="/assets/css/hermes-type.css?v=h9e87acdd">
 <link rel="canonical" href="https://mysweetpea.cc/form">
@@ -234,6 +234,7 @@ html[data-theme="light"]{background:#E7EDEA;color-scheme:light}
                     </div>
                     <label class="verify-check covenant"><input type="checkbox" id="ga-verify" required aria-label="Seedling request covenant — I understand this request is reviewed by a real person."><span class="cov-head"><span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><span class="cov-title">The Gardener's Covenant<b>I understand a real person will personally verify my request before my invite code is sent.</b></span></span><span class="cov-note">Every request is verified by hand. Your invite usually arrives within 24 hours.</span></label>
                     <p class="form-selective">Your one-time donation is what guarantees your account &mdash; every request is still verified by hand.</p>
+                    <div class="form-turnstile"><div class="cf-turnstile" id="ga-ts" data-sitekey="0x4AAAAAAHGs9VjVCoSOGCnH" data-theme="dark"></div></div>
                     <button type="submit" class="form-submit" id="ga-submit">Submit Seedling Request</button>
                     </form>
                 </div>
@@ -285,6 +286,7 @@ html[data-theme="light"]{background:#E7EDEA;color-scheme:light}
                     </div>
                     <label class="verify-check covenant"><input type="checkbox" id="sp-verify" required aria-label="The Gardener's Covenant — I understand that a real person will review this request."><span class="cov-head"><span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><span class="cov-title">The Gardener's Covenant<b>I understand that a real person will review this request.</b></span></span><span class="cov-note">Every request is verified by hand. Your invite usually arrives within 24 hours.</span></label>
                     <p class="form-selective">A request is not a guarantee &mdash; the Sweet Pea tier is selective, and every request is read by a human.</p>
+                    <div class="form-turnstile"><div class="cf-turnstile" id="sp-ts" data-sitekey="0x4AAAAAAHGs9VjVCoSOGCnH" data-theme="dark"></div></div>
                     <button type="submit" class="form-submit" id="sp-submit">Submit Sweet Pea Request</button>
                     </form>
                 </div>
@@ -349,7 +351,8 @@ html[data-theme="light"]{background:#E7EDEA;color-scheme:light}
     <script src="/assets/js/site-data.js?v=hdc6eff34" defer></script>
     <script src="/assets/js/premium.js?v=hade6b530" defer></script>
     <script src="/assets/js/qrcode.min.js?v=h18ae399f" defer></script>
-    <script src="/assets/js/form-page.js?v=he6b607a7" defer></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <script src="/assets/js/form-page.js?v=h205ffca3" defer></script>
     <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {

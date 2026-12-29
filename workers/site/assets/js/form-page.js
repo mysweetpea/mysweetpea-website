@@ -24,6 +24,15 @@
         return false;
     }
     var fields = { 'ga-name':'name', 'ga-email':'email', 'ga-username':'username', 'ga-txhash':'tx', 'sp-name':'name', 'sp-email':'email', 'sp-message':'why' };
+    /* Cloudflare Turnstile token (widget div id -> token). Tokens are single-use;
+       the widget is reset after any failed submit so the retry gets a fresh one. */
+    function tsToken(id) {
+        var c = document.getElementById(id);
+        if (!c) return '';
+        var i = c.querySelector('[name="cf-turnstile-response"]');
+        if (i && i.value) return i.value;
+        try { return (window.turnstile && window.turnstile.getResponse(c)) || ''; } catch (e) { return ''; }
+    }
     function validateField(id) {
         var input = document.getElementById(id), ok = valid(fields[id], input.value);
         input.classList.toggle('valid', ok); input.classList.toggle('invalid', input.value.trim().length > 0 && !ok);
@@ -176,15 +185,15 @@
         var aborter=typeof AbortController!=='undefined'?new AbortController():null,timedOut=false;
         var abortTimer=setTimeout(function(){timedOut=true;if(aborter)aborter.abort();},15000);
         btn.disabled=true;btn.classList.add('loading');btn.textContent='Submitting…';var overlay=document.getElementById(overlayId);if(overlay)overlay.classList.add('active');
-        fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:aborter?aborter.signal:undefined}).then(function(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}).then(function(result){clearTimeout(abortTimer);if(!result.ok)throw new Error(result.msg||'Submission failed');if(overlay)overlay.classList.remove('active');btn.classList.add('success');btn.textContent='Request sent';if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){window.location.href=successUrl;return;}setTimeout(function(){window.location.href=successUrl;},900);}).catch(function(e){clearTimeout(abortTimer);var msg=timedOut?'Request timed out — try again':(e.message||'Submission failed — please try again');btn.disabled=false;btn.classList.remove('loading');btn.textContent=timedOut?msg:'Try again';if(overlay)overlay.classList.remove('active');if(typeof showToast==='function')showToast(msg,'error');setTimeout(function(){btn.textContent=defaultLabel;updateButtons();},3000);});
+        fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:aborter?aborter.signal:undefined}).then(function(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}).then(function(result){clearTimeout(abortTimer);if(!result.ok)throw new Error(result.msg||'Submission failed');if(overlay)overlay.classList.remove('active');btn.classList.add('success');btn.textContent='Request sent';if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){window.location.href=successUrl;return;}setTimeout(function(){window.location.href=successUrl;},900);}).catch(function(e){clearTimeout(abortTimer);var msg=timedOut?'Request timed out — try again':(e.message||'Submission failed — please try again');btn.disabled=false;btn.classList.remove('loading');btn.textContent=timedOut?msg:'Try again';if(overlay)overlay.classList.remove('active');if(typeof showToast==='function')showToast(msg,'error');try{if(window.turnstile)window.turnstile.reset();}catch(e){}setTimeout(function(){btn.textContent=defaultLabel;updateButtons();},3000);});
     }
     ['ga-submit','sp-submit'].forEach(function(id){
         var f=document.getElementById(id).closest('form');
         if(!f)return;
         f.addEventListener('submit',function(e){e.preventDefault();document.getElementById(id).click();});
     });
-    document.getElementById('ga-submit').addEventListener('click',function(){if(this.disabled)return;var gv=document.getElementById('ga-verify');post(ENDPOINTS.donationRequest,{name:document.getElementById('ga-name').value.trim(),email:document.getElementById('ga-email').value.trim(),username:document.getElementById('ga-username').value.trim(),crypto_type:chosenCrypto,tx_hash:document.getElementById('ga-txhash').value.trim(),covenant_accepted:!!(gv&&gv.checked)},this,'Submit Seedling Request','/success.html?type=seedling','seedling-overlay');});
-    document.getElementById('sp-submit').addEventListener('click',function(){if(this.disabled)return;var sv=document.getElementById('sp-verify');post(ENDPOINTS.sweetPeaRequest,{name:document.getElementById('sp-name').value.trim(),email:document.getElementById('sp-email').value.trim(),message:document.getElementById('sp-message').value.trim(),tier:'sweetpea',covenant_accepted:!!(sv&&sv.checked)},this,'Submit Sweet Pea Request','/success.html?type=sweetpea-request','sweetpea-overlay');});
+    document.getElementById('ga-submit').addEventListener('click',function(){if(this.disabled)return;var gv=document.getElementById('ga-verify');post(ENDPOINTS.donationRequest,{name:document.getElementById('ga-name').value.trim(),email:document.getElementById('ga-email').value.trim(),username:document.getElementById('ga-username').value.trim(),crypto_type:chosenCrypto,tx_hash:document.getElementById('ga-txhash').value.trim(),covenant_accepted:!!(gv&&gv.checked),'cf-turnstile-response':tsToken('ga-ts')},this,'Submit Seedling Request','/success.html?type=seedling','seedling-overlay');});
+    document.getElementById('sp-submit').addEventListener('click',function(){if(this.disabled)return;var sv=document.getElementById('sp-verify');post(ENDPOINTS.sweetPeaRequest,{name:document.getElementById('sp-name').value.trim(),email:document.getElementById('sp-email').value.trim(),message:document.getElementById('sp-message').value.trim(),tier:'sweetpea',covenant_accepted:!!(sv&&sv.checked),'cf-turnstile-response':tsToken('sp-ts')},this,'Submit Sweet Pea Request','/success.html?type=sweetpea-request','sweetpea-overlay');});
     var requested = new URLSearchParams(location.search).get('tier'); if(requested==='sweetpea'){var card=document.querySelector('.access-choice-card[data-tier="sweetpea"]');if(card)card.click();}
     updateButtons();
     /* ==== v109 addition — Conservatory Night-Bloom wiring (bloom + vine rail +
