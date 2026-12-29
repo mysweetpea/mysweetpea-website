@@ -2025,6 +2025,10 @@ html[data-theme="light"] .pf-save-row .b-cancel{border-color:rgba(20,32,36,.18)!
 .rc-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
 .rc-list code{background:rgba(10,11,16,.6);border:1px solid rgba(151,146,255,.18);border-radius:9px;padding:10px 8px;text-align:center;font-family:var(--mono);font-size:.96rem;letter-spacing:.04em;color:var(--text)}
 @media(max-width:520px){.rc-list{grid-template-columns:1fr}}
+.totp-qr{display:flex;justify-content:center;margin:4px 0 14px}
+.totp-qr svg{width:196px;height:196px;background:#fff;border-radius:12px;padding:8px;display:block}
+.totp-manual code{font-family:var(--mono);letter-spacing:.06em;word-break:break-all;color:var(--text)}
+.mcard input.totp-code{font-family:var(--mono);font-size:1.25rem;letter-spacing:.35em;text-align:center}
 </style>
 <div id="goh-dialog" hidden>
   <div class="pwg-card" role="dialog" aria-modal="true" aria-labelledby="goh-h" tabindex="-1">
@@ -2173,6 +2177,7 @@ document.addEventListener('click', function (e) {
 <!-- Dashboard tour. Loaded BEFORE the app script so window.mspTour exists when
      the app's wiring runs (the app is an async IIFE that awaits /api/me, so a
      deferred/end-of-body tag would race it). -->
+<script src="/qrcode.js"></script>
 <script src="/tour.js"></script>
 <script>
 /* Boot watchdog: if anything throws before the panels are wired, say so on the
@@ -5433,15 +5438,15 @@ function mspSessionBanner() {
     const hasTotp = (devices.totp || []).length > 0;
     el.innerHTML = '<p class="eyebrow">Security</p><h3>Account security</h3>' +
       '<div class="row"><div class="left"><b>' + (hasTotp ? 'Two-factor authentication is on' : 'Two-factor authentication') + '</b>' +
-      '<span class="dim">' + (hasTotp ? 'Your authenticator app is active. Manage devices in your MySweetPea account settings.' : 'Add an authenticator app to your MySweetPea account — a one-time code at each sign-in.') + '</span></div>' +
-      '<button type="button" class="mini' + (hasTotp ? '' : ' primary') + '" id="mfa-setup-btn">' + (hasTotp ? 'Manage 2FA' : 'Set up 2FA') + '</button></div>' +
+      '<span class="dim">' + (hasTotp ? 'Your authenticator app is active. You can add another device any time.' : 'Add an authenticator app to your MySweetPea account — a one-time code at each sign-in.') + '</span></div>' +
+      '<button type="button" class="mini' + (hasTotp ? '' : ' primary') + '" id="mfa-setup-btn">' + (hasTotp ? 'Add another app' : 'Set up 2FA') + '</button></div>' +
       '<div class="row"><div class="left"><b>' + (hasStaticCodes ? 'Recovery codes are active' : 'No recovery codes yet') + '</b>' +
       '<span class="dim">' + (hasStaticCodes ? 'One-time codes are ready. Generating new codes replaces them.' : 'Create one-time recovery codes for your account.') + '</span></div>' +
       '<button type="button" class="mini primary" id="gen-recovery-btn">' + (hasStaticCodes ? 'Generate new codes' : 'Generate Recovery Code') + '</button></div>';
     const b = document.getElementById('gen-recovery-btn');
     if (b) b.onclick = window.mspGenerateRecoveryCodes;
     const m = document.getElementById('mfa-setup-btn');
-    if (m) m.onclick = () => ceremony('mfa', 'Two-factor authentication');
+    if (m) m.onclick = () => startTotpSetup();
   };
   const showRecoveryModal = (codes, oldRevoked) => {
     modal('<h3>Recovery codes</h3>' +
@@ -5507,6 +5512,73 @@ function mspSessionBanner() {
     const ok = document.getElementById('rc-replace-ok');
     if (ok) ok.onclick = () => { closeModal(); doGenerateRecoveryCodes(); };
   };
+  const showTotpModal = (configUrl) => {
+    let secret = '', digits = 6;
+    try { const u = new URL(configUrl); secret = u.searchParams.get('secret') || ''; digits = Number(u.searchParams.get('digits')) || 6; } catch (e) {}
+    const pretty = secret.replace(/(.{4})/g, '$1 ').trim();
+    modal('<h3>Set up two-factor authentication</h3>' +
+      '<p class="sub">Scan this with your authenticator app (Google Authenticator, 1Password, Authy\u2026), then enter the ' + digits + '-digit code it shows.</p>' +
+      '<div id="totp-qr" class="totp-qr" role="img" aria-label="QR code to add MySweetPea to your authenticator app"></div>' +
+      (secret ? '<p class="sub totp-manual">Can\u2019t scan? Enter this key in the app instead:<br><code id="totp-secret">' + esc(pretty) + '</code></p>' : '') +
+      '<label class="sub" for="totp-code">' + digits + '-digit code</label>' +
+      '<input id="totp-code" class="totp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="' + digits + '" placeholder="' + '0'.repeat(digits) + '">' +
+      '<p class="merr" id="totp-err" hidden></p>' +
+      '<div class="mrow"><button type="button" class="b-cancel" id="totp-cancel">Cancel</button>' +
+      '<button type="button" class="b-go" id="totp-verify">Verify &amp; turn on</button></div>');
+    const qrEl = document.getElementById('totp-qr');
+    if (qrEl && window.qrcode) {
+      try {
+        const q = window.qrcode(0, 'M'); q.addData(configUrl); q.make();
+        qrEl.innerHTML = q.createSvgTag({ cellSize: 4, margin: 1, scalable: true });
+      } catch (e) {}
+      qrEl.hidden = !qrEl.innerHTML;
+    }
+    const errEl = document.getElementById('totp-err');
+    const showErr = (m) => { if (errEl) { errEl.textContent = m; errEl.hidden = false; } };
+    const cancel = document.getElementById('totp-cancel');
+    if (cancel) cancel.onclick = closeModal;
+    const codeInput = document.getElementById('totp-code');
+    if (codeInput) codeInput.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') { ev.preventDefault(); const vb = document.getElementById('totp-verify'); if (vb) vb.click(); }
+    });
+    const vb = document.getElementById('totp-verify');
+    if (vb) vb.onclick = async () => {
+      const code = ((document.getElementById('totp-code') || {}).value || '').replace(/\D/g, '');
+      if (code.length < digits) { showErr('Enter the ' + digits + '-digit code from your app.'); return; }
+      vb.disabled = true; vb.textContent = 'Checking\u2026';
+      try {
+        const r = await fetch('/api/mfa/totp/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.ok) { vb.disabled = false; vb.textContent = 'Verify & turn on'; showErr(d.error || 'That code did not match \u2014 check your app and try again.'); return; }
+        closeModal();
+        toast('Two-factor authentication is on', { ok: true });
+        try { const dr = await fetch('/api/devices'); if (dr.ok) devices = await dr.json(); } catch (e) {}
+        hasStaticCodes = (devices.static || []).length > 0;
+        renderRecoveryCard();
+      } catch (e) {
+        vb.disabled = false; vb.textContent = 'Verify & turn on';
+        showErr('Could not verify that code \u2014 try again.');
+      }
+    };
+  };
+  const startTotpSetup = async () => {
+    const btn = document.getElementById('mfa-setup-btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Starting\u2026'; }
+    try {
+      const r = await fetch('/api/mfa/totp/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok || !d.config_url) {
+        toast(d.error || 'Could not start two-factor setup.');
+        renderRecoveryCard();
+        return;
+      }
+      showTotpModal(d.config_url);
+    } catch (e) {
+      toast('Could not start two-factor setup.');
+      renderRecoveryCard();
+    }
+  };
+  window.mspStartTotpSetup = () => startTotpSetup();
   renderRecoveryCard();
   // ===== RECENT ACTIVITY (audit feed — icons + verbs + relative time) =====
   const ACT_SVG =
@@ -5794,7 +5866,7 @@ function relFuture(v) {
     cmds.push(
       { t: 'Change password', d: 'Account · Edit profile', k: 'password change login credential', run: function () { setTab('account'); if (typeof openProfileModal === 'function') openProfileModal('password'); } },
       { t: 'Generate recovery codes', d: 'Account & security', k: 'backup codes recovery 2fa', run: function () { setTab('account'); goSection('sec-recovery'); var b = document.getElementById('gen-recovery-btn'); if (b) b.click(); } },
-      { t: 'Set up two-factor authentication', d: 'Account & security · Authentik', k: '2fa mfa totp authenticator app', run: function () { setTab('account'); goSection('sec-recovery'); ceremony('mfa', 'Two-factor authentication'); } },
+      { t: 'Set up two-factor authentication', d: 'Account & security · Authentik', k: '2fa mfa totp authenticator app', run: function () { setTab('account'); goSection('sec-recovery'); if (window.mspStartTotpSetup) window.mspStartTotpSetup(); } },
       { t: 'Manage sessions', d: 'Authentik · sessions', k: 'devices logged in sign out revoke', run: function () { goSection('sec-sessions'); ceremony('sessions', 'Sessions'); } },
       { t: 'Sign out everywhere', d: 'Revoke all other sessions', k: 'logout all devices', run: function () { goSection('sec-sessions'); revokeAll(); } }
     );

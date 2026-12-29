@@ -2009,6 +2009,66 @@ button:disabled{opacity:.5;cursor:default}
         await env.SESSIONS.put(`audit:${sess.sub}:${now}`, JSON.stringify({ t: now, event: 'recovery_codes_generated', fields: ['static'] }), { expirationTtl: 90 * 86400 });
         return json({ ok: true, codes, oldRevoked });
       }
+      if (path === '/api/mfa/totp/start' && request.method === 'POST') {
+        // Inline TOTP enrollment: open authentik's default-authenticator-totp-setup
+        // flow executor as the signed-in member. The flow cookie is kept in KV
+        // (short TTL) so the verify call can answer the same flow session.
+        const rlKey = `rl:totp:${sess.sub}`;
+        const count = (parseInt((await env.SESSIONS.get(rlKey)) || '0', 10) || 0) + 1;
+        await env.SESSIONS.put(rlKey, String(count), { expirationTtl: 3600 });
+        if (count > 10) return json({ error: 'Too many requests, try again later.' }, 429);
+        if (!sess.at) return json({ error: 'Session expired — sign in again.' }, 401);
+        const flowUrl = `${env.AUTH_BASE}/api/v3/flows/executor/default-authenticator-totp-setup/`;
+        const g = await fetch(flowUrl, { headers: { authorization: `Bearer ${sess.at}`, 'x-msp-internal': env.MSP_INTERNAL_HEADER } });
+        if (!g.ok) return json({ error: 'Could not start two-factor setup.' }, 502);
+        const rawCookies = typeof (g.headers as any).getSetCookie === 'function'
+          ? (g.headers as any).getSetCookie() as string[]
+          : (g.headers.get('set-cookie') ? [g.headers.get('set-cookie') as string] : []);
+        const cookie = rawCookies.map((c) => c.split(';')[0]).join('; ');
+        if (!cookie) return json({ error: 'Could not start two-factor setup.' }, 502);
+        const plan = await g.json().catch(() => null) as any;
+        if (plan?.component !== 'ak-stage-authenticator-totp' || typeof plan?.config_url !== 'string') {
+          return json({ error: 'Could not start two-factor setup.' }, 502);
+        }
+        const pending = String(plan?.pending_user || '').toLowerCase();
+        const who = String(sess.username || '').toLowerCase();
+        if (!pending || !who || pending !== who) return json({ error: 'Account verification failed.' }, 502);
+        await env.SESSIONS.put('totp:flow:' + sess.sub, JSON.stringify({ cookie }), { expirationTtl: 600 });
+        return json({ ok: true, config_url: plan.config_url });
+      }
+      if (path === '/api/mfa/totp/verify' && request.method === 'POST') {
+        let body: any = {};
+        try { body = await request.json(); } catch (e) { swallow('mfa.totp.json', e); }
+        const code = typeof body?.code === 'string' ? body.code.replace(/\s+/g, '') : '';
+        if (!/^\d{6,8}$/.test(code)) return json({ error: 'Enter the 6-digit code from your authenticator app.' }, 400);
+        if (!sess.at) return json({ error: 'Session expired — sign in again.' }, 401);
+        const saved = await env.SESSIONS.get('totp:flow:' + sess.sub);
+        let cookie = '';
+        try { cookie = saved ? String(JSON.parse(saved)?.cookie || '') : ''; } catch (e) { swallow('mfa.totp.state', e); }
+        if (!cookie) return json({ error: 'Setup expired — start again.' }, 400);
+        const flowUrl = `${env.AUTH_BASE}/api/v3/flows/executor/default-authenticator-totp-setup/`;
+        const pRes = await fetch(flowUrl, {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${sess.at}`,
+            'x-msp-internal': env.MSP_INTERNAL_HEADER,
+            'content-type': 'application/json',
+            cookie,
+          },
+          body: JSON.stringify({ component: 'ak-stage-authenticator-totp', code }),
+        });
+        const done = await pRes.json().catch(() => null) as any;
+        if (!pRes.ok || done?.component === 'ak-stage-flow-error' || done?.response_errors) {
+          const ce = done?.response_errors?.code;
+          const msg = Array.isArray(ce) && ce[0] && typeof ce[0].string === 'string' ? ce[0].string : '';
+          return json({ error: /match|invalid/i.test(msg) ? 'That code did not match — check your app and try again.' : (msg || 'Could not verify that code.') }, 400);
+        }
+        await env.SESSIONS.delete('totp:flow:' + sess.sub);
+        await cacheDeleteJson('cache:dev:' + sess.sub);
+        const now = Date.now();
+        await env.SESSIONS.put(`audit:${sess.sub}:${now}`, JSON.stringify({ t: now, event: 'totp_enrolled', fields: ['totp'] }), { expirationTtl: 90 * 86400 });
+        return json({ ok: true });
+      }
       if (path === '/api/devices') {
         const out = await swrJson(ctx, env, 'cache:dev:' + sess.sub, 60000, async () => {
           const [r, r2, r3] = await Promise.all([
