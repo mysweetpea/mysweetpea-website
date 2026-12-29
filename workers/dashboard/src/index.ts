@@ -588,7 +588,7 @@ const AIOS_HOST = 'https://aiostreams.mysweetpea.cc';
 const AIOS_UA = 'MediaBrowser Client="msp-dashboard", Device="worker", DeviceId="msp-dashboard", Version="1.0"';
 
 async function aiosToken(env: Env): Promise<string> {
-  const cached = await cacheGetJson('cache:aios-token');
+  const cached = await cacheGetJson('cache:aios-token:v2');
   if (cached) {
     try { const t = JSON.parse(cached).t; if (typeof t === 'string' && t) return t; } catch { /* remint below */ }
   }
@@ -602,7 +602,7 @@ async function aiosToken(env: Env): Promise<string> {
   const d = await r.json() as any;
   const t = d && d.AccessToken;
   if (!t) throw new Error('aios auth: no token in response');
-  await cachePutJson('cache:aios-token', JSON.stringify({ t }), 3600);
+  await cachePutJson('cache:aios-token:v2', JSON.stringify({ t }), 3600);
   return t;
 }
 
@@ -839,7 +839,7 @@ const mediaItem = (it: any, base: string, personal = true) => ({
 });
 
 async function aiosUserSrc(env: Env, sess: SessionData): Promise<{ base: string; auth: string } | null> {
-  const key = 'cache:aios-utok:' + String(sess.sub || '').toLowerCase();
+  const key = 'cache:aios-utok:v2:' + String(sess.sub || '').toLowerCase();
   const cached = await cacheGetJson(key);
   if (cached) {
     try { const t = JSON.parse(cached).t; if (typeof t === 'string' && t) return { base: AIOS_HOST + '/jellyfin', auth: 'MediaBrowser Token="' + t + '"' }; } catch { /* remint */ }
