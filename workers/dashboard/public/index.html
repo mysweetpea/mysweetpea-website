@@ -5430,13 +5430,18 @@ function mspSessionBanner() {
   const renderRecoveryCard = () => {
     const el = document.getElementById('sec-recovery');
     if (!el) return;
-    el.innerHTML = '<p class="eyebrow">Security</p><h3>Recovery codes</h3>' +
-      '<p class="dim" style="margin:10px 0 4px">Backup codes for your account. Store them somewhere safe — each code works once if you ever need to recover access.</p>' +
+    const hasTotp = (devices.totp || []).length > 0;
+    el.innerHTML = '<p class="eyebrow">Security</p><h3>Account security</h3>' +
+      '<div class="row"><div class="left"><b>' + (hasTotp ? 'Two-factor authentication is on' : 'Two-factor authentication') + '</b>' +
+      '<span class="dim">' + (hasTotp ? 'Your authenticator app is active. Manage devices in your MySweetPea account settings.' : 'Add an authenticator app to your MySweetPea account — a one-time code at each sign-in.') + '</span></div>' +
+      '<button type="button" class="mini' + (hasTotp ? '' : ' primary') + '" id="mfa-setup-btn">' + (hasTotp ? 'Manage 2FA' : 'Set up 2FA') + '</button></div>' +
       '<div class="row"><div class="left"><b>' + (hasStaticCodes ? 'Recovery codes are active' : 'No recovery codes yet') + '</b>' +
       '<span class="dim">' + (hasStaticCodes ? 'One-time codes are ready. Generating new codes replaces them.' : 'Create one-time recovery codes for your account.') + '</span></div>' +
       '<button type="button" class="mini primary" id="gen-recovery-btn">' + (hasStaticCodes ? 'Generate new codes' : 'Generate Recovery Code') + '</button></div>';
     const b = document.getElementById('gen-recovery-btn');
     if (b) b.onclick = window.mspGenerateRecoveryCodes;
+    const m = document.getElementById('mfa-setup-btn');
+    if (m) m.onclick = () => ceremony('mfa', 'Two-factor authentication');
   };
   const showRecoveryModal = (codes, oldRevoked) => {
     modal('<h3>Recovery codes</h3>' +
@@ -5789,6 +5794,7 @@ function relFuture(v) {
     cmds.push(
       { t: 'Change password', d: 'Account · Edit profile', k: 'password change login credential', run: function () { setTab('account'); if (typeof openProfileModal === 'function') openProfileModal('password'); } },
       { t: 'Generate recovery codes', d: 'Account & security', k: 'backup codes recovery 2fa', run: function () { setTab('account'); goSection('sec-recovery'); var b = document.getElementById('gen-recovery-btn'); if (b) b.click(); } },
+      { t: 'Set up two-factor authentication', d: 'Account & security · Authentik', k: '2fa mfa totp authenticator app', run: function () { setTab('account'); goSection('sec-recovery'); ceremony('mfa', 'Two-factor authentication'); } },
       { t: 'Manage sessions', d: 'Authentik · sessions', k: 'devices logged in sign out revoke', run: function () { goSection('sec-sessions'); ceremony('sessions', 'Sessions'); } },
       { t: 'Sign out everywhere', d: 'Revoke all other sessions', k: 'logout all devices', run: function () { goSection('sec-sessions'); revokeAll(); } }
     );
