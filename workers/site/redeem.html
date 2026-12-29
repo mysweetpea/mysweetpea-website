@@ -56,7 +56,7 @@ html[data-theme="light"]{background:#E7EDEA;color-scheme:light}
     <link rel="preload" href="/assets/fonts/jbm-bold.l.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/jbm-medium.l.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/site.css?v=h1b6078b9">
-    <link rel="stylesheet" href="/assets/css/premium.css?v=hce4f91b6">
+    <link rel="stylesheet" href="/assets/css/premium.css?v=h37c04659">
     <link rel="stylesheet" href="/assets/css/type-tokens.css?v=h6e396228">
     <link rel="stylesheet" href="/assets/css/hermes-type.css?v=h9e87acdd">
 <link rel="canonical" href="https://mysweetpea.cc/redeem">
@@ -167,6 +167,7 @@ html[data-theme="light"]{background:#E7EDEA;color-scheme:light}
                 <div class="form-group"><label class="form-label glass-text" for="rc-password">Password</label><input type="password" class="form-input" id="rc-password" name="password" placeholder="At least 7 characters" autocomplete="new-password" maxlength="200"><div class="username-checks" id="rc-password-checks"><span class="uc-item" data-uc="plen"><span class="uc-icon">×</span><span class="uc-text">At least 7 characters</span></span></div></div>
                 <div class="form-group"><label class="form-label glass-text" for="rc-password2">Confirm password</label><input type="password" class="form-input" id="rc-password2" name="password_confirm" placeholder="Type it once more" autocomplete="new-password" maxlength="200"><div class="username-checks" id="rc-password2-checks"><span class="uc-item" data-uc="match"><span class="uc-icon">×</span> Both passwords match</span></div></div>
                 <label class="verify-check rc-saved" for="rc-saved"><input type="checkbox" id="rc-saved" required aria-label="I have saved my username and password somewhere"><span class="cov-head"><span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><span class="cov-title">Save your details<b>I have saved my username and password somewhere.</b></span></span></label>
+                <div class="form-turnstile"><div class="cf-turnstile" id="rc-ts" data-sitekey="0x4AAAAAAHGs9VjVCoSOGCnH" data-theme="dark"></div></div>
                 <button type="button" class="form-submit" id="rc-submit" disabled>Create MySweetPea Account</button>
             </div>
             <div class="form-card glow-card rc-success" id="rc-success" tabindex="-1" hidden>
@@ -231,7 +232,8 @@ html[data-theme="light"]{background:#E7EDEA;color-scheme:light}
     <script src="/assets/js/site.js?v=h58a832b0" defer></script>
     <script src="/assets/js/site-data.js?v=hdc6eff34" defer></script>
     <script src="/assets/js/premium.js?v=hade6b530" defer></script>
-    <script src="/assets/js/redeem-page.js?v=h58b58ef3" defer></script>    <script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <script src="/assets/js/redeem-page.js?v=h16c7aa8e" defer></script>    <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
             navigator.serviceWorker.register('/sw.js').catch(function (err) { console.warn('[msp] service worker registration failed:', err); });

@@ -1,5 +1,8 @@
 (function () {
  var RB=((window.MSP&&window.MSP.bakedConfig&&window.MSP.bakedConfig().formBase)||'https://subscribe.mysweetpea.cc')+'/webhook',endpoint=RB+'/redeem-code',btn=document.getElementById('rc-submit');
+ /* Cloudflare Turnstile token (widget div id -> token). Tokens are single-use;
+    the widget is reset after a failed submit so the retry gets a fresh one. */
+ function tsToken(id){var c=document.getElementById(id);if(!c)return '';var i=c.querySelector('[name="cf-turnstile-response"]');if(i&&i.value)return i.value;try{return (window.turnstile&&window.turnstile.getResponse(c))||'';}catch(e){return '';}}
  const PW_MIN = 7;
  /* a missing/misnamed element must not abort the whole IIFE (every later
     binding would die silently) — bail with a loud console warn instead */
@@ -281,11 +284,11 @@
  btn.addEventListener('click',function(){
   if(btn.disabled||posting)return;
   posting=true;
-  var data={invite_code:normCode(document.getElementById('rc-code').value),username:document.getElementById('rc-username').value.trim(),password:document.getElementById('rc-password').value};
+  var data={invite_code:normCode(document.getElementById('rc-code').value),username:document.getElementById('rc-username').value.trim(),password:document.getElementById('rc-password').value,'cf-turnstile-response':tsToken('rc-ts')};
   var aborter=typeof AbortController!=='undefined'?new AbortController():null,timedOut=false;
   var abortTimer=setTimeout(function(){timedOut=true;if(aborter)aborter.abort();},15000);
   btn.disabled=true;btn.classList.add('loading');btn.textContent='Creating account…';
-  fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:aborter?aborter.signal:undefined}).then(readJson).then(function(result){clearTimeout(abortTimer);if(!result.ok)throw new Error(result.msg||'Could not create account');showSuccess(result.redirect);}).catch(function(e){clearTimeout(abortTimer);posting=false;btn.disabled=false;btn.classList.remove('loading');var msg=timedOut?'Request timed out — try again':(e.message||'Try again');btn.textContent=timedOut?msg:'Try again';if(typeof window.showToast==='function'){try{window.showToast(msg,'error');}catch(_e){}}setTimeout(function(){btn.textContent='Create MySweetPea Account';update();},3000);});
+  fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:aborter?aborter.signal:undefined}).then(readJson).then(function(result){clearTimeout(abortTimer);if(!result.ok)throw new Error(result.msg||'Could not create account');showSuccess(result.redirect);}).catch(function(e){clearTimeout(abortTimer);posting=false;btn.disabled=false;btn.classList.remove('loading');var msg=timedOut?'Request timed out — try again':(e.message||'Try again');btn.textContent=timedOut?msg:'Try again';if(typeof window.showToast==='function'){try{window.showToast(msg,'error');}catch(_e){}}try{if(window.turnstile)window.turnstile.reset();}catch(_e){}setTimeout(function(){btn.textContent='Create MySweetPea Account';update();},3000);});
  });
  paint();
 

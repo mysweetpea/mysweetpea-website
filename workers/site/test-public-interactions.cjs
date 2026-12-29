@@ -163,7 +163,7 @@ test('redemption POST aborts and recovers after 15s', async () => {
   assert.ok(rj > 0, 'readJson helper missing from redeem-page.js');
   const readJsonSrc = src.slice(rj, src.indexOf('\n', rj));
   new Function('btn', 'document', 'window', 'fetch', 'setTimeout', 'clearTimeout',
-    `${readJsonSrc}\nvar endpoint = '/redeem', posting = false; function update(){} function normCode(v){return v;} ${handler}`
+    `${readJsonSrc}\nvar endpoint = '/redeem', posting = false; function update(){} function normCode(v){return v;} function tsToken(){return '';} ${handler}`
   )(btn, { getElementById: id => ({ value: values[id] }) }, { location: {} },
     abortingFetch(calls), timers.setTimeout, timers.clearTimeout);
   btn.listeners.click[0]();
