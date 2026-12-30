@@ -2569,8 +2569,11 @@ window.currentTab = 'home';
 // T1a: shared tab pill — glides under the active tab (desktop inline row only)
 function moveTabPill(animate) {
   const pill = document.getElementById('tab-pill');
+  if (!pill) return;
   const btn = document.getElementById('tab-' + currentTab);
-  if (!pill || !btn) return;
+  // Account (and other non-tab panels) have no tab button: fade the pill out
+  // instead of leaving it parked on whichever tab was open before.
+  if (!btn) { pill.classList.remove('on'); return; }
   const row = pill.parentElement;
   // mobile renders tabs as a dropdown column — pill is display:none there
   if (getComputedStyle(pill).display === 'none' || row.getBoundingClientRect().width === 0) return;
@@ -5405,6 +5408,80 @@ function mspSessionBanner() {
           fields.forEach((f) => { f.el.classList.remove('valid', 'invalid'); const h = document.getElementById(f.el.id + '-hint'); if (h) { h.classList.remove('error', 'success'); if (f.okText) h.textContent = f.badText; } });
           checkSubmit();
         });
+    });
+  })();
+  /* ===== Suggest + Referral dialog helpers (restored) =====
+     The Stage redesign's sweep deleted these openers/wiring but left every
+     caller: the home 'Recommend a friend' tile (onclick), the drawer's
+     Refer / Suggest chips (data-dh-act) and the Stage footer's 'Suggest a
+     service' link all called functions that no longer existed. */
+  window.openSuggestDialog = function () {
+    const d = document.getElementById('sg-dialog');
+    if (d && !d.open) d.showModal();
+  };
+  (function () {
+    const d = document.getElementById('sg-dialog');
+    if (!d) return;
+    const x = document.getElementById('sg-close');
+    if (x) x.addEventListener('click', function () { d.close(); });
+    let down = null;
+    d.addEventListener('pointerdown', function (e) { down = e.target; });
+    d.addEventListener('click', function (e) { if (e.target === d && down === d) d.close(); down = null; });
+  })();
+  window.openReferralDialog = function () {
+    const d = document.getElementById('rf-dialog');
+    if (!d) return;
+    if (!d.open) d.showModal();
+    rfRefreshList();
+  };
+  function rfRefreshList() {
+    const host = document.getElementById('rf-list');
+    if (!host) return Promise.resolve();
+    return fetch('/api/referral').then((r) => (r.ok ? r.json() : { referrals: [] })).then((d) => {
+      const list = (d && d.referrals) || [];
+      if (!list.length) { host.hidden = true; host.innerHTML = ''; return; }
+      const dot = { pending: 'var(--gold)', approved: 'var(--up)', created: 'var(--up)', declined: 'var(--down)' };
+      host.hidden = false;
+      host.innerHTML = '<p class="rf-cap">Your referrals</p>' + list.map((r) =>
+        '<div class="rf-row"><span class="rf-dot" style="background:' + (dot[r.status] || 'var(--text-dim)') + '"></span>' +
+        '<span class="rf-name">' + esc(r.name) + '</span><span class="rf-svc">' + esc(r.service) + '</span>' +
+        '<span class="rf-status">' + esc(r.status) + '</span></div>').join('');
+    }).catch(() => {});
+  }
+  (function () {
+    const d = document.getElementById('rf-dialog');
+    if (!d) return;
+    const x = document.getElementById('rf-close');
+    if (x) x.addEventListener('click', function () { d.close(); });
+    let down = null;
+    d.addEventListener('pointerdown', function (e) { down = e.target; });
+    d.addEventListener('click', function (e) { if (down === d && e.target === d) d.close(); down = null; });
+    const f = document.getElementById('rff');
+    if (f) f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('rf-submit');
+      const name = document.getElementById('rf-name').value;
+      const service = document.getElementById('rf-service').value;
+      const note = document.getElementById('rf-note').value;
+      if (!name.trim() || !service.trim()) return;
+      btn.disabled = true; btn.textContent = 'Sending\u2026';
+      fetch('/api/referral', { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name: name, service: service, note: note }) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          btn.disabled = false; btn.textContent = 'Send recommendation';
+          if (res.ok) {
+            f.reset();
+            rfRefreshList();
+            const n = document.getElementById('rf-list');
+            if (n) { n.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+          } else {
+            btn.textContent = (res.j && res.j.error === 'too many pending referrals')
+              ? 'Too many pending \u2014 wait for review' : 'Failed \u2014 try again';
+            setTimeout(function () { btn.textContent = 'Send recommendation'; }, 3200);
+          }
+        })
+        .catch(function () { btn.disabled = false; btn.textContent = 'Failed \u2014 try again'; });
     });
   })();
   // ===== PHASE 9: PER-SERVICE UPTIME BARS (/api/status/extended) =====

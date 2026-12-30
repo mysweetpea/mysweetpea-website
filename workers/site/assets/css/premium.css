@@ -4433,3 +4433,9 @@ body[data-page='form'] .form-turnstile,
 body[data-page='redeem'] .form-turnstile { display: flex; justify-content: flex-start; margin: 2px 0 12px; min-height: 65px; }
 body[data-page='form'] .form-turnstile .cf-turnstile,
 body[data-page='redeem'] .form-turnstile .cf-turnstile { max-width: 100%; }
+
+/* Drawer search row: reorderMenu() (site.js) renames the <button class="mn-search">
+   to "mn-row mn-search-row", so the .mn-menu .mn-search { text-align:left } rule no
+   longer matches and the button falls back to the UA text-align:center — the label
+   floated mid-row beside a left-pinned icon. Keep it left-aligned like every row. */
+#mn-menu .mn-search-row { text-align: left; }

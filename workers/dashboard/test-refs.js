@@ -96,4 +96,17 @@ if (missing.length) {
   }
 }
 
+/* Inline onclick handlers call bare names (onclick="openReferralDialog()").
+   Those live inside JS template strings, so the scanner above blanks them and
+   a swept-away helper stayed invisible until a member clicked the tile. Read
+   the raw source and require every handler to be defined somewhere. */
+{
+  const handlers = new Set([...html.matchAll(/onclick=\\?"\s*(?:window\.)?([A-Za-z_$][\w$]*)\(/g)].map((m) => m[1]));
+  const missingHandlers = [...handlers].filter((n) => !defined.has(n));
+  if (missingHandlers.length) {
+    console.error('FAIL - onclick handler(s) never defined: ' + missingHandlers.join(', '));
+    process.exitCode = 1;
+  }
+}
+
 console.log('PASS - every app-prefixed identifier is defined (' + defined.size + ' definitions scanned)');

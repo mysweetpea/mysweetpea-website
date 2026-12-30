@@ -2588,8 +2588,13 @@ button:disabled{opacity:.5;cursor:default}
         const headers = { 'content-type': 'application/json', 'cache-control': 'public, max-age=21600' };
         const cachedJson = await cacheGetJson(key);
         if (cachedJson) return new Response(cachedJson, { headers });
+        const ghHeaders: Record<string, string> = { accept: 'application/vnd.github+json', 'user-agent': 'msp-dashboard/1.0' };
+        // The anonymous 60/hr limit is shared across Cloudflare's egress IPs and
+        // was always exhausted here (every repo chip fell back to the releases
+        // page). Same optional token the commits feed already uses.
+        if (env.GITHUB_TOKEN) ghHeaders['authorization'] = 'Bearer ' + env.GITHUB_TOKEN;
         const r = await fetch('https://api.github.com/repos/' + repo + '/releases/latest', {
-          headers: { accept: 'application/vnd.github+json', 'user-agent': 'msp-dashboard/1.0' },
+          headers: ghHeaders,
           signal: AbortSignal.timeout(8000),
         }).catch(() => null);
         const body: any = r && r.ok ? await r.json().catch(() => null) : null;
