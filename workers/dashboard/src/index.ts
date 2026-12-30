@@ -1222,54 +1222,65 @@ export default {
       const binding = (request.headers.get('cookie') || '').match(/(?:^|;\s*)msp_login=([a-zA-Z0-9_-]+)/)?.[1] || '';
       let verifier = '';
       let nextPath = '/';
+      let doneSid = '';
+      let record: { v?: string; b?: string; n?: string; sid?: string } = {};
       try {
-        const record = JSON.parse(packed || '') as { v?: string; b?: string; n?: string };
+        record = JSON.parse(packed || '') as typeof record;
         if (binding && record.b && record.v && record.b === b64uEncode(await sha256(binding))) verifier = record.v;
         if (record.n && /^\/[A-Za-z0-9._~\-/?=&%]*$/.test(record.n) && !record.n.startsWith('//')) nextPath = record.n;
+        if (record.sid && /^[A-Za-z0-9_-]{16,64}$/.test(record.sid)) doneSid = record.sid;
       } catch { /* invalid/expired state */ }
       if (!verifier) return new Response('Invalid OAuth state', { status: 400 });
-      await env.SESSIONS.delete(`pkce:${state}`);
-      const body = new URLSearchParams({
-        grant_type: 'authorization_code',
-        code,
-        redirect_uri: new URL('/auth/callback', env.APP_URL).toString(),
-        client_id: env.AUTHENTIK_CLIENT_ID,
-        code_verifier: verifier,
-      });
-      const tr = await fetch(`${env.AUTH_ISSUER}/token/`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-msp-internal': env.MSP_INTERNAL_HEADER },
-        body,
-      });
-      if (!tr.ok) return new Response('Token exchange failed', { status: 502 });
-      const tokens = await tr.json() as { access_token: string; refresh_token?: string; id_token?: string };
+      // The one-time state is NOT deleted here. If the response is lost in
+      // transit (a dropped mobile connection aborts the request mid-flight),
+      // the browser retries this URL, and a consumed state would answer
+      // "Invalid OAuth state" forever. It expires by TTL instead, and once a
+      // session exists it carries the session id so the retry can land.
+      let sid = doneSid;
+      if (!sid) {
+        const body = new URLSearchParams({
+          grant_type: 'authorization_code',
+          code,
+          redirect_uri: new URL('/auth/callback', env.APP_URL).toString(),
+          client_id: env.AUTHENTIK_CLIENT_ID,
+          code_verifier: verifier,
+        });
+        const tr = await fetch(`${env.AUTH_ISSUER}/token/`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-msp-internal': env.MSP_INTERNAL_HEADER },
+          body,
+        });
+        if (!tr.ok) return new Response('Token exchange failed', { status: 502 });
+        const tokens = await tr.json() as { access_token: string; refresh_token?: string; id_token?: string };
 
-      // fetch profile as the user
-      const me = await authentikFetch(env, tokens.access_token, '/api/v3/core/users/me/');
-      if (!me.ok) return new Response('Profile fetch failed', { status: 502 });
-      const meData = await me.json().catch(() => null) as any;
-      const user = meData && meData.user ? meData.user : null;
-      if (!user) return new Response('Profile fetch failed', { status: 502 });
-      if (!user.is_active) return new Response('Account disabled', { status: 403 });
-      const groups = (user.groups || []).map((g: any) => String((g && g.name) || '').toLowerCase());
-      if (!groups.includes('sweetpea') && !groups.includes('seedling')) {
-        return new Response('This account does not have dashboard access', { status: 403 });
+        // fetch profile as the user
+        const me = await authentikFetch(env, tokens.access_token, '/api/v3/core/users/me/');
+        if (!me.ok) return new Response('Profile fetch failed', { status: 502 });
+        const meData = await me.json().catch(() => null) as any;
+        const user = meData && meData.user ? meData.user : null;
+        if (!user) return new Response('Profile fetch failed', { status: 502 });
+        if (!user.is_active) return new Response('Account disabled', { status: 403 });
+        const groups = (user.groups || []).map((g: any) => String((g && g.name) || '').toLowerCase());
+        if (!groups.includes('sweetpea') && !groups.includes('seedling')) {
+          return new Response('This account does not have dashboard access', { status: 403 });
+        }
+
+        sid = randomB64u(32);
+        const sess: SessionData = {
+          at: tokens.access_token,
+          rt: tokens.refresh_token,
+          sub: meData.user.pk,
+          username: meData.user.username,
+          name: meData.user.name,
+          email: meData.user.email,
+          created: Date.now(),
+        };
+        await env.SESSIONS.put(`sess:${sid}`, JSON.stringify(sess), { expirationTtl: 270 * 86400 });
+        // audit
+        const audit = { t: Date.now(), event: 'login', ip: request.headers.get('cf-connecting-ip') || '' };
+        await env.SESSIONS.put(`audit:${sess.sub}:${Date.now()}`, JSON.stringify(audit), { expirationTtl: 90 * 86400 });
+        await env.SESSIONS.put(`pkce:${state}`, JSON.stringify({ v: verifier, b: record.b, n: nextPath, sid }), { expirationTtl: 600 });
       }
-
-      const sid = randomB64u(32);
-      const sess: SessionData = {
-        at: tokens.access_token,
-        rt: tokens.refresh_token,
-        sub: meData.user.pk,
-        username: meData.user.username,
-        name: meData.user.name,
-        email: meData.user.email,
-        created: Date.now(),
-      };
-      await env.SESSIONS.put(`sess:${sid}`, JSON.stringify(sess), { expirationTtl: 270 * 86400 });
-      // audit
-      const audit = { t: Date.now(), event: 'login', ip: request.headers.get('cf-connecting-ip') || '' };
-      await env.SESSIONS.put(`audit:${sess.sub}:${Date.now()}`, JSON.stringify(audit), { expirationTtl: 90 * 86400 });
 
       // One-time landing token: avoids Set-Cookie during the cross-site
       // navigation (privacy blockers eat those). The interstitial exchanges

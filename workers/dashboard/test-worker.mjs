@@ -183,7 +183,20 @@ try {
   const callback = await worker.handle(request('/auth/callback?code=code&state=' + state, { headers: { cookie: loginCookie } }), env, ctx);
   assert.equal(callback.status, 200, 'bound login callback must succeed');
   assert.equal([...kv.map.keys()].filter(k => k.startsWith('sess:')).length, 1);
-  assert.equal(kv.map.has('pkce:' + state), false, 'PKCE state is one-time');
+  assert.ok(kv.map.get('pkce:' + state), 'PKCE state stays for its TTL so a dropped callback can be retried');
+
+  // A retried callback (same state + binding cookie) after a dropped response
+  // must land the session it already made, not answer "Invalid OAuth state".
+  let retryTokenCalls = 0;
+  const beforeRetry = fetchImpl;
+  fetchImpl = async url => { retryTokenCalls++; return beforeRetry(url); };
+  const retry = await worker.handle(request('/auth/callback?code=code&state=' + state, { headers: { cookie: loginCookie } }), env, ctx);
+  assert.equal(retry.status, 200, 'a retried callback must still land');
+  assert.equal(retryTokenCalls, 0, 'a retry must not re-exchange the spent code');
+  assert.equal([...kv.map.keys()].filter(k => k.startsWith('sess:')).length, 1, 'a retry must reuse the session');
+  const unbound = await worker.handle(request('/auth/callback?code=code&state=' + state), env, ctx);
+  assert.equal(unbound.status, 400, 'a state replay without the binding cookie is still refused');
+  fetchImpl = beforeRetry;
 
   // Active Authentik account is not enough: dashboard membership is explicit.
   const login2 = await worker.handle(request('/auth/login'), env, ctx);
