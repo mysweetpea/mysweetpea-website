@@ -14,9 +14,13 @@ const ontario = { country: 'CA', regionCode: 'ON', asn: 577, asOrganization: 'Be
 assert.equal(await statusFor(md), 200, 'MD allowed');
 assert.equal(await statusFor({ ...md, regionCode: 'NJ' }), 200, 'NJ allowed');
 assert.equal(await statusFor({ ...md, regionCode: 'NY' }), 200, 'NY allowed');
-assert.equal(await statusFor(ontario), 200, 'ON allowed');
+assert.equal(await statusFor(ontario), 200, 'ON allowed (incl. Toronto)');
+assert.equal(await statusFor({ ...md, regionCode: 'CA', asn: 20115, asOrganization: 'Charter Communications' }), 200, 'US-CA residential allowed');
 
-assert.equal(await statusFor({ ...md, regionCode: 'CA' }), 403, 'US-CA blocked');
+assert.equal(await statusFor({ ...md, regionCode: 'CA', asn: 16509, asOrganization: 'Amazon.com' }), 403, 'US-CA hosting ASN still blocked');
+assert.equal(await statusFor({ ...md, regionCode: 'NV' }), 403, 'US-NV blocked');
+assert.equal(await statusFor({ ...ontario, regionCode: 'BC' }), 403, 'CA-BC blocked');
+assert.equal(await statusFor({ country: 'ES', regionCode: 'CA', asn: 12430, asOrganization: 'Vodafone Spain' }), 403, 'ES region CA blocked (country-scoped)');
 assert.equal(await statusFor({ ...ontario, regionCode: 'QC' }), 403, 'CA-QC blocked');
 assert.equal(await statusFor({ country: 'PL', regionCode: '', asn: 5617, asOrganization: 'Orange Polska' }), 403, 'PL blocked');
 assert.equal(await statusFor({ country: 'US', regionCode: 'VA', asn: 31898, asOrganization: 'Oracle Public Cloud' }), 403, 'Oracle VA (VPS) blocked');

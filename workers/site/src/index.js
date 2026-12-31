@@ -46,11 +46,11 @@ function flight(key, produce) {
 }
 
 /* ---- Geo + datacenter gate (public site only) ----------------------------
- * Allowed visitors: US-NJ, US-MD, US-NY, CA-ON. Everything else (including
+ * Allowed visitors: US-NJ, US-MD, US-NY, US-CA, CA-ON. Everything else (including
  * hosting/cloud ASNs) gets a 403 from siteGateBlocked(). request.cf is only
  * present on real Cloudflare edge requests; tests/dev (no cf) pass through.
  */
-const ALLOWED_REGIONS = { US: ['NJ', 'MD', 'NY'], CA: ['ON'] };
+const ALLOWED_REGIONS = { US: ['NJ', 'MD', 'NY', 'CA'], CA: ['ON'] };
 const HOSTING_ASNS = new Set([
   16509, 14618, // Amazon / AWS
   15169, 396982, // Google
@@ -90,7 +90,7 @@ function siteGateBlocked(cf) {
   return false;
 }
 
-const GATE_403_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not available here — MySweetPea</title><style>html,body{margin:0;height:100%;background:#08090f;color:#e8eaee;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}main{max-width:460px;margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 28px;box-sizing:border-box}h1{font-size:22px;font-weight:650;margin:0 0 10px}p{margin:0;color:#a7aebc}</style></head><body><main><h1>This site isn’t open from your location.</h1><p>MySweetPea is only available to visitors in New Jersey, Maryland, New York, and Ontario.</p></main></body></html>';
+const GATE_403_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not available here — MySweetPea</title><style>html,body{margin:0;height:100%;background:#08090f;color:#e8eaee;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}main{max-width:460px;margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 28px;box-sizing:border-box}h1{font-size:22px;font-weight:650;margin:0 0 10px}p{margin:0;color:#a7aebc}</style></head><body><main><h1>This site isn’t open from your location.</h1><p>MySweetPea is only available to visitors in New Jersey, Maryland, New York, California, and Ontario.</p></main></body></html>';
 
 const worker = {
   async fetch(request, env) {
@@ -98,7 +98,7 @@ const worker = {
 
     // --- Geo + datacenter gate (public site only) ----------------------------
     // Cloudflare's WAF cannot match states/provinces on the Free plan (the
-    // subdivision fields need Business+), so the NJ/MD/NY/ON allow-list lives
+    // subdivision fields need Business+), so the NJ/MD/NY/CA/ON allow-list lives
     // here, driven by request.cf at the edge. Known hosting/cloud ASNs (VPS,
     // scrapers, search bots) are refused too. /.well-known/* stays open so
     // Matrix federation discovery keeps working from anywhere.
