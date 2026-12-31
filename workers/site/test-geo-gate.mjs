@@ -27,6 +27,7 @@ assert.equal(await statusFor({ country: 'PL', regionCode: '', asn: 5617, asOrgan
   const r = await worker.fetch(req({ ...md, regionCode: 'CA', asn: 16509, asOrganization: 'Amazon.com' }), env);
   const body = await r.text();
   assert.ok(!/only available to visitors|New Jersey|Ontario|location/i.test(body), '403 page must not reveal geo rule or allowlist');
+  assert.ok(body.includes('This site isn’t available to you'), '403 copy matches spec');
 }
 assert.equal(await statusFor({ country: 'US', regionCode: 'VA', asn: 31898, asOrganization: 'Oracle Public Cloud' }), 403, 'Oracle VA (VPS) blocked');
 assert.equal(await statusFor({ ...md, asn: 16509, asOrganization: 'Amazon.com' }), 403, 'AWS ASN blocked');

@@ -90,7 +90,7 @@ function siteGateBlocked(cf) {
   return false;
 }
 
-const GATE_403_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not available — MySweetPea</title><style>html,body{margin:0;height:100%;background:#08090f;color:#e8eaee;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}main{max-width:460px;margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 28px;box-sizing:border-box}h1{font-size:22px;font-weight:650;margin:0}</style></head><body><main><h1>This site isn’t available right now.</h1></main></body></html>';
+const GATE_403_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not available — MySweetPea</title><style>html,body{margin:0;height:100%;background:#08090f;color:#e8eaee;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}main{max-width:460px;margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 28px;box-sizing:border-box}h1{font-size:22px;font-weight:650;margin:0}</style></head><body><main><h1>This site isn’t available to you</h1></main></body></html>';
 
 const worker = {
   async fetch(request, env) {
