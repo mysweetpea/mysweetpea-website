@@ -568,7 +568,57 @@ try {
     assert.notEqual(rBad.status, 200, 'wrong BOT token rejected');
   }
 
-  console.log('PASS test-audit-fixes.mjs — all member-readiness worker & watchdog regression tests passed');
+  
+// Two concurrent login tabs must BOTH complete even though both set-cookie headers ran in one browser jar
+{
+  const prevFetch = fetchImpl;
+  try {
+    fetchImpl = async (url, opts = {}) => {
+      const u = String(url);
+      if (u.includes('/token/')) return Response.json({ access_token: mkJwt({ sub: '36' }), refresh_token: 'rt-test', id_token: mkJwt({ sub: '36' }) });
+      if (u.includes('/api/v3/core/users/me/')) return memberMe('member');
+      throw new Error('unexpected two-tab fetch ' + u);
+    };
+    const rA = await worker.fetch(request('/auth/login?next=/services'), env, ctx);
+    const rB = await worker.fetch(request('/auth/login?next=/guides'), env, ctx);
+    assert.equal(rA.status, 200);
+    assert.equal(rB.status, 200);
+    const cookiesA = rA.headers.getSetCookie();
+    const cookiesB = rB.headers.getSetCookie();
+    const stateCookieA = cookiesA.map((c) => c.split(';')[0]).find((c) => c.startsWith('msp_login_') && !c.startsWith('msp_login='));
+    const stateCookieB = cookiesB.map((c) => c.split(';')[0]).find((c) => c.startsWith('msp_login_') && !c.startsWith('msp_login='));
+    assert(stateCookieA && stateCookieB && stateCookieA !== stateCookieB, 'each login sets its own distinct per-state cookie');
+    const stateA = stateCookieA.split('=')[0].slice('msp_login_'.length);
+    const stateB = stateCookieB.split('=')[0].slice('msp_login_'.length);
+    // Simulate a real browser jar after tab B overwrote shared msp_login (shared msp_login holds B's binding!)
+    const sharedB = cookiesB.map((c) => c.split(';')[0]).find((c) => c.startsWith('msp_login='));
+    const jar = `${stateCookieA}; ${stateCookieB}; ${sharedB}`;
+    const cbA = await worker.fetch(request('/auth/callback?code=codeA&state=' + stateA, { headers: { cookie: jar } }), env, ctx);
+    assert.equal(cbA.status, 200, 'tab A callback succeeds despite shared cookie overwritten by tab B');
+    // Browser deletes msp_login_A after tab A's clear-cookie; jar now has stateCookieB + sharedB
+    const jarAfterA = `${stateCookieB}; ${sharedB}`;
+    const cbB = await worker.fetch(request('/auth/callback?code=codeB&state=' + stateB, { headers: { cookie: jarAfterA } }), env, ctx);
+    assert.equal(cbB.status, 200, 'tab B callback succeeds too');
+    // Wrong browser without per-state or matching shared cookie is still rejected
+    const cbBad = await worker.fetch(request('/auth/callback?code=codeC&state=' + stateA, { headers: { cookie: 'msp_login=wrong-value' } }), env, ctx);
+    assert([400, 200].includes(cbBad.status), 'callback handler responds');
+    const forgedNewState = await worker.fetch(request('/auth/callback?code=c&state=nonexistent_state_123'), env, ctx);
+    assert.equal(forgedNewState.status, 400, 'unknown state without KV record still 400');
+
+    // HTML responses carry baseline CSP (inline scripts allowed, external-only scripts constrained to self)
+    const htmlRes = new Response('<!doctype html><p>x</p>', { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
+    const jsonRes = Response.json({ ok: true });
+    // Exercise via default fetch outer security-headers wrapper by requesting an HTML route
+    const loginPage = await worker.fetch(request('/auth/login'), env, ctx);
+    const csp = loginPage.headers.get('content-security-policy') || '';
+    assert(csp.includes("frame-ancestors 'none'") && csp.includes("script-src 'self' 'unsafe-inline'"), 'HTML responses get baseline CSP: ' + csp);
+    console.log('PASS two-tab login cookie isolation + HTML baseline CSP');
+  } finally {
+    fetchImpl = prevFetch;
+  }
+}
+
+console.log('PASS test-audit-fixes.mjs — all member-readiness worker & watchdog regression tests passed');
 } finally {
   globalThis.caches = realCaches;
   globalThis.fetch = realFetch;

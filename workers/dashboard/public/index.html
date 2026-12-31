@@ -5596,7 +5596,7 @@ function mspSessionBanner() {
       '<a class="mini" href="/auth/ceremony?f=mfa" target="_blank" rel="noopener" title="Add or remove individual authenticator devices">Manage devices</a></div></div>' +
       '<div class="row"><div class="left"><b>' + (hasStaticCodes ? 'Recovery codes are active' : 'No recovery codes yet') + '</b>' +
       '<span class="dim">' + (hasStaticCodes ? 'One-time codes are ready. Generating new codes replaces them.' : 'Create one-time recovery codes for your account.') + '</span></div>' +
-      '<button type="button" class="mini primary" id="gen-recovery-btn">' + (hasStaticCodes ? 'Generate new codes' : 'Generate Recovery Code') + '</button></div>';
+      '<button type="button" class="mini primary" id="gen-recovery-btn">' + (hasStaticCodes ? 'Generate new codes' : 'Generate recovery codes') + '</button></div>';
     const b = document.getElementById('gen-recovery-btn');
     if (b) b.onclick = window.mspGenerateRecoveryCodes;
     const m = document.getElementById('mfa-setup-btn');
@@ -7658,5 +7658,9 @@ html[data-theme="light"] body .sf-node.cur .n{background:linear-gradient(135deg,
   .sess-head > :last-child, .sess-row > :last-child { display: flex; align-items: center; justify-content: flex-end; }
 }
   .hm-stat .l { text-wrap: pretty; }
+  #panel-home .hm-svcrow-more { grid-column: 1 / -1; }
+  #panel-home .hm-more { color: var(--primary-bright); font-weight: 600; }
+  a.mini { text-decoration: none !important; }
+  html[data-theme="light"] .plat-cap { color: #3A524E !important; }
 </style>
 </body></html>

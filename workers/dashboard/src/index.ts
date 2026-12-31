@@ -1336,6 +1336,9 @@ export default {
     h.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
     h.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
+    if ((h.get('content-type') || '').toLowerCase().includes('text/html') && !h.has('Content-Security-Policy')) {
+      h.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+    }
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
   },
 
@@ -1368,6 +1371,7 @@ export default {
       authorizeUrl.searchParams.set('code_challenge', challenge);
       authorizeUrl.searchParams.set('code_challenge_method', 'S256');
       const loginHeaders = new Headers({ 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store' });
+      loginHeaders.append('set-cookie', `msp_login_${state}=${binding}; Path=/auth; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
       loginHeaders.append('set-cookie', `msp_login=${binding}; Path=/auth; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
       const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signing you in…</title></head><body><p>Signing you in…</p><script>location.replace(${JSON.stringify(authorizeUrl.toString())});</script></body></html>`;
       return new Response(html, { status: 200, headers: loginHeaders });
@@ -1381,7 +1385,12 @@ export default {
       }
       // One-time PKCE state + proof that this browser started the login.
       const packed = await env.SESSIONS.get(`pkce:${state}`);
-      const binding = (request.headers.get('cookie') || '').match(/(?:^|;\s*)msp_login=([a-zA-Z0-9_-]+)/)?.[1] || '';
+      const cookieStr = request.headers.get('cookie') || '';
+      // Prefer this login's own per-state cookie so a second tab starting a login
+      // cannot clobber tab 1's binding; fall back to legacy shared cookie for
+      // interstitials already in flight during rollout.
+      const binding = (cookieStr.match(new RegExp(`(?:^|;\\s*)msp_login_${state}=([a-zA-Z0-9_-]+)`))
+        || cookieStr.match(/(?:^|;\s*)msp_login=([a-zA-Z0-9_-]+)/))?.[1] || '';
       let verifier = '';
       let nextPath = '/';
       let doneSid = '';
@@ -1450,7 +1459,7 @@ export default {
       const token = randomB64u(32);
       await env.SESSIONS.put('land:' + token, sid, { expirationTtl: 60 });
       const headers = new Headers({ 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store' });
-      headers.append('set-cookie', 'msp_login=; Path=/auth; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+      headers.append('set-cookie', `msp_login_${state}=; Path=/auth; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
       headers.append('set-cookie', 'msp_pkce=; Path=/auth; HttpOnly; Secure; Max-Age=0');
       const html = `<!doctype html><html><head><meta charset="utf-8"><title>Signing you in…</title>
 <style>body{background:#0C1316;color:#EDF3F4;font-family:Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}

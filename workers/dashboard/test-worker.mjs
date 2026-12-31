@@ -173,7 +173,7 @@ try {
   kv.map.clear(); cacheStore.clear();
   const login = await worker.handle(request('/auth/login'), env, ctx);
   assert.equal(login.status, 200);
-  const loginCookie = (login.headers.get('set-cookie') || '').split(';')[0];
+  const loginCookie = (login.headers.getSetCookie() || []).map((c) => c.split(';')[0]).find((c) => c.startsWith('msp_login=')) || '';
   assert.ok(loginCookie.startsWith('msp_login='));
   const loginHtml = await login.text();
   const targetMatch = loginHtml.match(/location\.replace\("([^"]+)"\)/);
@@ -205,7 +205,7 @@ try {
 
   // Active Authentik account is not enough: dashboard membership is explicit.
   const login2 = await worker.handle(request('/auth/login'), env, ctx);
-  const cookie2 = (login2.headers.get('set-cookie') || '').split(';')[0];
+  const cookie2 = (login2.headers.getSetCookie() || []).map((c) => c.split(';')[0]).find((c) => c.startsWith('msp_login=')) || '';
   const state2 = new URL((await login2.text()).match(/location\.replace\("([^"]+)"\)/)[1]).searchParams.get('state');
   fetchImpl = async url => {
     if (String(url).endsWith('/token/')) return Response.json({ access_token: 'at', refresh_token: 'rt' });
