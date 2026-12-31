@@ -1814,7 +1814,9 @@ dialog#sg-dialog::backdrop{animation:sgFade .25s ease}
 .tier-badge,.sv-cat,.sv-live,.sv-uppill,.sv-glbl,.sv-sort-lbl,.sv-sort-car,
 .sc-donut-l,.gp-dev,.gp-count,.gp-cap,.plat-cap,.plat-mono,.hm-pbadge,
 .m-genre,.md-mood-chip,.pw-req,.sess-head span,#sec-uptime h3,#sv-upsum-txt,
-.footer-status{font-size:11px !important}
+.footer-status,.nav-tabs .tab,.nav-avatar,.svb-lhead,.svb-lhead span,
+.sv-foot-note,.sv-foot-note a,.up-row .dim,.sf-gl,.sf-qc-lbl,.sf-kick,
+.sf-node .n,.gpin-qc-row > span,.sgf .req,.sgf .opt,.ct3-cap{font-size:11px !important}
 </style></head><body class="st-top-absent">
 <a href="#main" class="skip-link">Skip to content</a>
 <div class="aurora" aria-hidden="true"></div>
@@ -2082,7 +2084,7 @@ window.mspMoonfinPrompt = function (mode) {
   x.onclick = close;
   var down = null;
   dlg.onpointerdown = function (e) { down = e.target; };
-  dlg.onclick = function (e) { if (e.target === dlg && down === dlg) close(); down = null; };
+  dlg.onclick = function (e) { if (e.target === dlg && down === dlg) { var r = dlg.getBoundingClientRect(); if (e.clientX <= r.left || e.clientX >= r.right || e.clientY <= r.top || e.clientY >= r.bottom) close(); } down = null; };
   return opened;
 };
 /* Install links inside guides: a sheet that carries the values the member needs,
@@ -2184,6 +2186,8 @@ document.addEventListener('click', function (e) {
    page instead of leaving a half-empty dashboard to guess about. */
 (function () {
   var shown = false;
+  var bootDone = false;
+  window.__mspBootDone = function () { bootDone = true; };
   /* Last 20 console.error lines. A report that says "it broke" cannot be
      fixed; one that carries a trail can. */
   var errs = [];
@@ -2223,17 +2227,38 @@ document.addEventListener('click', function (e) {
       var bar = document.createElement('div');
       bar.id = 'boot-error';
       bar.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:99999;padding:10px 14px;border-radius:12px;border:1px solid rgba(240,110,110,.5);background:#2a1418;color:#ffd9d9;font:12px/1.5 JetBrains Mono,ui-monospace,monospace;white-space:pre-wrap';
-      bar.textContent = 'Dashboard failed to finish loading: ' + what + ' — reloading usually clears this. Reported automatically.';
+      bar.textContent = 'Dashboard failed to finish loading: ' + what + ' — reloading usually clears this. Reported automatically. ';
+      var xb = document.createElement('button');
+      xb.type = 'button';
+      xb.textContent = 'Dismiss';
+      xb.style.cssText = 'margin-left:10px;padding:3px 10px;border-radius:8px;border:1px solid rgba(255,217,217,.55);background:transparent;color:#ffd9d9;cursor:pointer;font:inherit';
+      xb.onclick = function () { try { bar.remove(); } catch (e2) {} };
+      bar.appendChild(xb);
       document.documentElement.appendChild(bar);
     } catch (e) {}
     autofile(what);
   }
+  /* After boot, runtime/network blips must NOT paint the permanent red
+     'Dashboard failed to finish loading' banner or auto-file opaque cross-origin
+     'Script error.' or mobile WiFi/cellular 'Failed to fetch' rejections to
+     public GitHub. Boot failures before first tab render still use report(). */
+  function isNoiseMsg(msg) {
+    return msg === 'Script error.' || msg.indexOf('Script error.') === 0 ||
+      /^(Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.)/i.test(msg);
+  }
   window.addEventListener('error', function (e) {
-    if (e && e.message) report(e.message + (e.lineno ? ' @' + e.lineno : ''));
+    if (!e || !e.message) return;
+    var msg = e.message + (e.lineno ? ' @' + e.lineno : '');
+    if (!bootDone) { if (e.message.indexOf('Script error.') !== 0) report(msg); return; }
+    if (isNoiseMsg(e.message)) return;
+    autofile(msg);
   });
   window.addEventListener('unhandledrejection', function (e) {
     var r = e && e.reason;
-    report((r && (r.message || r)) || 'async failure');
+    var raw = String((r && (r.message || r)) || 'async failure');
+    if (!bootDone) { report(raw); return; }
+    if ((r && r.name === 'AbortError') || isNoiseMsg(raw)) return;
+    autofile(raw);
   });
   window.__bootReport = report;
 })();
@@ -2256,7 +2281,7 @@ document.addEventListener('click', function (e) {
     var p = fetch(url)
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; })
-      .then(function (data) { cache.set(url, { at: Date.now(), data: data }); return data; });
+      .then(function (data) { if (data !== null && data !== undefined) cache.set(url, { at: Date.now(), data: data }); else cache.delete(url); return data; });
     cache.set(url, { p: p });
     return p;
   };
@@ -2622,6 +2647,7 @@ function setTab(name, opts) {
   const prev = currentTab;
   currentTab = name;
   window.currentTab = name;
+  try { if (typeof window.__mspBootDone === 'function') window.__mspBootDone(); } catch (e) {}
   TABS.concat(EXTRA_TABS).forEach((t) => {
     const b = document.getElementById('tab-' + t);
     const p = document.getElementById('panel-' + t);
@@ -2645,7 +2671,7 @@ function setTab(name, opts) {
     }
   }
   moveTabPill(prev !== name);
-  if (!opts.fromHash) { try { history.replaceState(null, '', '#' + name); } catch (e) {} }
+  if (!opts.fromHash) { try { const th = '#' + name; if (location.hash !== th) history.pushState(null, '', th); } catch (e) {} }
   try { localStorage.setItem('msp-tab', name); } catch (e) {}
   // BLINK FIX 2 (Sep 15): jump to top INSTANTLY on a tab switch. `html{scroll-behavior:smooth}`
   // made this a ~500ms animated scroll that ran UNDER the new panel's fade-in — smooth-scroll +
@@ -3638,22 +3664,34 @@ function mspSessionBanner() {
     gate.innerHTML = '<a data-msp-site="/" href="https://mysweetpea.cc" style="display:block;color:inherit;text-decoration:none"><img class="gate-logo" src="/icons/seal.png" alt="MySweetPea logo"/></a><p class="gate-eyebrow">MySweetPea</p><h1 class="gate-h">The garden, from anywhere.</h1><p class="gate-sub">One sign-in for your media, notes, passwords and chat — self-hosted, ad-free, members-only.</p><a class="btn gate-cta" href="/auth/login">Sign in with MySweetPea</a><div class="gate-links gate-join"><span>New here?</span><a href="https://mysweetpea.cc/form.html" data-msp-site="/form.html" class="gate-alt">Get access</a></div><div class="gate-links"><a href="/auth/ceremony?f=recovery" class="gate-alt">Forgot your password?</a><span aria-hidden="true">&middot;</span><a href="mailto:support@mysweetpea.cc" data-msp-email="1" class="gate-alt">Need a hand?</a></div><p class="gate-foot">Members only &middot; invites via recommendation</p>';
     return;
   }
+  /* Only true for an admin /resend reset (explicit KV flag). Offer a gentle,
+     dismissible prompt once per browser session to set their own password. */
   try {
     if (me.temp_password === true) {
-      var mfKey = 'msp_mf_firstrun_v1:' + String(me.username || '').toLowerCase(), mfSeen = false;
-      try { mfSeen = localStorage.getItem(mfKey) === '1'; } catch (e) {}
-      if (!mfSeen && typeof window.mspMoonfinPrompt === 'function') {
-        /* only mark it seen once the dialog really opened — a transient failure
-           (missing node, showModal throw) must not eat the one-time prompt */
-        var mfOpened = false;
-        try { mfOpened = window.mspMoonfinPrompt('first') !== false; } catch (e) {}
-        if (mfOpened) { try { localStorage.setItem(mfKey, '1'); } catch (e) {} }
-      }
+      var pwKey = 'msp_pwremind_v1:' + String(me.username || '').toLowerCase();
+      setTimeout(function () {
+        try {
+          if (sessionStorage.getItem(pwKey) === '1') return;
+          if (typeof modal !== 'function' || !document.getElementById('modal')) return;
+          sessionStorage.setItem(pwKey, '1');
+          modal('<h3>Your password was reset</h3><p class="sub">An admin sent you a temporary password. Choose your own password now so only you know it.</p><div class="mrow"><button type="button" class="b-cancel" id="pwremind-later">Later</button><button type="button" class="b-go" id="pwremind-go">Change password</button></div>');
+          var laterB = document.getElementById('pwremind-later'), goB = document.getElementById('pwremind-go');
+          if (laterB) laterB.onclick = function () { closeModal(); };
+          if (goB) goB.onclick = function () {
+            if (typeof window.openProfileModal !== 'function') return;
+            window.openProfileModal();
+            setTimeout(function () {
+              var t = document.getElementById('pf-pw-toggle'); if (t) t.click();
+              var nw = document.getElementById('pw-new'); if (nw) nw.focus();
+            }, 120);
+          };
+        } catch (e2) {}
+      }, 1500);
     }
   } catch (e) {}
   const initialsOf = (n, u) => (n || u || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   const CAM = '<span class="av-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>';
-  const avatarInner = () => (me.has_avatar && me.avatar_ts ? '<img src="/api/avatar?v=' + me.avatar_ts + '" alt="Profile picture"/>' : esc(initialsOf(me.username, me.username)));
+  const avatarInner = () => (me.has_avatar && me.avatar_ts ? '<img src="/api/avatar?v=' + me.avatar_ts + '" alt="Profile picture" onerror="this.outerHTML=this.getAttribute(\'data-fb\')||\'\'" data-fb="' + esc(initialsOf(me.username, me.username)) + '"/>' : esc(initialsOf(me.username, me.username)));
   window.setAvatars = () => {
     ['hero-avatar', 'acct-avatar'].forEach(id => {
       const el = document.getElementById(id);
@@ -4362,7 +4400,7 @@ function mspSessionBanner() {
     if ((TABS.concat(EXTRA_TABS)).indexOf(h) >= 0 && h !== currentTab) setTab(h, { fromHash: true });
     /* #guides/<key> = land on that service's setup guide */
     const gk = hAll.split('/')[1];
-    if (h === 'guides' && gk && typeof window.mspOpenGuide === 'function') window.mspOpenGuide(gk);
+    if (h === 'guides' && gk && typeof window.mspOpenGuide === 'function') window.mspOpenGuide(gk, true);
   });
   // T1a: keep the pill glued to the active tab across relayouts
   window.addEventListener('resize', () => moveTabPill(false));
@@ -4378,7 +4416,7 @@ function mspSessionBanner() {
     modal('<h3>Profile picture</h3>' +
       '<p class="sub">PNG, JPEG or WebP &middot; up to 512KB. Shown next to your name across MySweetPea.</p>' +
       '<div style="display:flex;justify-content:center;margin-bottom:14px"><div class="avatar noact" style="width:96px;height:96px;font-size:1.9rem" id="av-prev">' + (meta.has && meta.updated ? '<img src="/api/avatar?v=' + meta.updated + '" alt=""/>' : esc(initialsOf(me.username, me.username))) + '</div></div>' +
-      '<input type="file" id="av-file" accept="image/png,image/jpeg,image/webp,image/*" style="padding:9px 0" aria-label="Profile picture file"/>' +
+      '<input type="file" id="av-file" accept="image/png,image/jpeg,image/webp" style="padding:9px 0" aria-label="Profile picture file"/>' +
       '<div class="merr" id="av-err"></div>' +
       '<div class="mrow">' + (meta.has ? '<button class="b-cancel" id="av-remove">Remove avatar</button>' : '') + '<button class="b-go" id="av-upload" disabled>Upload</button></div>');
     const prev = $('#av-prev'), file = $('#av-file'), up = $('#av-upload'), err = $('#av-err');
@@ -4388,9 +4426,16 @@ function mspSessionBanner() {
       if (!f) { b64 = ''; up.disabled = true; return; }
       if (f.size > 512 * 1024) { err.textContent = 'Image is too large (max 512KB).'; b64 = ''; up.disabled = true; return; }
       const rd = new FileReader();
-      rd.onload = () => {
+      rd.onload = async () => {
         const url = String(rd.result || '');
         b64 = url.split(',')[1] || '';
+        try {
+          if (window.createImageBitmap && f.slice) {
+            await window.createImageBitmap(f.slice(0, f.size, f.type || undefined));
+          } else {
+            await new Promise((res, rej) => { const im = new Image(); im.onload = res; im.onerror = rej; im.src = url; });
+          }
+        } catch (e2) { err.textContent = 'That file is not a readable image — choose a PNG, JPEG or WebP picture.'; b64 = ''; up.disabled = true; prev.innerHTML = ''; return; }
         prev.innerHTML = '<img src="' + url + '" alt=""/>';
         up.disabled = !b64;
       };
@@ -4486,7 +4531,7 @@ function mspSessionBanner() {
     const liveReq = document.getElementById('pw-req-live');
     const match = document.getElementById('pw-match');
     const meterBar = document.getElementById('pw-meter-bar');
-    const UN_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
+    const UN_RE = /^[a-z0-9][a-z0-9_-]{2,29}$/;
     const orig = { email: (me.email || ''), username: String(me.username || '').toLowerCase() };
     let posting = false;
     let unPending = null;
@@ -4555,7 +4600,7 @@ function mspSessionBanner() {
       const curOk = !needCur || cur.value.length > 0;
       if (!unPending) {
         if (unWanted && UN_RE.test(rawUn)) unState.textContent = 'Requested name: @' + rawUn + ' — we will email you when it is approved.';
-        else if (unWanted) unState.textContent = 'Use 3-30 characters: lowercase letters, digits, dot, dash or underscore.';
+        else if (unWanted) unState.textContent = 'Use 3-30 characters: lowercase letters, digits, dash or underscore (start with a letter or digit).';
         else unState.textContent = 'Your sign-in name. Changing it sends a request for approval.';
       }
       validatePwHints();
@@ -4614,7 +4659,7 @@ function mspSessionBanner() {
       err.textContent = '';
       const st = state();
       if (st.unWanted && !st.unOk) {
-        err.textContent = 'Use 3-30 characters: lowercase letters, digits, dot, dash or underscore.';
+        err.textContent = 'Use 3-30 characters: lowercase letters, digits, dash or underscore (start with a letter or digit).';
         try { un.focus(); } catch (e2) {}
         return;
       }
@@ -4913,7 +4958,7 @@ function mspSessionBanner() {
     let stats = {}, devCount = null;
     const jobs = [
       fetch('/api/stats').then((r) => (r.ok ? r.json() : {})).then((d) => { stats = d || {}; }).catch(() => {}),
-      fetch('/api/sessions').then((r) => (r.ok ? r.json() : {})).then((d) => { devCount = realSessions(d && d.results).length; }).catch(() => {}),
+      fetch('/api/sessions').then((r) => (r.ok ? r.json() : null)).then((d) => { devCount = (d && Array.isArray(d.results)) ? realSessions(d.results).length : null; }).catch(() => {}),
     ];
     try { await Promise.all(jobs); } catch (e) {}
     const per = (stats && stats.jf_periods) || {};
@@ -5118,8 +5163,8 @@ function mspSessionBanner() {
       if (opts.scroll) {
         try { guideBody.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
       }
+      try { const gh = '#guides/' + encodeURIComponent(key); if (opts.push && location.hash !== gh) history.pushState(null, '', gh); else if (location.hash !== gh) history.replaceState(null, '', gh); } catch (e) {}
       if (opts.tab) {
-        try { history.replaceState(null, '', '#guides/' + encodeURIComponent(key)); } catch (e) {}
         if (typeof setTab === 'function') setTab('guides', { fromHash: true });
         try { guideBody.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
       }
@@ -5131,13 +5176,23 @@ function mspSessionBanner() {
       guideNav.innerHTML = '<div class="sf-gl">Available</div>' + avail.map((k) => guideChipHtml(k, guideSel)).join('') +
         (soon.length ? '<div class="sf-gl">Coming soon</div>' + soon.map((k) => guideChipHtml(k, guideSel)).join('') : '');
     }
-    function mspRefreshGuide() {
+    function mspRefreshGuide(focusKind) {
       guideBody.innerHTML = guideDetailHtml(guideSel);
-      if (guideSel === 'moonfin') { try { window.mspGuidePinFill(); } catch (e) {} try { window.mspGuidePinFill(false, 'gqc'); } catch (e) {} try { hydrateDlLinks(); } catch (e) {} }
+      if (guideSel === 'moonfin') { try { window.mspGuidePinFill(); } catch (e) {} try { window.mspGuidePinFill(false, 'gqc'); } catch (e) {} }
+      try { hydrateDlLinks(); } catch (e) {} /* repo download chips exist on jellyfin + affine too */
       if (guideSel === 'vaultwarden') vaultRefresh();
+      if (focusKind) {
+        var ft = focusKind === 'plat'
+          ? guideBody.querySelector('.gp-pill[data-gp="' + String(guidePlatSel[guideSel] || '') + '"]')
+          : guideBody.querySelector('.sf-stage-inner h2');
+        if (ft) {
+          if (focusKind !== 'plat' && !ft.hasAttribute('tabindex')) ft.setAttribute('tabindex', '-1');
+          try { ft.focus({ preventScroll: true }); } catch (e2) { try { ft.focus(); } catch (e3) {} }
+        }
+      }
     }
     window.mspRefreshGuide = mspRefreshGuide;
-    window.mspOpenGuide = function (key) { return mspApplyGuide(key, { tab: true }); };
+    window.mspOpenGuide = function (key, fromHash) { return mspApplyGuide(key, { tab: true, push: !fromHash }); };
     let deepGuide = '';
     try {
       const dp = (location.hash || '').replace(/^#/, '').split('/');
@@ -5158,7 +5213,7 @@ function mspSessionBanner() {
     guideNav.addEventListener('click', (e) => {
       const chip = e.target && e.target.closest ? e.target.closest('.svc-guide-chip') : null;
       if (!chip) return;
-      mspApplyGuide(chip.dataset.guide, { scroll: true });
+      mspApplyGuide(chip.dataset.guide, { scroll: true, push: true });
     });
     // platform, step navigation and step jumps
     guideBody.addEventListener('click', (e) => {
@@ -5191,24 +5246,24 @@ function mspSessionBanner() {
         guideStepIdx = 1; /* first step for the chosen platform */
         const cnt = guideNav.querySelector('.svc-guide-chip[data-guide="' + guideSel + '"] .sf-steps-pill');
         if (cnt) { const n = guideStepCount(guideSel); cnt.textContent = n + ' steps'; cnt.title = n + ' steps'; }
-        mspRefreshGuide();
+        mspRefreshGuide('plat');
         return;
       }
       const node = t && t.closest ? t.closest('[data-sf-step]') : null;
       if (node) {
         const n = parseInt(node.getAttribute('data-sf-step'), 10);
-        if (Number.isFinite(n)) { guideStepIdx = n; mspRefreshGuide(); }
+        if (Number.isFinite(n)) { guideStepIdx = n; mspRefreshGuide('step'); }
         return;
       }
       if (t && t.closest && t.closest('[data-sf-next]')) {
         const max = guideStepsFor(guideSel).length - 1;
         guideStepIdx = Math.min(max, guideStepIdx + 1);
-        mspRefreshGuide();
+        mspRefreshGuide('step');
         return;
       }
       if (t && t.closest && t.closest('[data-sf-back]')) {
         guideStepIdx = Math.max(0, guideStepIdx - 1);
-        mspRefreshGuide();
+        mspRefreshGuide('step');
         return;
       }
       if (t && t.closest && t.closest('[data-sf-done]')) {
@@ -5339,7 +5394,7 @@ function mspSessionBanner() {
   (function initSuggest() {
     const form = document.getElementById('sgf');
     if (!form) return;
-    const SUGGEST_URL = 'https://subscribe.mysweetpea.cc/webhook/suggest';
+    const SUGGEST_URL = '/api/suggest';
     const submit = document.getElementById('sg-submit');
     const fields = [
       { el: document.getElementById('sg-name'), type: 'name' },
@@ -5391,15 +5446,17 @@ function mspSessionBanner() {
         your_name: String(document.getElementById('sg-yourname').value || '').trim() || '',
         your_email: String(document.getElementById('sg-youremail').value || '').trim() || ''
       };
-      fetch(SUGGEST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-        .then((r) => r.text().then((t) => { let d = { ok: r.ok }; if (t) { try { d = JSON.parse(t); } catch (e2) {} } return d; }))
+      fetch(SUGGEST_URL, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        .then((r) => r.text().then((t) => { let d = { ok: r.ok }; if (t) { try { d = JSON.parse(t); } catch (e2) {} } d.st = r.status; return d; }))
         .then((d) => {
-          if (d && d.ok) {
+          if (d && d.st === 401) {
+            toast('Please sign in again to send a suggestion.', { err: true });
+          } else if (d && d.ok) {
             const dlg1 = document.getElementById('sg-dialog'); if (dlg1 && dlg1.open) dlg1.close();
             toast('Thanks — suggestion sent!', { ok: true });
             form.reset();
           } else {
-            toast((d && d.msg) || 'Submission failed — please try again', { err: true });
+            toast((d && (d.msg || d.error)) || 'Submission failed — please try again', { err: true });
           }
         })
         .catch(() => { toast('Network error. Try again.', { err: true }); })
@@ -5426,7 +5483,7 @@ function mspSessionBanner() {
     if (x) x.addEventListener('click', function () { d.close(); });
     let down = null;
     d.addEventListener('pointerdown', function (e) { down = e.target; });
-    d.addEventListener('click', function (e) { if (e.target === d && down === d) d.close(); down = null; });
+    d.addEventListener('click', function (e) { if (e.target === d && down === d) { var r = d.getBoundingClientRect(); if (e.clientX <= r.left || e.clientX >= r.right || e.clientY <= r.top || e.clientY >= r.bottom) d.close(); } down = null; });
   })();
   window.openReferralDialog = function () {
     const d = document.getElementById('rf-dialog');
@@ -5455,7 +5512,7 @@ function mspSessionBanner() {
     if (x) x.addEventListener('click', function () { d.close(); });
     let down = null;
     d.addEventListener('pointerdown', function (e) { down = e.target; });
-    d.addEventListener('click', function (e) { if (down === d && e.target === d) d.close(); down = null; });
+    d.addEventListener('click', function (e) { if (down === d && e.target === d) { var r = d.getBoundingClientRect(); if (e.clientX <= r.left || e.clientX >= r.right || e.clientY <= r.top || e.clientY >= r.bottom) d.close(); } down = null; });
     const f = document.getElementById('rff');
     if (f) f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -5463,7 +5520,7 @@ function mspSessionBanner() {
       const name = document.getElementById('rf-name').value;
       const service = document.getElementById('rf-service').value;
       const note = document.getElementById('rf-note').value;
-      if (!name.trim() || !service.trim()) return;
+      if (!name.trim() || !service.trim()) { toast(!name.trim() ? 'Enter the friend’s name first.' : 'Choose a service first.', { err: true }); const fEl = document.getElementById(!name.trim() ? 'rf-name' : 'rf-service'); if (fEl) fEl.focus(); return; }
       btn.disabled = true; btn.textContent = 'Sending\u2026';
       fetch('/api/referral', { method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ name: name, service: service, note: note }) })
@@ -5507,16 +5564,36 @@ function mspSessionBanner() {
   apiGet('/api/status/extended').then(renderUptime).catch(() => { if (upHost) upHost.innerHTML = '<p class="eyebrow">Uptime</p><h3>Uptime — last 24h</h3><p class="dim">Unavailable.</p>'; });
   // ===== SECURITY: recovery codes (inside Account) =====
   let devices = { totp: [], webauthn: [], static: [] };
-  try { const r = await fetch('/api/devices'); if (r.ok) devices = await r.json(); } catch (e) {}
-  let hasStaticCodes = (devices.static || []).length > 0;
+  let devicesOk = false;
+  const loadDevices = async () => {
+    try {
+      const r = await fetch('/api/devices');
+      if (!r.ok) return false;
+      const d = await r.json();
+      if (!d || !Array.isArray(d.totp) || !Array.isArray(d.static)) return false;
+      devices = d; devicesOk = true; return true;
+    } catch (e) { return false; }
+  };
+  await loadDevices();
+  let hasStaticCodes = devicesOk ? (devices.static || []).length > 0 : false;
   const renderRecoveryCard = () => {
     const el = document.getElementById('sec-recovery');
     if (!el) return;
+    if (!devicesOk) {
+      el.innerHTML = '<p class="eyebrow">Security</p><h3>Account security</h3>' +
+        '<p class="dim">Couldn’t check your two-factor status right now. Nothing was changed on your account.</p>' +
+        '<div class="mrow" style="justify-content:flex-start"><button type="button" class="mini primary" id="sec-dev-retry">Retry</button>' +
+        '<a class="mini" href="/auth/ceremony?f=mfa" target="_blank" rel="noopener">Open security settings</a></div>';
+      const rb = document.getElementById('sec-dev-retry');
+      if (rb) rb.onclick = async () => { rb.disabled = true; rb.textContent = 'Checking…'; const ok = await loadDevices(); if (ok) hasStaticCodes = (devices.static || []).length > 0; renderRecoveryCard(); };
+      return;
+    }
     const hasTotp = (devices.totp || []).length > 0;
     el.innerHTML = '<p class="eyebrow">Security</p><h3>Account security</h3>' +
       '<div class="row"><div class="left"><b>' + (hasTotp ? 'Two-factor authentication is on' : 'Two-factor authentication') + '</b>' +
       '<span class="dim">' + (hasTotp ? 'Your authenticator app is active. You can add another device any time.' : 'Add an authenticator app to your MySweetPea account — a one-time code at each sign-in.') + '</span></div>' +
-      '<button type="button" class="mini' + (hasTotp ? '' : ' primary') + '" id="mfa-setup-btn">' + (hasTotp ? 'Add another app' : 'Set up 2FA') + '</button></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="mini' + (hasTotp ? '' : ' primary') + '" id="mfa-setup-btn">' + (hasTotp ? 'Add another app' : 'Set up 2FA') + '</button>' +
+      '<a class="mini" href="/auth/ceremony?f=mfa" target="_blank" rel="noopener" title="Add or remove individual authenticator devices">Manage devices</a></div></div>' +
       '<div class="row"><div class="left"><b>' + (hasStaticCodes ? 'Recovery codes are active' : 'No recovery codes yet') + '</b>' +
       '<span class="dim">' + (hasStaticCodes ? 'One-time codes are ready. Generating new codes replaces them.' : 'Create one-time recovery codes for your account.') + '</span></div>' +
       '<button type="button" class="mini primary" id="gen-recovery-btn">' + (hasStaticCodes ? 'Generate new codes' : 'Generate Recovery Code') + '</button></div>';
@@ -5567,7 +5644,8 @@ function mspSessionBanner() {
       const r = await fetch('/api/recovery-codes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok || !Array.isArray(d.codes) || !d.codes.length) {
-        toast(d.error || 'Could not generate recovery codes.');
+        try { closeModal(); } catch (e2) {}
+        toast(d.error || 'Could not generate recovery codes.', { err: true });
         renderRecoveryCard();
         return;
       }
@@ -5575,7 +5653,8 @@ function mspSessionBanner() {
       renderRecoveryCard();
       showRecoveryModal(d.codes, d.oldRevoked);
     } catch (e) {
-      toast('Could not generate recovery codes.');
+      try { closeModal(); } catch (e2) {}
+      toast('Could not generate recovery codes.', { err: true });
       renderRecoveryCard();
     }
   };
@@ -5629,7 +5708,7 @@ function mspSessionBanner() {
         if (!r.ok || !d.ok) { vb.disabled = false; vb.textContent = 'Verify & turn on'; showErr(d.error || 'That code did not match \u2014 check your app and try again.'); return; }
         closeModal();
         toast('Two-factor authentication is on', { ok: true });
-        try { const dr = await fetch('/api/devices'); if (dr.ok) devices = await dr.json(); } catch (e) {}
+        try { const dr = await fetch('/api/devices'); if (dr.ok) { const nd = await dr.json(); if (nd && Array.isArray(nd.totp) && Array.isArray(nd.static)) { devices = nd; devicesOk = true; } } } catch (e) {}
         hasStaticCodes = (devices.static || []).length > 0;
         renderRecoveryCard();
       } catch (e) {
@@ -5760,8 +5839,9 @@ function relFuture(v) {
     if (sec < 86400) return 'in ' + Math.floor(sec / 3600) + 'h';
     return 'in ' + Math.floor(sec / 86400) + 'd';
   }
-  fetch('/api/sessions').then(r => r.json()).then(d => {
-    const el = $('#sec-sessions'); const rawList = validObjects(d && d.results); const list = realSessions(rawList);
+  const loadAcctSessions = () => fetch('/api/sessions').then(r => { if (!r.ok) throw new Error('sessions ' + r.status); return r.json(); }).then(d => {
+    if (!d || !Array.isArray(d.results)) throw new Error('sessions shape');
+    const el = $('#sec-sessions'); const rawList = validObjects(d.results); const list = realSessions(rawList);
     if (!list.length) { el.innerHTML = '<p class="eyebrow">Sessions</p><h3>Your sessions</h3><p class="dim">No sessions found.</p>'; return; }
     const sorted = list.slice().sort((a, b) => (new Date(b.last_used || 0)) - (new Date(a.last_used || 0)));
     el.innerHTML = '<p class="eyebrow">Sessions</p><h3>Your sessions</h3>' +
@@ -5780,8 +5860,7 @@ function relFuture(v) {
         return '<div class="sess-row' + (s.current ? ' current' : '') + '">' +
           '<span class="sess-dev">' + DEV_ICONS[type] + '<b>' + esc(uaDeviceLabel(s, ua, type)) + '</b>' + (s.current ? '<span class="pill ok">This device</span>' : '') + '</span>' +
           '<span class="sess-seen dim">' + esc(seen) + '</span>' +
-          '<span class="sess-ip dim">' + esc(normIp(s.last_ip) || '—') + (exp ? '<span class="sess-exp"> · expires ' + esc(exp) + '</span>' : '') + '</span>' +
-          (geoLine ? '<span class="sess-geo dim">' + esc(geoLine) + '</span>' : '') +
+          '<span class="sess-ip dim">' + esc(normIp(s.last_ip) || '—') + (exp ? '<span class="sess-exp"> · expires ' + esc(exp) + '</span>' : '') + (geoLine ? '<small class="sess-geo">' + esc(geoLine) + '</small>' : '') + '</span>' +
           '<span class="sess-act">' + (s.current ? '' : '<button class="mini" data-sid="' + esc(s.uuid) + '" aria-label="Sign out session on ' + esc(label) + '">Sign out</button>') + '</span></div>';
       }).join('') + '<div class="row"><div class="left"><span class="dim">Ends all other sessions</span></div><button class="mini" id="revoke-all">Sign out everywhere</button></div>';
     el.querySelectorAll('button.mini[data-sid]').forEach(b => b.onclick = async () => {
@@ -5805,13 +5884,16 @@ function relFuture(v) {
         if (count) setTimeout(() => location.reload(), 900);
       };
     };
-  }).catch(() => { $('#sec-sessions').innerHTML = '<p class="eyebrow">Sessions</p><h3>Your sessions</h3><p class="dim">Unavailable.</p>'; });
+  }).catch(() => { const el = $('#sec-sessions'); if (!el) return; el.innerHTML = '<p class="eyebrow">Sessions</p><h3>Your sessions</h3><p class="dim">Couldn’t load your sessions right now — your devices are unchanged.</p><button type="button" class="mini" id="sess-retry">Retry</button>'; const rb = document.getElementById('sess-retry'); if (rb) rb.onclick = () => { rb.disabled = true; rb.textContent = '…'; loadAcctSessions(); }; });
+  loadAcctSessions();
   // ===== CONNECTED APPS =====
-  fetch('/api/consents').then(r => r.json()).then(d => {
-    const el = $('#sec-apps'); const list = (d && d.results) || [];
+  const loadAcctConsents = () => fetch('/api/consents').then(r => { if (!r.ok) throw new Error('consents ' + r.status); return r.json(); }).then(d => {
+    if (!d || !Array.isArray(d.results)) throw new Error('consents shape');
+    const el = $('#sec-apps'); const list = validObjects(d.results);
     if (!list.length) { el.innerHTML = '<p class="eyebrow">Connected apps</p><h3>Connected apps</h3><p class="dim">No app consents yet.</p>'; return; }
     el.innerHTML = '<p class="eyebrow">Connected apps</p><h3>Connected apps</h3>' + list.map(c => '<div class="row"><div class="left"><b>' + esc((c.application && c.application.name) || 'Application') + '</b></div><span class="dim">' + new Date(c.expires || Date.now()).toLocaleDateString() + '</span></div>').join('');
-  }).catch(() => { $('#sec-apps').innerHTML = '<p class="eyebrow">Connected apps</p><h3>Connected apps</h3><p class="dim">Unavailable.</p>'; });
+  }).catch(() => { const el = $('#sec-apps'); if (!el) return; el.innerHTML = '<p class="eyebrow">Connected apps</p><h3>Connected apps</h3><p class="dim">Couldn’t load connected apps right now.</p><button type="button" class="mini" id="cons-retry">Retry</button>'; const rb = document.getElementById('cons-retry'); if (rb) rb.onclick = () => { rb.disabled = true; rb.textContent = '…'; loadAcctConsents(); }; });
+  loadAcctConsents();
 })();
 </script>
 <script>
@@ -6157,7 +6239,7 @@ function relFuture(v) {
       var all = (updData && updData.updates || []);
       var items = all.slice(0, 12);
       if (sub) sub.textContent = all.length ? (all.length > items.length ? all.length + ' updates \u00b7 showing 12' : all.length + ' in the last 90 days') : '';
-      if (!items.length) { list.innerHTML = '<div class="upd-empty">Nothing updated recently.</div>'; return; }
+      if (!items.length) { list.innerHTML = '<div class="upd-empty">' + (window.__mspUpdFailed ? 'Updates unavailable right now — try again later.' : 'Nothing updated recently.') + '</div>'; return; }
       list.innerHTML = items.map(function (u) {
         return u.releaseUrl
           ? '<a class="upd-row" href="' + esc(u.releaseUrl) + '" target="_blank" rel="noopener noreferrer">' + updRowInner(u) + '</a>'
@@ -6280,8 +6362,10 @@ function relFuture(v) {
             updData.updates = validObjects(updData.updates).filter(function (u) { return UPD_HIDDEN.indexOf(u.service) < 0; }).map(function (u) { u.releaseUrl = safeHttpUrl(u.releaseUrl); return u; });
           }
         }
-      } catch (e) { /* feed stays hidden */ }
-      if (!updData || !Array.isArray(updData.updates)) return;
+        if (!updData || !Array.isArray(updData.updates)) window.__mspUpdFailed = true;
+      } catch (e) { window.__mspUpdFailed = true; }
+      if (!updData || !Array.isArray(updData.updates)) { updData = { updates: [] }; }
+      if (window.__mspUpdFailed && !updData.updates.length) { updApplyBell(); try { updRenderPop(); } catch (e2) {} return; }
       updApplyBell(); updApplyHome(); updApplyHints();
     })();
   })();
@@ -7537,4 +7621,42 @@ html:not([data-theme="light"]) #guide-nav .svc-guide-chip.isdev img[src$="/affin
 @media (prefers-reduced-motion:reduce){#panel-services .svb-detail.in>*{animation:none}}
 </style>
 
+<style id="msp-member-readiness-css">
+/* 2026-12-31 member-readiness pass */
+.hm-card.hm-tile{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+.hm-card.hm-tile .hm-tile-th{gap:8px;margin-bottom:10px}
+.hm-card.hm-tile .hm-tile-go{flex-shrink:0}
+.hm-tile .hm-tile-tt{letter-spacing:.06em;white-space:nowrap}
+@media (max-width:340px){.hm-tile .hm-tile-tt{letter-spacing:.03em}}
+@media (max-width:760px){
+  .hm-stats > .hm-stat{border-left:0;padding-left:0}
+  .hm-stats > .hm-stat:nth-child(even){padding-left:8px}
+}
+.sg-label-align,.sgf label{align-items:center}
+.sv-foot-note a{padding:4px 0}
+html:not([data-theme="light"]) dialog#sg-dialog .sgf-submit,
+html:not([data-theme="light"]) #bug-dialog .sgf-submit{color:#0C1316}
+html[data-theme="light"] dialog#sg-dialog .sgf-submit,
+html[data-theme="light"] #bug-dialog .sgf-submit{background:var(--primary-dim);color:#FFFFFF}
+.sf-stage-inner h2[tabindex="-1"]:focus{outline:none}
+dialog#sg-dialog,#bug-dialog,#rf-dialog{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+html[data-theme="light"] body .sf-node.cur .n{background:linear-gradient(135deg,var(--primary),var(--sage));border-color:transparent;color:#FFFFFF}
+#acct-pop{width:max-content;max-width:min(340px,calc(100vw - 24px));min-width:0}
+#acct-pop #pop-name,#acct-pop #pop-email{overflow-wrap:anywhere;min-width:0}
+.hm-hero-title{overflow-wrap:anywhere}
+@media (max-width:768px){.hm-tile .hm-tile-lbl,.hm-tile .hm-tile-sub{overflow-wrap:anywhere !important}}
+@media (max-width:420px){.hm-tile-row{flex-direction:column;align-items:flex-start;gap:6px}}
+@media (min-width:761px) and (max-width:880px){.nav-tabs{gap:2px}.nav-tabs .tab{padding-left:8px;padding-right:8px}}
+.sess-row .sess-geo{display:block;margin-top:2px;font-size:11px;color:var(--text-dim)}
+.sv-foot-note{font-size:12px !important}
+</style>
+
+<style>
+@media (min-width: 761px) {
+  .sess-head, .sess-row { grid-template-columns: minmax(0, 1.5fr) minmax(0, .8fr) minmax(0, 1fr) 92px; }
+  .sess-row { padding-left: 0 !important; padding-right: 0 !important; }
+  .sess-head > :last-child, .sess-row > :last-child { display: flex; align-items: center; justify-content: flex-end; }
+}
+  .hm-stat .l { text-wrap: pretty; }
+</style>
 </body></html>

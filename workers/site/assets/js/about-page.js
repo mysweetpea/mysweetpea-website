@@ -196,7 +196,7 @@
             /* Current status from the LATEST beat: the 24h average alone
                cannot license 'ALL SYSTEMS OPERATIONAL' — a monitor that is
                down NOW must say so. */
-            var hbNow = data.heartbeatList || {}, downNow = 0, sawBeat = false;
+            var hbNow = data.heartbeatList || {}, downNow = 0, reportingCount = 0;
             Object.keys(MONITOR_IDS).forEach(function (name) {
                 var beats = hbNow[String(MONITOR_IDS[name])] || [], last = null, lastT = -Infinity;
                 beats.forEach(function (b) {
@@ -209,17 +209,20 @@
                     if (isNaN(t)) return;
                     if (t >= lastT) { lastT = t; last = b; }
                 });
-                if (last) { sawBeat = true; if (last.status === 0) downNow++; }
+                if (last) { reportingCount++; if (last.status === 0) downNow++; }
             });
             /* success path lives INSIDE the success handler: the old trailing
                .then ran after .catch too, painting the LIVE badge on a FAILED
                fetch (catch-resolves-chain bug) */
-            if (!sawBeat) return Promise.reject(new Error('no usable heartbeat'));
+            var expectedMon = Object.keys(MONITOR_IDS).length;
+            if (!reportingCount) return Promise.reject(new Error('no usable heartbeat'));
             markVerified();
             if (tickerEl && !tickerDone) {
-                tickerEl.textContent = downNow === 0
-                    ? 'ALL SYSTEMS OPERATIONAL · LIVE'
-                    : downNow + (downNow === 1 ? ' SERVICE DOWN · LIVE' : ' SERVICES DOWN · LIVE');
+                tickerEl.textContent = downNow > 0
+                    ? downNow + (downNow === 1 ? ' SERVICE DOWN · LIVE' : ' SERVICES DOWN · LIVE')
+                    : (reportingCount === expectedMon
+                        ? 'ALL SYSTEMS OPERATIONAL · LIVE'
+                        : (expectedMon - reportingCount) + ' NOT REPORTING · LIVE');
             }
             tickerDone = true;
             /* markup ships the % hidden behind a neutral placeholder */

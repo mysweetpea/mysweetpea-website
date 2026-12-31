@@ -85,10 +85,50 @@ try {
   }), env);
   const accepted = await suggest({ service_name: 'Example', category: 'tools', reason: 'Useful to members' });
   assert.equal(accepted.status, 200, 'the real /api/me schema must authorize a signed-in member');
-  assert.equal(suggested.your_name, 'Member', 'the server derives the member name');
+  assert.equal(suggested.your_name, 'Anonymous', 'omitting optional name respects Anonymous promise, not silent account name');
+  const named = await suggest({ service_name: 'Example', category: 'tools', reason: 'Useful to members', your_name: 'Alex' });
+  assert.equal(named.status, 200);
+  assert.equal(suggested.your_name, 'Alex', 'explicit typed name is respected');
   const oversized = await suggest({ service_name: 'Example', category: 'tools', reason: 'x'.repeat(5000) });
   assert.equal(oversized.status, 413, 'actual body bytes are capped even without a trustworthy Content-Length');
   console.log('PASS authenticated suggestions + actual request-byte limit');
+
+  {
+    const rGet = await worker.fetch(new Request('https://mysweetpea.cc/.well-known/matrix/client', { headers: { Origin: 'https://element.example' } }), env);
+    assert.equal(rGet.status, 200);
+    assert.equal(rGet.headers.get('Access-Control-Allow-Origin'), '*');
+    const rOpt = await worker.fetch(new Request('https://mysweetpea.cc/.well-known/matrix/client', { method: 'OPTIONS', headers: { Origin: 'https://element.example', 'Access-Control-Request-Method': 'GET' } }), env);
+    assert.equal(rOpt.status, 204);
+    assert.equal(rOpt.headers.get('Access-Control-Allow-Origin'), '*');
+    assert.ok((rOpt.headers.get('Access-Control-Allow-Methods') || '').includes('GET'));
+    console.log('PASS Matrix well-known CORS + OPTIONS');
+  }
+  {
+    const seen = [];
+    globalThis.fetch = async (url) => { seen.push(String(url)); return Response.json({ logged_in: true, name: 'Member Name' }); };
+    const r1 = await worker.fetch(new Request('https://mysweetpea.cc/api/auth/state?name=1'), env);
+    assert.equal(r1.status, 200);
+    assert.ok(seen[0].endsWith('/api/auth/state?name=1'), 'forwards ?name=1: ' + seen[0]);
+    const r2 = await worker.fetch(new Request('https://mysweetpea.cc/api/auth/state?admin=1&name=0'), env);
+    assert.equal(r2.status, 200);
+    assert.ok(seen[1].endsWith('/api/auth/state'), 'drops non-whitelisted params: ' + seen[1]);
+    console.log('PASS /api/auth/state ?name=1 forward and parameter drop');
+  }
+  {
+    const { default: freshWorker } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64') + '#cache-ttl-check');
+    nowOffset = 0;
+    globalThis.fetch = healthyFetch;
+    const cold = await freshWorker.fetch(new Request('https://mysweetpea.cc/api/commits'), env);
+    assert.equal(cold.headers.get('X-Cache'), 'MISS');
+    nowOffset = 60000;
+    const hit = await freshWorker.fetch(new Request('https://mysweetpea.cc/api/commits'), env);
+    assert.equal(hit.headers.get('X-Cache'), 'HIT');
+    const cc = hit.headers.get('cache-control') || '';
+    const ma = Number((cc.match(/max-age=(\d+)/) || [])[1] || -1);
+    assert.ok(ma >= 235 && ma <= 240, 'remaining TTL ~240s after 60s elapsed (never full 300), got: ' + cc);
+    nowOffset = 0;
+    console.log('PASS /api/commits HIT Cache-Control uses remaining TTL');
+  }
 } finally {
   globalThis.fetch = realFetch;
   Date.now = realDateNow;

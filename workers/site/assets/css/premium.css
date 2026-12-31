@@ -4439,3 +4439,46 @@ body[data-page='redeem'] .form-turnstile .cf-turnstile { max-width: 100%; }
    longer matches and the button falls back to the UA text-align:center — the label
    floated mid-row beside a left-pinned icon. Keep it left-aligned like every row. */
 #mn-menu .mn-search-row { text-align: left; }
+
+
+/* Member-readiness pass (2026-12-31 audit) */
+/* Cross-document @view-transition aborted on incoming commit with an uncaught
+   InvalidStateError rejection and never ran the fade — turn cross-page off. */
+@view-transition { navigation: none; }
+
+/* Mobile drawer header controls 0px gap */
+#mn-menu .mn-head { gap: 8px; }
+#mn-menu .mn-x { margin-left: 0; }
+
+/* KoalaSync grey-on-grey art: invert path tones so dark body becomes bright and
+   mid-grey details stay mid-grey (every fill >5:1 on dark tile, internal shading kept) */
+html:not([data-theme='light']) img[src$="/koalasync.svg"] {
+    filter: invert(0.88) brightness(1.05) drop-shadow(rgba(0,0,0,0.3) 0 2px 5px);
+}
+
+/* About switcher active pill AA contrast in light theme */
+html[data-theme="light"] #about-switcher .view-tab.active {
+    background: linear-gradient(135deg, #1D6B52, #1E6064) !important;
+    color: #FFFFFF !important;
+}
+
+/* Footer online pill AA contrast in light theme */
+[data-theme="light"] .footer-status.online { color: #1B5E43; }
+
+/* Tap-target floors */
+.footer-status { min-height: 40px; }
+@media (max-width: 480px) { .footer-status { min-height: 44px; } }
+.page-footer a.nav-logo, footer a.nav-logo, .page-footer .msb-wrap { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* 11px type floor */
+a.about-x-pill { font-size: 11px !important; }
+@media (max-width: 640px) { .fq-n { font-size: 11px !important; } }
+.rc-saved .cov-title { font-size: 11px !important; letter-spacing: 0.14em; }
+
+/* About top status rail clears the fixed nav (rail is first in page flow at y=0 while
+   .top-nav is position:fixed top:0 h=63/71 — without this offset rail text renders
+   directly underneath the translucent nav links). */
+body[data-page='about'] .about-x-rail { position: relative; margin-top: 64px; }
+@media (max-width: 768px) {
+    body[data-page='about'] .about-x-rail { margin-top: 72px; }
+}

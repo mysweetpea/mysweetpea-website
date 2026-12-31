@@ -88,12 +88,11 @@
                 if (unknown) dot.classList.add('status-unknown');
                 else dot.classList.toggle('status-down', !up);
             }
-            /* UPTIME_WIN is keyed by monitor ID (built from "<id>_<days>"
-               uptimeList keys) — translate the row's service key through
-               ID_TO_KEY's inverse before lookup (was always null). */
+            /* UPTIME_WIN is keyed by monitor ID (built from Kuma "<id>_<hours>"
+               uptimeList keys, e.g. 1_24 = 24 HOURS) — translate row service key. */
             var rowId = FEED_MONITORS[row.dataset.serviceKey];
             var win = (window.UPTIME_WIN && rowId != null && window.UPTIME_WIN[String(rowId)]) || null;
-            if (uptimeEl) uptimeEl.textContent = (pct != null) ? ((win ? win + 'd ' : '') + pct + '%') : 'uptime —';
+            if (uptimeEl) uptimeEl.textContent = (pct != null) ? ((win ? win + 'h ' : '') + pct + '%') : 'uptime —';
             if (pctEl) pctEl.textContent = (pct != null) ? pct + '%' : '—';
             if (unknown) {
                 if (uptimeEl) uptimeEl.textContent = 'no data';
@@ -207,16 +206,16 @@
                 var MONITORS = mons.byKey || {};
                 FEED_MONITORS = MONITORS;
                 var hb = data.heartbeatList; // { "<monitorId>": [heartbeats...], ... }
-                // uptimeList keys are "<monitorId>_<durationDays>" (e.g. "1_24"),
-                // values are fractions 0..1 — normalize to a monitorId -> pct map
+                // Kuma uptimeList keys are "<monitorId>_<hours>" ("1_24" = 24h window,
+                // NOT 24 days). Values are fractions 0..1.
                 var uptimePct = {}; var uptimeWin = {};
                 if (data.uptimeList) {
                     Object.keys(data.uptimeList).forEach(function (k) {
                         var parts = k.split('_');
-                        var id = parts[0], days = parts[1] ? parseInt(parts[1], 10) : 0;
+                        var id = parts[0], hours = parts[1] ? parseInt(parts[1], 10) : 0;
                         var v = data.uptimeList[k];
-                        if (typeof v === 'number' && (uptimePct[id] == null || days > uptimeWin[id])) {
-                            uptimePct[id] = Math.round(v * 1000) / 10; uptimeWin[id] = days;
+                        if (typeof v === 'number' && (uptimePct[id] == null || hours > uptimeWin[id])) {
+                            uptimePct[id] = Math.round(v * 1000) / 10; uptimeWin[id] = hours;
                         }
                     });
                 }
@@ -283,7 +282,7 @@
                     var wins = Object.keys(uptimeWin).map(function (k) { return uptimeWin[k]; });
                     var win = wins.length ? Math.min.apply(null, wins) : null;
                     var headPct = document.getElementById('summary-pct');
-                    if (headPct) headPct.textContent = (win ? win + 'd avg ' : '') + avg + '%';
+                    if (headPct) headPct.textContent = (win ? win + 'h avg ' : '') + avg + '%';
                 }
             })
             .catch(function (err) {
@@ -352,13 +351,15 @@
             })
             .then(function (data) {
                 var list = Array.isArray(data) ? data : (data && data.incidents) || [];
-                if (!list.length) {
+                var items = list.filter(function (inc) { return inc && typeof inc === 'object'; });
+                if (!items.length) {
                     if (empty) { empty.textContent = 'No active incidents. All systems operational.'; empty.hidden = false; }
+                    if (failEl) failEl.hidden = true;
                     return;
                 }
                 if (empty) empty.hidden = true;
                 if (failEl) failEl.hidden = true;
-                list.filter(function (inc) { return inc && typeof inc === 'object'; }).forEach(function (inc) {
+                items.forEach(function (inc) {
                     var item = document.createElement('div');
                     item.className = 'incident-item ' + (inc.status === 'resolved' ? 'incident-resolved' : 'incident-active');
                     var date = document.createElement('div');

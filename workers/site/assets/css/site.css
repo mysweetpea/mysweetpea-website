@@ -9188,3 +9188,28 @@ body[data-page='status'] #summary-updated { white-space: nowrap; }
 
 /* Sloplint gates: html clips horizontally too; focus rings appear instantly. */
 html { overflow-x: clip; }
+
+
+/* === Member-readiness contrast + typography pass (2026-12-31 audit) === */
+[data-theme="light"] body .view-tab.active,
+[data-theme="light"] body .view-tab.active:hover {
+    background: linear-gradient(135deg, #1D6B52, #1E6064) !important;
+    color: #FFFFFF !important;
+    border-color: transparent !important;
+}
+[data-theme="light"] body[data-page='pricing'] .pc-btn-primary,
+[data-theme="light"] body .hero-btn-primary,
+[data-theme="light"] body .cta-btn {
+    background: linear-gradient(135deg, #1D6B52, #1E6064) !important;
+    color: #FFFFFF !important;
+}
+[data-theme="light"] body[data-page='pricing'] .pc-btn-primary:hover,
+[data-theme="light"] body .hero-btn-primary:hover,
+[data-theme="light"] body .cta-btn:hover {
+    background: linear-gradient(135deg, #1A5F49, #1B565A) !important;
+    color: #FFFFFF !important;
+}
+@media (max-width: 400px) {
+    .nav-dash-m { font-size: 11px !important; }
+}
+.success-eta[hidden] { display: none; }

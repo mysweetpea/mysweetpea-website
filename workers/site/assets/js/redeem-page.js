@@ -8,7 +8,7 @@
     binding would die silently) — bail with a loud console warn instead */
  if(!btn||!document.getElementById('ledger')||!document.getElementById('lcells')||!document.getElementById('lcount')||!document.getElementById('lhint')||!document.querySelector('.redeem-code-group')){console.warn('[msp] redeem: required DOM missing — redeem wiring skipped');return;}
  var fields={'rc-code':'code','rc-username':'username'};
- function valid(type,v){if(type==='password')return typeof v==='string'&&v.length>=PW_MIN&&v.length<=200;v=v.trim();if(type==='code')return /^(PEA|FAM)-[A-Z0-9]{8}$/.test(v.toUpperCase());if(type==='username')return /^[A-Za-z0-9_]{3,30}$/.test(v);return false;}
+ function valid(type,v){if(type==='password')return typeof v==='string'&&v.length>=PW_MIN&&v.length<=200;v=v.trim();if(type==='code')return /^(PEA|FAM)-[A-Z0-9]{8}$/.test(v.toUpperCase());if(type==='username')return /^[A-Za-z0-9][A-Za-z0-9_]{2,29}$/.test(v);return false;}
  function normCode(v){var c=v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11);return c.length>=3?c.slice(0,3)+'-'+c.slice(3):c;}
  function readJson(r){return r.text().then(function(t){if(t){try{return JSON.parse(t);}catch(e){return {ok:r.ok};}}return {ok:r.ok};});}
  /* submit gates on the LIVE DB verdict for the code: valid only when the
@@ -45,57 +45,37 @@
     exact code currently in the input. A monotonic seq token means in-flight
     fetches for older values can never paint; the per-value memo (dbValue/dbState)
     reuses a verdict on blur/refocus of an UNCHANGED code without refetching. */
- var checkTimer=null,checkSeq=0,dbState='idle',dbValue='';
- function metaRow(pre,tail,complete,full){
-  var norm=pre+'-'+tail;
-  if(!complete||!full){clearTimeout(checkTimer);dbState='idle';dbValue='';dbOk=false;
-   /* invalidating the value must also cancel any in-flight check — an older
-      fetch would otherwise still paint 'CODE VALID' into the reset state */
-   checkSeq++;update();
-   lhint.textContent=complete?'CHECK CODE':(norm.replace('-','').length?'IN PROGRESS':'AWAITING CODE');
-   lhint.classList.toggle('err',complete&&!full);return;}
-  /* error state must not be a dead-end memo: a fresh paint of the SAME value
-     (refocus/click after a transient failure) schedules a real retry. */
-  if(dbState==='error'&&dbValue===norm){
-   clearTimeout(checkTimer);
-   var seqR=++checkSeq;
-   checkTimer=setTimeout(function(){
-    fetch(RB+'/check-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite_code:norm})})
-    .then(readJson)
-    .then(function(data){if(seqR!==checkSeq)return;dbState=data.ok?'valid':'invalid';dbOk=!!data.ok;
-     lhint.textContent=data.ok?'CODE VALID':'CODE REJECTED';lhint.classList.toggle('err',!data.ok);update();})
-    .catch(function(){if(seqR!==checkSeq)return;dbState='error';dbOk=false;
-     lhint.textContent='CHECK FAILED — TRY AGAIN';lhint.classList.add('err');update();});
-   },600);
-   dbState='checking';
-   lhint.textContent='CHECKING…';lhint.classList.remove('err');
-   return;
-  }
-  if(dbValue!==norm){
-   // TIMER RULE: clear ONLY when scheduling a replacement. paint() also fires on
-   // keyup/click/focus for the same value — clearing there would kill the pending
-   // check before it fires (the stuck-at-CHECKING bug).
-   clearTimeout(checkTimer);
-   /* dbOk must reset with the state: update() gates submit on (all && dbOk),
-      so a stale ok from the PREVIOUS code would leave the button enabled
-      while this new code's verdict is still in flight. */
-   dbValue=norm;dbState='checking';dbOk=false;
-   var seq=++checkSeq;
-   checkTimer=setTimeout(function(){
-    fetch(RB+'/check-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite_code:norm})})
-    .then(readJson)
-    .then(function(data){if(seq!==checkSeq)return;dbState=data.ok?'valid':'invalid';dbOk=!!data.ok;
-     lhint.textContent=data.ok?'CODE VALID':'CODE REJECTED';lhint.classList.toggle('err',!data.ok);update();})
-    .catch(function(){if(seq!==checkSeq)return;dbState='error';dbOk=false;
-     lhint.textContent='CHECK FAILED — TRY AGAIN';lhint.classList.add('err');update();});
-   },600);
-  }
-  if(dbState==='checking'){lhint.textContent='CHECKING…';lhint.classList.remove('err');}
-  else if(dbState==='valid'){lhint.textContent='CODE VALID';lhint.classList.remove('err');}
-  else if(dbState==='invalid'){lhint.textContent='CODE REJECTED';lhint.classList.add('err');}
-  else if(dbState==='error'){lhint.textContent='CHECK FAILED — TRY AGAIN';lhint.classList.add('err');}
- }
- function paint(){
+ var checkTimer=null,checkSeq=0,dbState='idle',dbValue='',dbStartedAt=0,dbTimedOut=false;
+ function runCodeCheck(norm,seq){
+ clearTimeout(checkTimer);
+ dbValue=norm;dbState='checking';dbStartedAt=Date.now();dbOk=false;
+ checkTimer=setTimeout(function(){
+  var aborter=typeof AbortController!=='undefined'?new AbortController():null,timedOut=false;
+  var abortTimer=setTimeout(function(){timedOut=true;if(aborter)aborter.abort();},15000);
+  fetch(RB+'/check-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite_code:norm}),signal:aborter?aborter.signal:undefined})
+  .then(readJson)
+  .then(function(data){clearTimeout(abortTimer);if(seq!==checkSeq)return;dbTimedOut=false;dbState=data.ok?'valid':'invalid';dbOk=!!data.ok;
+   lhint.textContent=data.ok?'CODE VALID':'CODE REJECTED';lhint.classList.toggle('err',!data.ok);
+   if(!data.ok){resetAvailability(availFor);paintUsernameChecks();}else{checkUsername();}update();})
+  .catch(function(){clearTimeout(abortTimer);if(seq!==checkSeq)return;dbState='error';dbOk=false;dbTimedOut=timedOut;
+   lhint.textContent=timedOut?'CHECK TIMED OUT — TAP TO RETRY':'CHECK FAILED — TRY AGAIN';lhint.classList.add('err');paintUsernameChecks();update();});
+ },600);
+}
+function metaRow(pre,tail,complete,full){
+ var norm=pre+'-'+tail;
+ if(!complete||!full){clearTimeout(checkTimer);dbState='idle';dbValue='';dbOk=false;dbTimedOut=false;
+  checkSeq++;update();
+  lhint.textContent=complete?'CHECK CODE':(norm.replace('-','').length?'IN PROGRESS':'AWAITING CODE');
+  lhint.classList.toggle('err',complete&&!full);return;}
+ if(dbState==='checking'&&(Date.now()-dbStartedAt)>17000){dbState='error';dbValue='';dbTimedOut=true;}
+ if(dbState==='error'&&dbValue===norm){ runCodeCheck(norm,++checkSeq); }
+ else if(dbValue!==norm){ runCodeCheck(norm,++checkSeq); }
+ if(dbState==='checking'){lhint.textContent='CHECKING…';lhint.classList.remove('err');}
+ else if(dbState==='valid'){lhint.textContent='CODE VALID';lhint.classList.remove('err');}
+ else if(dbState==='invalid'){lhint.textContent='CODE REJECTED';lhint.classList.add('err');}
+ else if(dbState==='error'){lhint.textContent=dbTimedOut?'CHECK TIMED OUT — TAP TO RETRY':'CHECK FAILED — TRY AGAIN';lhint.classList.add('err');}
+}
+function paint(){
   // 11 visible slots: cells 0-2 = prefix letters, dash after slot 3, cells 3-10 = 8 tail chars.
   // DESIGN RULE (learned the hard way): NEVER rewrite input.value during typing.
   // Rewriting fights mobile keyboards (autocapitalize/composition) and produces
@@ -152,7 +132,7 @@
   var el=document.getElementById('rc-username');if(!el)return;
   var v=el.value.trim();
   var checks=document.querySelectorAll('#rc-username-checks .uc-item');
-  var rules={len:v.length>=3,underscore:/^[A-Za-z0-9_]+$/.test(v),available:usernameFree===true};
+  var rules={len:v.length>=3,underscore:/^[A-Za-z0-9][A-Za-z0-9_]*$/.test(v),available:usernameFree===true};
   checks.forEach(function(c){
    var k=c.getAttribute('data-uc');var ok=!!rules[k];
    c.classList.toggle('ok',ok);
@@ -165,6 +145,7 @@
     if(usernameFree===true)text='That username is free';
     else if(usernameFree===false)text='That username is taken';
     else if(!(rules.len&&rules.underscore))text='Availability is checked as you type';
+    else if(dbState==='invalid')text='Check your invite code above to unlock availability';
     else if(availErr)text='Could not check availability — type to retry';
     else text=codeOk?'Checking availability…':'Enter your invite code to check availability';
     if(t)t.textContent=text;
@@ -183,19 +164,22 @@
      now would record a bogus 'could not check' (and satisfy the gate) */
   if(!codeValidFull(normCode(document.getElementById('rc-code').value))){paintUsernameChecks();update();return;}
   clearTimeout(availTimer);
-  availTimer=setTimeout(function(){
-   if(availFor!==v)return;
-   var seq=++availSeq;
-   var code=normCode(document.getElementById('rc-code').value);
-   fetch(RB+'/check-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite_code:code,username:v})})
-   .then(readJson)
-   .then(function(data){if(seq!==availSeq)return;
-    if(data&&data.username_taken===true){usernameFree=false;availErr=false;}
-    else if(data&&data.username_taken===false){usernameFree=true;availErr=false;}
-    else{usernameFree=null;availErr=true;}
-    paintUsernameChecks();update();})
-   .catch(function(){if(seq!==availSeq)return;usernameFree=null;availErr=true;paintUsernameChecks();update();});
-  },450);
+     availTimer=setTimeout(function(){
+    if(availFor!==v)return;
+    var seq=++availSeq;
+    var code=normCode(document.getElementById('rc-code').value);
+    var avAb=typeof AbortController!=='undefined'?new AbortController():null,avTo=setTimeout(function(){if(avAb)avAb.abort();},15000);
+    fetch(RB+'/check-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite_code:code,username:v}),signal:avAb?avAb.signal:undefined})
+    .then(readJson)
+    .then(function(data){clearTimeout(avTo);if(seq!==availSeq)return;
+     if(data&&data.username_taken===true){usernameFree=false;availErr=false;}
+     else if(data&&data.username_taken===false){usernameFree=true;availErr=false;}
+     else if(data&&data.ok===false){usernameFree=null;availErr=false;}
+     else{usernameFree=null;availErr=true;}
+     paintUsernameChecks();update();})
+    .catch(function(){clearTimeout(avTo);if(seq!==availSeq)return;usernameFree=null;availErr=true;paintUsernameChecks();update();});
+   },450);
+
   paintUsernameChecks();update();
  }
  /* === Password checks ================================================= */
@@ -296,17 +280,19 @@
     The invite email carries ?code= — the name and email come from the
     request (stored on the invite row), so the link only needs the code. */
  (function prefill() {
-   var q;
+var q;
    /* Some mail clients hand the href through verbatim, so a link written as
       &amp;... arrives with the entity intact and every param after the first
       is lost. Normalising here is what makes the email button work. */
    try { q = new URLSearchParams(location.search.replace(/&amp;/g, '&')); } catch (e) { return; }
    var code = (q.get('code') || '').trim().toUpperCase();
    if (code) {
-     input.value = normCode(code);
-     input.dispatchEvent(new Event('input', { bubbles: true }));
-   }
-   var u = document.getElementById('rc-username');
-   if (u) { try { u.focus({ preventScroll: true }); u.scrollIntoView({ block: 'center' }); } catch (e) {} }
- })();
+      input.value = normCode(code);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      /* Only an invite-link visit with a prefilled code jumps to the username;
+         bare /redeem stays at the top so members read the intro and enter a code. */
+      var u = document.getElementById('rc-username');
+      if (u) { try { u.focus({ preventScroll: true }); u.scrollIntoView({ block: 'center' }); } catch (e) {} }
+    }
+  })();
 })();

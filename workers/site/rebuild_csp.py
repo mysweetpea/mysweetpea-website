@@ -91,7 +91,15 @@ def main():
     # after = "'self' 'sha256-...' ... ; style-src ..." — keep directives after the first ';'
     directives = after.split(';', 1)
     rest = (';' + directives[1]) if len(directives) > 1 else ''
-    new_segment = "'self' " + ' '.join(sorted(fresh_set))
+    # Preserve non-hash script-src sources (e.g. https://challenges.cloudflare.com
+    # for Turnstile) — rebuilding only 'self' + hashes silently broke Turnstile.
+    script_only = directives[0]
+    keep_src = [s for s in script_only.split()[1:]
+                if not s.startswith(("'sha256-", "'sha384-", "'sha512-"))]
+    base_src = keep_src if keep_src else ["'self'"]
+    if "'self'" not in base_src:
+        base_src.insert(0, "'self'")
+    new_segment = ' '.join(base_src) + ' ' + ' '.join(sorted(fresh_set))
     new_line = before + 'script-src ' + new_segment + rest + ''
     lines[csp_idx] = new_line
 

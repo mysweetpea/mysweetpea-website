@@ -174,8 +174,13 @@
         }
         /* aria-current on the row for the page you are on. */
         var here = location.pathname.replace(/index\.html$/, '/');
-        mn.querySelectorAll('.mn-primary .mn-link').forEach(function (a) {
-            if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page');
+        mn.querySelectorAll('a[href]').forEach(function (a) {
+            var href = a.getAttribute('href') || '';
+            if (!href || href.charAt(0) !== '/') return;
+            var norm = href.split('#')[0].split('?')[0].replace(/index\.html$/, '/').replace(/\.html$/, '');
+            var hereN = here.replace(/\.html$/, '');
+            if (norm === hereN) a.setAttribute('aria-current', 'page');
+            else if (a.getAttribute('aria-current')) a.removeAttribute('aria-current');
         });
     })();
     /* Single open/close path: aria state + body scroll lock stay in sync. */
@@ -539,11 +544,11 @@
                 CMDK_SERVICE_ITEMS = parsed;
                 CMDK_ITEMS = (cmdkBuildIndex._pages || []).concat(parsed);
                 CMDK_SERVICES_LOADED = true;
-                /* Re-render only if the palette is open AND the query is empty —
-                   a user mid-keystroke or mid-arrow-selection keeps their
-                   state; an empty query has no state to clobber. */
-                if (backdrop.classList.contains('open') && !cmdkInput.value) {
-                    cmdkFiltered = cmdkApplyFilter('');
+                /* Palette open: re-filter with the CURRENT query (services may
+                   have arrived after the user already typed "jellyfin"). The
+                   query string itself is never touched. */
+                if (backdrop.classList.contains('open')) {
+                    cmdkFiltered = cmdkApplyFilter(cmdkInput.value || '');
                     cmdkActive = 0;
                     cmdkRender();
                 }
@@ -1143,23 +1148,22 @@
         var light = document.documentElement.getAttribute('data-theme') === 'light';
         var COLORS = { dark: '#0C1316', light: '#E7EDEA' };   /* light = paint-guard bg (aligned 2026-09) */
         var active = light ? COLORS.light : COLORS.dark;
-        var sawMedia = false, sawUnscoped = false;
+        var sawUnscoped = false;
         metas.forEach(function (m) {
-            var media = m.getAttribute('media') || '';
-            if (media.indexOf('light') !== -1) { sawMedia = true; if (light) m.setAttribute('content', COLORS.light); }
-            else if (media.indexOf('dark') !== -1) { sawMedia = true; if (!light) m.setAttribute('content', COLORS.dark); }
-            else sawUnscoped = true;
-        });
-        /* A saved theme can disagree with the OS preference, and the browser
-           picks a meta by its `media` query — not by data-theme — so a
-           saved-dark visitor on a light OS got light chrome over a dark page.
-           Retarget the metas at the ACTIVE scheme (media "not all" is valid
-           and never matches), which keeps the no-JS OS-preference behaviour
-           for the pre-hydration paint. */
-        metas.forEach(function (m) {
-            var media = m.getAttribute('media') || '';
-            if (!media) return;
-            m.setAttribute('media', (media.indexOf('light') !== -1) === light ? 'all' : 'not all');
+            /* Tag original scheme ONCE before mutating `media` — overwriting
+               media with 'all'/'not all' destroyed 'light'/'dark' so from the
+               second toggle onward every meta was misclassified. */
+            var scheme = m.getAttribute('data-theme-scheme');
+            if (!scheme) {
+                var orig = m.getAttribute('media') || '';
+                scheme = orig.indexOf('light') !== -1 ? 'light' : (orig.indexOf('dark') !== -1 ? 'dark' : 'unscoped');
+                m.setAttribute('data-theme-scheme', scheme);
+            }
+            if (scheme === 'unscoped') { sawUnscoped = true; m.setAttribute('content', active); }
+            else {
+                m.setAttribute('content', scheme === 'light' ? COLORS.light : COLORS.dark);
+                m.setAttribute('media', scheme === (light ? 'light' : 'dark') ? 'all' : 'not all');
+            }
         });
         if (sawUnscoped) {
             /* mixed page (scoped + unscoped metas): keep the unscoped one on

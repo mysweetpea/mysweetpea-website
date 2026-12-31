@@ -105,7 +105,7 @@ const worker = {
     if (url.pathname.indexOf('/.well-known/') !== 0 && siteGateBlocked(request.cf)) {
       return new Response(GATE_403_HTML, {
         status: 403,
-        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
+        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' }
       });
     }
 
@@ -118,7 +118,7 @@ const worker = {
         return new Response(JSON.stringify(commitsCache.data), {
           headers: {
             'Content-Type': 'application/json',
-            'Cache-Control': 'public, max-age=' + Math.round((commitsCache.ttl || COMMITS_TTL) / 1000),
+            'Cache-Control': 'public, max-age=' + Math.max(0, Math.floor(((commitsCache.ttl || COMMITS_TTL) - (now - commitsCache.ts)) / 1000)),
             'X-Cache': 'HIT'
           }
         });
@@ -353,7 +353,7 @@ const worker = {
         project_url: str(payload.project_url).slice(0, 300),
         category: str(payload.category).slice(0, 60),
         reason: str(payload.reason).slice(0, 2000),
-        your_name: String(state.name || state.username || '').slice(0, 120),
+        your_name: (str(payload.your_name).trim() || 'Anonymous').slice(0, 60),
         your_email: str(payload.your_email).slice(0, 200)
       };
       if (!clean.service_name || !clean.category || !clean.reason) return new Response(JSON.stringify({ error: 'missing_fields' }), { status: 400, headers: JSON_HEADERS });
@@ -361,14 +361,18 @@ const worker = {
       try {
         upstream = await fetch('https://subscribe.mysweetpea.cc/webhook/suggest', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(clean)
+          headers: { 'Content-Type': 'application/json', 'x-msp-suggest-token': env.MSP_SUGGEST_TOKEN || '' },
+          body: JSON.stringify(clean),
+          signal: AbortSignal.timeout(15000),
+          signal: AbortSignal.timeout(15000),
+          signal: AbortSignal.timeout(15000)
         });
       } catch (e) {
         return new Response(JSON.stringify({ error: 'upstream_unreachable' }), { status: 502, headers: JSON_HEADERS });
       }
-      return new Response(JSON.stringify({ ok: upstream.ok }), {
-        status: upstream.ok ? 200 : 502,
+      const ud = await upstream.json().catch(() => ({}));
+      return new Response(JSON.stringify({ ok: upstream.ok && ud.ok !== false, ...(ud.msg ? { msg: ud.msg } : {}) }), {
+        status: upstream.ok ? 200 : (upstream.status === 400 || upstream.status === 429 ? upstream.status : 502),
         headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
       });
     }
@@ -433,8 +437,10 @@ const worker = {
       if (lang) fwd['Accept-Language'] = lang;
       let upstream;
       try {
-        // client query-params deliberately dropped — no parameter injection upstream
-        upstream = await fetch(dashUrl(env) + '/api/auth/state', { headers: fwd });
+        // Only the documented display-name flag is forwarded (everything else
+        // dropped so no arbitrary query parameter reaches the dashboard).
+        const nameQ = url.searchParams.get('name') === '1' ? '?name=1' : '';
+        upstream = await fetch(dashUrl(env) + '/api/auth/state' + nameQ, { headers: fwd, signal: AbortSignal.timeout(10000) });
       } catch (e) {
         return new Response(JSON.stringify({ logged_in: false, error: 'upstream_unreachable' }), {
           status: 502,
@@ -476,16 +482,20 @@ const worker = {
     }
 
     // --- Matrix federation well-known ---
-    if (url.pathname === '/.well-known/matrix/server') {
-      return new Response(JSON.stringify({
-        'm.server': 'matrix.mysweetpea.cc:443'
-      }), { headers: JSON_HEADERS });
-    }
-
-    if (url.pathname === '/.well-known/matrix/client') {
-      return new Response(JSON.stringify({
-        'm.homeserver': { 'base_url': 'https://matrix.mysweetpea.cc' }
-      }), { headers: JSON_HEADERS });
+    if (url.pathname === '/.well-known/matrix/server' || url.pathname === '/.well-known/matrix/client') {
+      // Matrix clients fetch discovery from other origins — CORS is required by spec.
+      const mHeaders = {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+        'Cache-Control': 'public, max-age=3600'
+      };
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: mHeaders });
+      const body = url.pathname.endsWith('/server')
+        ? { 'm.server': 'matrix.mysweetpea.cc:443' }
+        : { 'm.homeserver': { 'base_url': 'https://matrix.mysweetpea.cc' } };
+      return new Response(JSON.stringify(body), { headers: mHeaders });
     }
 
     // The error pages are real URLs (old links, bookmarks) but must not report

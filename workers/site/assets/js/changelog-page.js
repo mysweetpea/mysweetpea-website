@@ -319,6 +319,13 @@
         // Legend is now STATIC in the HTML (two labeled filter groups); here we
         // only keep the counts + on-state in sync (data-count + aria-pressed).
         if (legend) {
+            /* Legend chips filter the full feed too — count all feed items by
+               category (not just the 30-day graph window) so clicking a chip
+               shows the number printed on it. Bars above stay 30-day. */
+            var feedCat = { f: 0, i: 0, d: 0 };
+            ((data && data.weeks) || []).forEach(function (wk) {
+                (wk.items || []).forEach(function (it) { var c = (it && it.cat) || 'i'; if (c in feedCat) feedCat[c]++; });
+            });
             [['f', 'Features'], ['i', 'Improvements'], ['d', 'Fixes']].forEach(function (pair) {
                 var key = 'cat:' + pair[0];
                 var b = legend.querySelector('[data-f="' + key + '"]');
@@ -326,7 +333,7 @@
                 b.setAttribute('aria-pressed', active[key] ? 'true' : 'false');
                 b.classList.toggle('on', !!active[key]);
                 var cnt = b.querySelector('.lg-count');
-                if (cnt) cnt.textContent = String(legendCounts[pair[0]]);
+                if (cnt) cnt.textContent = String(feedCat[pair[0]]);
             });
         }
     }
@@ -447,7 +454,11 @@
         var counts = {};
         REPO_KEYS.forEach(function (k) { counts[k] = 0; });
         CAT_KEYS.forEach(function (k) { counts[k] = 0; });
-        allChanges().forEach(function (item) {
+        /* Chip counts match what the chip actually filters: the feed rows
+           (highlights sit outside weeks and render unfiltered above). */
+        var feedItems = [];
+        (data.weeks || []).forEach(function (wk) { feedItems = feedItems.concat(wk.items || []); });
+        feedItems.forEach(function (item) {
             var rk = 'repo:' + repoKeyOf(item.repo);
             if (counts[rk] !== undefined) counts[rk]++;
             if (item.cat && counts['cat:' + item.cat] !== undefined) counts['cat:' + item.cat]++;
@@ -531,6 +542,12 @@
             if (timer) { clearTimeout(timer); timer = null; }
             console.warn('[cl2] activity feed failed:', err);
             feed.textContent = '';
+            /* Don't leave an empty HIGHLIGHTS header + blank graph shell above
+               the error message — hide them until a successful load restores. */
+            var hlSecF = document.querySelector('.cl2-highlights');
+            if (hlSecF) hlSecF.hidden = true;
+            var graphSecF = document.querySelector('.cl2-graphsec');
+            if (graphSecF) graphSecF.hidden = true;
             var box = el('div', 'cl2-empty', "Couldn't load the activity feed.");
             var retry = document.createElement('button');
             retry.type = 'button';
@@ -557,6 +574,8 @@
                     if (!ok) throw new Error('unexpected /api/commits shape');
                     if (timer) { clearTimeout(timer); timer = null; }
                     data = payload;
+                    var graphSecOk = document.querySelector('.cl2-graphsec');
+                    if (graphSecOk) graphSecOk.hidden = false;
                     fillCounts();
                     if (pulse) pulse.hidden = false;
                     renderHighlights();
@@ -571,19 +590,28 @@
 
     /* Deep-link state: apply #repo=portfolio&type=fixes on first load. Runs
        before data arrives — chip states sync, feed renders when data lands. */
-    (function () {
+    function applyHashFilters() {
+        /* Reset chip states to default without touching history, then apply hash */
+        Object.keys(active).forEach(function (k) { active[k] = (k === 'all'); });
+        Array.prototype.forEach.call(document.querySelectorAll('.cl2-chip'), function (b) {
+            var k = b.getAttribute('data-f');
+            if (k in active) { b.classList.toggle('on', !!active[k]); b.setAttribute('aria-pressed', active[k] ? 'true' : 'false'); }
+        });
+        var rb0 = document.getElementById('cl2-reset'); if (rb0) rb0.hidden = true;
         var h = (location.hash || '').slice(1);
-        if (!h) return;
+        if (!h) { if (data) renderFeed(); return; }
         h.split('&').forEach(function (pair) {
             var kv = pair.split('=');
             if (kv.length !== 2) return;
             if (kv[0] === 'repo') {
                 var want = 'repo:' + kv[1];
-                if (REPO_KEYS.indexOf(want) !== -1) applyFilter(want);
+                if (REPO_KEYS.indexOf(want) !== -1 && !active[want]) applyFilter(want);
             }
-            if (kv[0] === 'type' && kv[1] === 'f') applyFilter('cat:f');
-            if (kv[0] === 'type' && kv[1] === 'i') applyFilter('cat:i');
-            if (kv[0] === 'type' && kv[1] === 'd') applyFilter('cat:d');
+            if (kv[0] === 'type' && kv[1] === 'f' && !active['cat:f']) applyFilter('cat:f');
+            if (kv[0] === 'type' && kv[1] === 'i' && !active['cat:i']) applyFilter('cat:i');
+            if (kv[0] === 'type' && kv[1] === 'd' && !active['cat:d']) applyFilter('cat:d');
         });
-    })();
+    }
+    applyHashFilters();
+    window.addEventListener('hashchange', applyHashFilters);
 })();

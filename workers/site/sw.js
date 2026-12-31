@@ -4,30 +4,30 @@
    without this the SW dropped every response header and pages served through it
    ran WITHOUT a Content-Security-Policy. */
 
-const CACHE = 'mysweetpea-hd4c2b0b5';
+const CACHE = 'mysweetpea-ha2ee2db8';
 const CORE = [
         '/assets/js/services-page.js?v=hcced9488',
-        '/assets/js/site-data.js?v=h62d0593a',
+        '/assets/js/site-data.js?v=h269a4033',
         '/assets/site-data.json',
-        '/assets/js/redeem-page.js?v=h16c7aa8e',
-        '/assets/js/status-page.js?v=ha11d1f26',
-        '/assets/js/about-page.js?v=h92d070a5',
+        '/assets/js/redeem-page.js?v=h37470aad',
+        '/assets/js/status-page.js?v=ha0f2d206',
+        '/assets/js/about-page.js?v=h8f518128',
         '/assets/js/form-page.js?v=h205ffca3',
-        '/assets/js/changelog-page.js?v=hffd54142',
+        '/assets/js/changelog-page.js?v=h35f90954',
         '/assets/js/support-page.js?v=h32bcd4cc',
         '/assets/css/type-tokens.css?v=h6e396228',
-        '/assets/css/hermes-type.css?v=h9e87acdd',
+        '/assets/css/hermes-type.css?v=h0e10230c',
   '/',
   '/index.html',
   '/assets/css/fonts.css?v=h6b17b99d',
-  '/assets/css/site.css?v=h1b6078b9',
-  '/assets/css/premium.css?v=he8c3ed1e',
-  '/assets/css/home.css?v=hf5d7f792',
-  '/assets/css/changelog.css?v=h96217abf',
-  '/assets/css/donate.css?v=h48b928d9',
-  '/assets/js/site.js?v=h58a832b0',
-  '/assets/js/premium.js?v=hade6b530',
-  '/assets/js/home-page.js?v=h8c93af7a',
+  '/assets/css/site.css?v=h6ba4fb74',
+  '/assets/css/premium.css?v=h5953c92d',
+  '/assets/css/home.css?v=hc3c97cb2',
+  '/assets/css/changelog.css?v=h20faa521',
+  '/assets/css/donate.css?v=h10629017',
+  '/assets/js/site.js?v=h3c131c77',
+  '/assets/js/premium.js?v=hfa595861',
+  '/assets/js/home-page.js?v=h580fbf97',
   '/assets/js/lenis.min.js?v=h1375bb5f',
   '/assets/js/lenis-init.js?v=h3379bccf',
   '/assets/fonts/figtree-var.woff2',
@@ -160,7 +160,23 @@ self.addEventListener('fetch', (event) => {
           event.waitUntil(caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {}));
           return out;
         });
-      }).catch(() => caches.match(req).then((cached) => cached || caches.match('/index.html')))
+      }).catch(() => caches.match(req).then(async (cached) => {
+        if (cached) return cached;
+        const p = new URL(req.url).pathname;
+        if (p === '/' || p === '/index.html') {
+          const home = await caches.match('/index.html');
+          if (home) return home;
+        }
+        /* Never answer an uncached route offline with the homepage HTML under
+           a 200 status — show an honest, self-contained offline page. */
+        const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'">' +
+          '<title>You are offline — MySweetPea</title><style>' +
+          'body{margin:0;background:#0C1316;color:#E8EFEA;font:16px/1.6 system-ui,sans-serif;display:grid;min-height:100dvh;place-items:center;padding:24px;box-sizing:border-box}' +
+          'main{max-width:420px}h1{font-size:24px;margin:0 0 8px}p{color:#B9C7C2;margin:0 0 20px}a{display:inline-block;color:#0C1316;background:#7AC9BB;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:600}' +
+          '</style></head><body><main><h1>You’re offline</h1><p>This page isn’t saved on your device yet. Check your connection and try again.</p><a href="/">Back to home page</a></main></body></html>';
+        return new Response(html, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+      }))
     );
     return;
   }

@@ -44,6 +44,7 @@ export interface Env {
   OPENWEBUI_STATS_B64?: string; // so webui.db snapshot, base64 (users+chats only)
   GOTIFY_REFERRAL_TOKEN?: string; // referral pings -> Gotify app 14 'Referrals'
   REFERRAL_FEED_TOKEN?: string;   // lets the Telegram bot read the pending queue (no session)
+  MSP_SUGGEST_TOKEN?: string;     // authenticates worker -> n8n Service Suggestion webhook calls
   BOT_ADMIN_TOKEN?: string;       // Gardener bot: username-change inbox + resolve (no session)
   GOTIFY_BUG_TOKEN?: string; // user bug reports -> Gotify 'Bugs' app (PC alert-poller -> Paperclip)
   // Media access ("generate pin"): the dashboard provisions the member's
@@ -123,7 +124,7 @@ function cookieDomain(request: Request): string {
 function sessionIds(request: Request): string[] {
   const cookie = request.headers.get('cookie') || '';
   const out: string[] = [];
-  const re = new RegExp(`${COOKIE}=([a-zA-Z0-9_-]+)`, 'g');
+  const re = new RegExp(`(?:^|;\\s*)${COOKIE}=([a-zA-Z0-9_-]+)`, 'g');
   let m: RegExpExecArray | null;
   while ((m = re.exec(cookie))) {
     if (!out.includes(m[1])) out.push(m[1]);
@@ -150,8 +151,20 @@ async function sha256(s: string): Promise<ArrayBuffer> {
   return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
 }
 
+// Constant-time byte compare for internal/bot bearer tokens (empty either side fails).
+function safeEq(a: string | null | undefined, b: string | null | undefined): boolean {
+  const x = String(a || ''), y = String(b || '');
+  if (!x || !y) return false;
+  let diff = x.length ^ y.length;
+  const n = Math.max(x.length, y.length);
+  for (let i = 0; i < n; i++) diff |= (x.charCodeAt(i) || 0) ^ (y.charCodeAt(i) || 0);
+  return diff === 0;
+}
+
 function json(data: unknown, status = 200, headers: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(data), {
+  // 204/205/304 forbid a response body; constructing one throws in workerd.
+  const body = status === 204 || status === 205 || status === 304 ? null : JSON.stringify(data);
+  return new Response(body, {
     status,
     headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers },
   });
@@ -167,6 +180,7 @@ function akHeaders(env: Env, token: string): Record<string, string> {
 async function authentikFetch(env: Env, token: string, path: string, init: RequestInit = {}): Promise<Response> {
   return fetch(`${env.AUTH_BASE}${path}`, {
     ...init,
+    signal: init.signal || AbortSignal.timeout(12000),
     headers: {
       ...akHeaders(env, token),
       'content-type': 'application/json',
@@ -211,10 +225,11 @@ async function verifyPassword(env: Env, username: string, password: string): Pro
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-msp-internal': env.MSP_INTERNAL_HEADER, ...cookieHeader() },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(12000),
   });
   try {
     // 1. start the flow, capture session/csrf cookies
-    absorb(await fetch(url, { headers: { 'x-msp-internal': env.MSP_INTERNAL_HEADER } }));
+    absorb(await fetch(url, { headers: { 'x-msp-internal': env.MSP_INTERNAL_HEADER }, signal: AbortSignal.timeout(12000) }));
     // 2. identification stage
     absorb(await post({ component: 'ak-stage-identification', uid_field: username }));
     // 3. password stage
@@ -230,14 +245,18 @@ async function verifyPassword(env: Env, username: string, password: string): Pro
     const errs = !!(Array.isArray(data.non_field_errors) && data.non_field_errors.length) ||
       !!data.responseErrors || !!data.response_errors || !!(Array.isArray(data.messages) && data.messages.length);
     // wrong password: executor re-renders the password stage with errors
-    if (data.component === 'ak-stage-password' && errs) return false;
-    // flow completed -> redirect target present
-    if (typeof data.to === 'string' && data.to) return true;
-    // password accepted, flow advanced to another stage (e.g. MFA). An ERROR
-    // stage must not count: an unknown user re-renders identification and the
-    // old "anything but the password stage" rule accepted that as success.
-    if (!errs && data.component && data.component !== 'ak-stage-password' && data.component !== 'ak-stage-identification') return true;
-    return false;
+    if (errs) return false;
+    /* Positive allowlist only. Policy denial (ak-stage-access-denied), flow
+       failure (ak-stage-flow-error), captcha and identification stages NEVER
+       prove the password — even when they carry no response_errors. */
+    const comp = String(data.component || '');
+    if (typeof data.to === 'string' && data.to && (comp === 'xak-flow-redirect' || comp === 'ak-stage-redirect' || comp === 'ak-stage-password')) return true;
+    const NEXT_STAGES = new Set([
+      'xak-flow-redirect', 'ak-stage-redirect',
+      'ak-stage-authenticator-validate', 'ak-stage-authenticator-totp-validate',
+      'ak-stage-authenticator-dual-factor', 'ak-stage-authenticator-webauthn',
+    ]);
+    return NEXT_STAGES.has(comp);
   } catch {
     return false;
   }
@@ -263,6 +282,7 @@ async function refreshSession(env: Env, sess: SessionData): Promise<SessionData 
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-msp-internal': env.MSP_INTERNAL_HEADER },
     body,
+    signal: AbortSignal.timeout(12000),
   });
   if (!r.ok) {
     if (r.status >= 500) throw new Error('identity provider unavailable');
@@ -293,7 +313,7 @@ async function listReferrals(env: Env, by?: string): Promise<any[]> {
 /* ── username change requests ─────────────────────────────────────────────
    A member asks for a new login name from the dashboard; nothing changes
    until the owner approves it from the Gardener bot (see /api/bot/* below). */
-const UN_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
+const UN_RE = /^[a-z0-9][a-z0-9_-]{2,29}$/;
 
 async function listUsernameRequests(env: Env): Promise<any[]> {
   // ponytail: prefix scan — pending requests are a handful at most.
@@ -325,11 +345,82 @@ async function listVaultRequests(env: Env): Promise<VaultRequest[]> {
 }
 
 async function usernameTaken(env: Env, username: string): Promise<boolean> {
+  // Authentik's exact ?username= filter is case-sensitive ('komal' misses 'Komal').
+  // Use the case-insensitive search filter and exact-match client-side.
   const r = await authentikFetch(env, env.AUTHENTIK_ADMIN_TOKEN,
-    `/api/v3/core/users/?username=${encodeURIComponent(username)}`);
+    `/api/v3/core/users/?search=${encodeURIComponent(username)}&page_size=100`);
   if (!r.ok) throw new Error('authentik ' + r.status);
   const d = await authentikResults(r);
   return d.results.some((u: any) => String(u.username || '').toLowerCase() === username.toLowerCase());
+}
+
+function jwtPayload(token: string): Record<string, any> | null {
+  try {
+    const part = token.split('.')[1];
+    if (!part) return null;
+    const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(b64 + '==='.slice((b64.length + 3) % 4)));
+  } catch {
+    return null;
+  }
+}
+
+// Keep sess.username equal to the live token's preferred_username. Renames
+// otherwise leave stale session docs (e.g. 'sweetpea' after rename to 'faraz')
+// failing TOTP/recovery pending_user checks, password verification and persona lookups.
+function syncUsernameFromToken(sess: SessionData): boolean {
+  const live = String(jwtPayload(sess.at)?.preferred_username || '').trim();
+  if (live && live !== sess.username) { sess.username = live; return true; }
+  return false;
+}
+
+// HIBP k-anonymity range check. Authentik's admin set_password API runs no
+// password policy itself, bypassing its own HIBP + length policy on redeem and
+// dashboard password changes. Fails open on HIBP transport error so a HIBP
+// outage never blocks a member from changing their password.
+async function passwordPwned(password: string): Promise<boolean> {
+  try {
+    const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(password));
+    const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const prefix = hex.slice(0, 5), suffix = hex.slice(5);
+    const r = await fetch('https://api.pwnedpasswords.com/range/' + prefix, {
+      headers: { 'user-agent': 'mysweetpea-password-check' },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!r.ok) return false;
+    const text = await r.text();
+    for (const line of text.split('\n')) {
+      const [s, count] = line.trim().split(':');
+      if (s === suffix && Number(count) > 0) return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+// Authentik's authenticated_sessions `current` flag compares request.session's
+// Django session_key, which is empty on OAuth2 Bearer API requests -> always
+// false. Match against the token's auth_time: session.expires equals
+// (session creation == auth_time) + 270d on this instance.
+function markCurrentSessions(body: any, at: string): any {
+  const list = body && Array.isArray(body.results) ? body.results : [];
+  const authTime = Number(jwtPayload(at)?.auth_time || 0);
+  let best: string | null = null;
+  if (authTime > 0) {
+    const expectedMs = (authTime + 270 * 86400) * 1000;
+    let bestDiff = Infinity;
+    for (const row of list) {
+      const exp = Date.parse(String(row?.expires || ''));
+      if (!Number.isFinite(exp)) continue;
+      const diff = Math.abs(exp - expectedMs);
+      if (diff < bestDiff) { bestDiff = diff; best = row?.uuid ? String(row.uuid) : null; }
+    }
+    // Only label when one row is unambiguously close to the 270d lifetime.
+    if (bestDiff > 2 * 3600 * 1000) best = null;
+  }
+  for (const row of list) if (row) row.current = !!(best && String(row.uuid) === best);
+  return body;
 }
 
 async function requireSession(request: Request, env: Env): Promise<{ sess: SessionData; sid: string } | Response> {
@@ -373,9 +464,12 @@ async function requireSession(request: Request, env: Env): Promise<{ sess: Sessi
         return json({ error: 'session expired; sign in again' }, 401);
       }
     } else {
-      await kvPutBestEffort(env, `sess:${sid}`, JSON.stringify(fresh), 270 * 86400);
       sess = fresh;
+      syncUsernameFromToken(sess);
+      await kvPutBestEffort(env, `sess:${sid}`, JSON.stringify(sess), 270 * 86400);
     }
+  } else if (syncUsernameFromToken(sess)) {
+    await kvPutBestEffort(env, `sess:${sid}`, JSON.stringify(sess), 270 * 86400);
   }
   try {
     if (!(await sessionEntitlementValid(env, sess))) {
@@ -391,6 +485,47 @@ async function requireSession(request: Request, env: Env): Promise<{ sess: Sessi
 
 // Resolve the NUMERIC authentik pk for a session user (404 on uuid in
 // /core/users/{id}/). Looked up once via the admin token, cached 30d in KV.
+// Beyond magic bytes: reject tiny/truncated fake files (e.g. 8-byte PNG magic +
+// garbage) so a broken upload never replaces the member's initials avatar.
+function looksCompleteImage(b: Uint8Array, mime: string): boolean {
+  if (mime === 'image/png') {
+    if (b.length < 64) return false;
+    for (let i = Math.max(0, b.length - 40); i <= b.length - 8; i++) {
+      if (b[i] === 0x49 && b[i + 1] === 0x45 && b[i + 2] === 0x4e && b[i + 3] === 0x44) return true; // IEND
+    }
+    return false;
+  }
+  if (mime === 'image/jpeg') return b.length >= 128 && b[b.length - 2] === 0xff && b[b.length - 1] === 0xd9; // EOI
+  if (mime === 'image/webp') return b.length >= 40;
+  return false;
+}
+
+// Keep sess.username aligned with live Authentik when an admin rename happened
+// after the access token's preferred_username was minted. Repairs sess:* in KV.
+async function refreshSessionUsername(env: Env, sess: SessionData, sid: string): Promise<string> {
+  try {
+    const r = await authentikFetch(env, sess.at, '/api/v3/core/users/me/');
+    if (r.ok) {
+      const d = await r.json().catch(() => null) as any;
+      const u = d && d.user ? d.user : d;
+      const live = typeof u?.username === 'string' ? u.username.trim() : '';
+      if (live && live !== sess.username) {
+        sess.username = live;
+        await kvPutBestEffort(env, `sess:${sid}`, JSON.stringify(sess), 270 * 86400);
+      }
+    }
+  } catch { /* keep sess.username */ }
+  return sess.username;
+}
+
+async function verifyPasswordFresh(env: Env, sess: SessionData, sid: string, password: string): Promise<boolean> {
+  if (await verifyPassword(env, sess.username, password)) return true;
+  const before = sess.username;
+  const live = await refreshSessionUsername(env, sess, sid);
+  if (!live || live === before) return false;
+  return verifyPassword(env, live, password);
+}
+
 async function resolveUpk(env: Env, sess: SessionData): Promise<number> {
   let upk = parseInt((await env.SESSIONS.get(`upk:${sess.sub}`)) || '', 10);
   if (upk) return upk;
@@ -669,7 +804,8 @@ async function postProvision(env: Env, body: Record<string, unknown>, timeoutMs 
 // URL every Jellyfin client, TV included, uses for a profile picture.
 async function pushAvatarToMoonfin(env: Env, sess: SessionData, bytes: Uint8Array, mime: string): Promise<boolean> {
   const token = String(env.MOONBASE_ADMIN_TOKEN || '');
-  const name = String(sess.name || '');
+  // Persona name == username (Dec 25 decision) — matches the persona slug directly.
+  const name = String(sess.username || sess.name || '');
   if (!token || !name || !bytes || !bytes.length) return false;
   // Chunked: spreading 512KB into String.fromCharCode blows the argument limit.
   let bin = '';
@@ -685,6 +821,7 @@ async function pushAvatarToMoonfin(env: Env, sess: SessionData, bytes: Uint8Arra
         'user-agent': 'msp-dashboard/1.0',
       },
       body: JSON.stringify({ username: name, mime, data: btoa(bin) }),
+      signal: AbortSignal.timeout(8000),
     });
     return r.ok;
   } catch (e) {
@@ -747,8 +884,8 @@ async function provisionMember(env: Env, sess: SessionData, provisionTimeoutMs =
   if (!username) {
     return { ok: false, error: 'media service is unavailable right now', status: 502 };
   }
-  if (!/^[a-z0-9][a-z0-9_-]{0,31}$/.test(username)) {
-    return { ok: false, error: 'your username cannot be used for media access', status: 400 };
+  if (!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(username)) {
+    return { ok: false, error: 'Media profiles use 3–30 letter, number, dash or underscore characters (no dots) — you can request a compatible username in Edit profile.', status: 400 };
   }
   let r: Response;
   try {
@@ -884,6 +1021,10 @@ async function aiosUserSrc(env: Env, sess: SessionData): Promise<{ base: string;
 // Backed by the Cache API (see helpers above) — never KV.
 // Stored shape: {"d": <payload string>, "t": <unix ms>}. Legacy raw payloads
 // are treated as ts=0 (= immediately stale, served instantly + refreshed).
+class UpstreamUnavailableError extends Error {
+  constructor(key: string) { super(key); this.name = 'UpstreamUnavailableError'; }
+}
+
 async function swrJson(ctx: ExecutionContext, env: Env, key: string, freshMs: number, produce: () => Promise<string>): Promise<string> {
   let payload: string | null = null;
   let ts = 0;
@@ -919,7 +1060,10 @@ async function swrJson(ctx: ExecutionContext, env: Env, key: string, freshMs: nu
   await refresh(); // cold: must block once
   const raw2 = await cacheGetJson(key);
   if (raw2) { try { const p = JSON.parse(raw2) as { d?: string }; if (typeof p?.d === 'string') return p.d; } catch { /* fall through */ } }
-  return '{"items":[]}';
+  /* Never invent {"items":[]} at HTTP 200 on a cold upstream failure: on
+     /api/devices that told 2FA-enrolled members 2FA was OFF ("Set up 2FA"),
+     and on sessions/consents that hid live devices as "No sessions found". */
+  throw new UpstreamUnavailableError(key);
 }
 
 function fetchPublicKuma(env: Env): Promise<{ monitors: KumaMonitor[] } | null> {
@@ -1082,11 +1226,25 @@ async function bugSig(s: string): Promise<string> {
   return Array.from(new Uint8Array(d).slice(0, 6), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+function redactPublicText(s: string): string {
+  // Mount URLs carry the AIOStreams uuid + encrypted password token in path;
+  // query strings can carry codes/keys. Keep full raw text in private KV only.
+  return String(s || '')
+    .replace(/https?:\/\/[^\s)"'<>]+/gi, (u) => {
+      try {
+        const x = new URL(u);
+        return (x.origin + x.pathname.replace(/(\/jellyfin\/[a-f0-9]{32}\/)[^/]+/gi, '$1<redacted>').slice(0, 160)).slice(0, 200);
+      } catch { return u.slice(0, 100); }
+    })
+    .replace(/(\/jellyfin\/[a-f0-9]{32}\/)[^/\s)"'<>]+/gi, '$1<redacted>');
+}
+
 async function fileBugIssue(env: Env, rec: BugRecord): Promise<boolean> {
   const repo = env.GH_ISSUES_REPO;
   if (!env.GITHUB_TOKEN || !repo) return false;
-  const first = rec.what.split('\n')[0].trim();
-  const inline = (v: unknown) => String(v || '—').replace(/[`\r\n]/g, ' ').slice(0, 300);
+  const cleanWhat = redactPublicText(rec.what);
+  const first = cleanWhat.split('\n')[0].trim();
+  const inline = (v: unknown) => redactPublicText(String(v || '—')).replace(/[`\r\n]/g, ' ').slice(0, 300);
   /* Member-supplied text is dropped between code fences, and these issues carry
      the `autofix` label — a report containing ``` would close the fence and
      inject Markdown/instructions. Size the fence above the longest backtick run
@@ -1098,18 +1256,18 @@ async function fileBugIssue(env: Env, rec: BugRecord): Promise<boolean> {
   };
   const short = first.length > 58 ? first.slice(0, 57).trimEnd() + '…' : first;
   const loc = (rec.where || rec.tab || 'dashboard').slice(0, 40);
-  const title = '[bug] ' + loc + ' — ' + short;
+  const title = ('[bug] ' + loc + ' — ' + short).replace(/@/g, '');
   const lines: string[] = [
-    `**${rec.name || rec.user}** (@${rec.user}) · ${new Date(rec.at).toISOString()}`,
+    '`user: ' + String(rec.user || 'member').replace(/[^A-Za-z0-9._-]/g, '') + '` · ' + new Date(rec.at).toISOString(),
   ];
   if (rec.auto) lines.push('_filed automatically by the error handler_');
-  const what = rec.what.slice(0, 2000);
+  const what = cleanWhat.slice(0, 2000);
   const whatFence = fenceFor(what);
   lines.push(
     '',
     `where: \`${inline(rec.where)}\` · tab: \`${inline(rec.tab)}\` · viewport: \`${inline(rec.vp)}\``,
-    `url: ${inline(rec.url)}`,
-    `ua: ${inline(rec.ua)}`,
+    'url: `' + inline(rec.url) + '`',
+    'ua: `' + inline(rec.ua) + '`',
     '',
     '**What happened**',
     whatFence,
@@ -1117,7 +1275,7 @@ async function fileBugIssue(env: Env, rec: BugRecord): Promise<boolean> {
     whatFence,
   );
   if (rec.errs && rec.errs.length) {
-    const tail = rec.errs.slice(0, 20).join('\n');
+    const tail = redactPublicText(rec.errs.slice(0, 20).join('\n'));
     const errFence = fenceFor(tail);
     lines.push('', '**Console tail**', errFence, tail, errFence);
   }
@@ -1131,7 +1289,7 @@ async function fileBugIssue(env: Env, rec: BugRecord): Promise<boolean> {
         'content-type': 'application/json',
         'user-agent': 'msp-dashboard',
       },
-      body: JSON.stringify({ title, body: lines.join('\n'), labels: ['bug', 'autofix'] }),
+      body: JSON.stringify({ title, body: lines.join('\n'), labels: ['bug'] }),
     });
     if (!r.ok) console.error('bug issue failed', r.status, (await r.text().catch(() => '')).slice(0, 300));
     return r.ok;
@@ -1147,24 +1305,28 @@ export default {
     try {
       res = await this.handle(request, env, ctx);
     } catch (e) {
-      console.error('handle failed', path0(request), e);
-      // A 500 nobody reports is a bug nobody fixes. File it once per signature
-      // per hour; the reporter must never be able to make things worse.
-      ctx.waitUntil((async () => {
-        try {
-          const what = String((e as any)?.stack || e).slice(0, 1500);
-          const sig = 'bugsig:' + (await bugSig(path0(request) + '|' + what.slice(0, 120)));
-          if (await env.SESSIONS.get(sig)) return;
-          await kvPutBestEffort(env, sig, '1', 3600);
-          await fileBugIssue(env, {
-            id: 'bug-' + Date.now().toString(36), user: 'worker', name: 'dashboard worker',
-            where: path0(request), what, url: request.url, auto: true, at: Date.now(),
-          });
-        } catch (e) { swallow('bug.report', e); }
-      })());
-      res = new Response(JSON.stringify({ error: 'internal error' }), {
-        status: 500, headers: { 'content-type': 'application/json; charset=utf-8' },
-      });
+      if (e instanceof UpstreamUnavailableError) {
+        console.warn('upstream unavailable for', path0(request), (e as Error).message);
+        res = json({ error: 'temporarily unavailable — try again in a moment' }, 503);
+      } else {
+        console.error('handle failed', path0(request), e);
+        // Keep server stack traces in private KV (never on public GitHub issues).
+        ctx.waitUntil((async () => {
+          try {
+            const what = String((e as any)?.stack || e).slice(0, 1500);
+            const sig = 'bugsig:worker:' + (await bugSig(path0(request) + '|' + what.slice(0, 120)));
+            if (await env.SESSIONS.get(sig)) return;
+            await kvPutBestEffort(env, sig, '1', 3600);
+            const id = 'bug-' + Date.now().toString(36);
+            await kvPutBestEffort(env, 'bug:' + id, JSON.stringify({
+              id, user: 'worker', where: path0(request), what, url: request.url, auto: true, workerErr: true, at: Date.now(), status: 'open',
+            }), 90 * 86400);
+          } catch (e2) { swallow('bug.record', e2); }
+        })());
+        res = new Response(JSON.stringify({ error: 'internal error' }), {
+          status: 500, headers: { 'content-type': 'application/json; charset=utf-8' },
+        });
+      }
     }
     // security headers on every response (dashboard is auth-gated, but
     // defense-in-depth costs nothing — mirrors the site worker's posture)
@@ -1330,11 +1492,12 @@ export default {
         const html = `<!doctype html><meta charset="utf-8"><title>Password reset…</title><meta http-equiv="refresh" content="0;url=${env.AUTH_BASE}/if/flow/default-recovery-flow/">`;
         return new Response(html, { headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store' } });
       }
-      const page = /password/.test(f) ? 'page-details'
-                 : /session/.test(f) ? 'page-sessions'
-                 : 'page-credentials';
+      // Authentik 2026.11 uses PATH routes — old #/settings;{"page":...} lands on User details.
+      const sub = /session/.test(f) ? '/sessions'
+                : /detail/.test(f) ? ''
+                : '/credentials'; // mfa + password live under Credentials in 2026.11
       const html = `<!doctype html><meta charset="utf-8"><title>Opening settings…</title>
-<script>location.replace(${JSON.stringify(env.AUTH_BASE + '/if/user/#/settings;')} + ${JSON.stringify(JSON.stringify({ page }))});</script>`;
+<script>location.replace(${JSON.stringify(env.AUTH_BASE + '/if/user/settings' + sub)});</script>`;
       return new Response(html, { headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store' } });
     }
 
@@ -1405,8 +1568,12 @@ button:disabled{opacity:.5;cursor:default}
     if(code.length!==6){out.className='err';out.textContent='Enter all six digits.';return;}
     btn.disabled=true;out.className='';out.textContent='Approving\\u2026';
     fetch('/api/media/quickconnect',{method:'POST',headers:{'content-type':'application/json'},credentials:'include',body:JSON.stringify({code:code})})
-      .then(function(r){return r.json().catch(function(){return {};}).then(function(d){return {ok:r.ok&&d.ok,d:d};});})
+      .then(function(r){
+        if(r.status===401){out.className='';out.textContent='Signing you back in\u2026';window.location.href='/auth/login?next='+encodeURIComponent(location.pathname+location.search);return null;}
+        return r.json().catch(function(){return {};}).then(function(d){return {ok:r.ok&&d.ok,d:d};});
+      })
       .then(function(x){
+        if(!x)return;
         if(x.ok){out.className='ok';out.textContent='Approved. The device signs in on its own in a few seconds.';inp.disabled=true;}
         else{out.className='err';out.textContent=x.d&&x.d.error?x.d.error:'That code did not work. Check the digits on the device.';btn.disabled=false;}
       })
@@ -1450,7 +1617,7 @@ button:disabled{opacity:.5;cursor:default}
       // Body: { key: 'nextcloud'|'vaultwarden'|'affine'|'openwebui', stats: {...} }
       // Stored under svc-stats:<key> with 48h TTL — a dead pusher degrades to
       // '—' tiles instead of showing stale numbers forever.
-      if (request.headers.get('x-msp-internal') !== env.MSP_INTERNAL_HEADER) {
+      if (!safeEq(request.headers.get('x-msp-internal'), env.MSP_INTERNAL_HEADER)) {
         return json({ error: 'forbidden' }, 403);
       }
       let body: any;
@@ -1474,7 +1641,7 @@ button:disabled{opacity:.5;cursor:default}
     // session, and MSP_INTERNAL_HEADER is the WAF literal (not shared with
     // n8n), so this read-only lane carries its own token.
     if (path === '/api/referral/pending' && request.method === 'GET') {
-      if (!env.REFERRAL_FEED_TOKEN || request.headers.get('x-msp-internal') !== env.REFERRAL_FEED_TOKEN) {
+      if (!safeEq(request.headers.get('x-msp-internal'), env.REFERRAL_FEED_TOKEN)) {
         return json({ error: 'forbidden' }, 403);
       }
       const pending = (await listReferrals(env))
@@ -1483,15 +1650,29 @@ button:disabled{opacity:.5;cursor:default}
         .map((r) => ({ id: r.id, name: r.name, service: r.service, note: r.note, byName: r.byName, at: r.at }));
       return json({ referrals: pending });
     }
+    // n8n bot lane: marks/clears the admin-reset temporary-password flag read by /api/me.
+    if (path === '/api/bot/temp-password' && request.method === 'POST') {
+      if (!safeEq(request.headers.get('x-msp-internal'), env.BOT_ADMIN_TOKEN)) {
+        return json({ error: 'forbidden' }, 403);
+      }
+      let body: any;
+      try { body = await request.json(); } catch { return json({ error: 'bad json' }, 400); }
+      const username = typeof body?.username === 'string' ? body.username.trim().toLowerCase() : '';
+      if (!username || typeof body?.temp !== 'boolean') return json({ error: 'bad payload' }, 400);
+      const key = 'pwtemp:' + username;
+      if (body.temp) await kvPutBestEffort(env, key, '1', 90 * 86400);
+      else { try { await env.SESSIONS.delete(key); } catch { /* best effort */ } }
+      return json({ ok: true });
+    }
     // Gardener bot lane for username-change requests (no session, own token).
     if (path === '/api/bot/username-requests' && request.method === 'GET') {
-      if (!env.BOT_ADMIN_TOKEN || request.headers.get('x-msp-internal') !== env.BOT_ADMIN_TOKEN) {
+      if (!safeEq(request.headers.get('x-msp-internal'), env.BOT_ADMIN_TOKEN)) {
         return json({ error: 'forbidden' }, 403);
       }
       return json({ requests: await listUsernameRequests(env) });
     }
     if (path === '/api/bot/username-requests/resolve' && request.method === 'POST') {
-      if (!env.BOT_ADMIN_TOKEN || request.headers.get('x-msp-internal') !== env.BOT_ADMIN_TOKEN) {
+      if (!safeEq(request.headers.get('x-msp-internal'), env.BOT_ADMIN_TOKEN)) {
         return json({ error: 'forbidden' }, 403);
       }
       let body: any;
@@ -1516,7 +1697,7 @@ button:disabled{opacity:.5;cursor:default}
     // Vaultwarden needs an owner/admin session. It just tells the owner whom to
     // invite, then marks the request notified so it does not repeat.
     if (path === '/api/bot/vault-requests' && request.method === 'GET') {
-      if (!env.BOT_ADMIN_TOKEN || request.headers.get('x-msp-internal') !== env.BOT_ADMIN_TOKEN) {
+      if (!safeEq(request.headers.get('x-msp-internal'), env.BOT_ADMIN_TOKEN)) {
         return json({ error: 'forbidden' }, 403);
       }
       /* Gardener polls this every 120s. A KV LIST per poll burned 720 of the
@@ -1541,7 +1722,7 @@ button:disabled{opacity:.5;cursor:default}
       return json({ requests });
     }
     if (path === '/api/bot/vault-requests/notified' && request.method === 'POST') {
-      if (!env.BOT_ADMIN_TOKEN || request.headers.get('x-msp-internal') !== env.BOT_ADMIN_TOKEN) {
+      if (!safeEq(request.headers.get('x-msp-internal'), env.BOT_ADMIN_TOKEN)) {
         return json({ error: 'forbidden' }, 403);
       }
       let body: any;
@@ -1556,7 +1737,7 @@ button:disabled{opacity:.5;cursor:default}
     }
     if (path === '/api/referral/status' && request.method === 'PATCH') {
       // Owner-only status flip (internal header, like the ingest route).
-      if (request.headers.get('x-msp-internal') !== env.MSP_INTERNAL_HEADER) {
+      if (!safeEq(request.headers.get('x-msp-internal'), env.MSP_INTERNAL_HEADER)) {
         return json({ error: 'forbidden' }, 403);
       }
       let body: any;
@@ -1613,30 +1794,15 @@ button:disabled{opacity:.5;cursor:default}
           user.tier = groupNames.includes('sweetpea') ? 'sweetpea'
                     : groupNames.includes('seedling') ? 'seedling'
                     : '';
-          /* Still on the emailed temporary password? authentik stamps
-             password_change_date on EVERY set_password, including the admin
-             call that creates the account, so an account that never changed it
-             has password_change_date within seconds of date_joined while anyone
-             who has changed it is minutes-to-months later. Covers every change
-             path (dashboard, authentik settings, recovery) with no flag to sync.
-             /core/users/me/ exposes neither field, so this is one admin-token
-             read per profile refresh (60s cache). Fail-safe: any error leaves
-             temp_password false, so the gate stays quiet rather than accusing a
-             member who already changed it.
-             ponytail: 120s window; changing it inside 2 min of redeeming reads
-             as done (harmless). Explicit attribute flag if it ever misfires. */
+          /* Explicit flag set by the admin bot /resend via /api/bot/temp-password
+             and cleared on dashboard password change. The old
+             (password_change_date - date_joined < 2min) heuristic mislabeled every
+             redeem member who chose their own password at signup as temp forever,
+             and an admin reset on an older account as non-temp. */
           let tempFlag = false;
           try {
-            const pk = Number(user.pk);
-            if (pk && env.AUTHENTIK_ADMIN_TOKEN) {
-              const ar = await authentikFetch(env, env.AUTHENTIK_ADMIN_TOKEN, `/api/v3/core/users/${pk}/`);
-              if (ar.ok) {
-                const a = await ar.json() as any;
-                const joined = Date.parse(String(a?.date_joined || ''));
-                const changed = Date.parse(String(a?.password_change_date || ''));
-                if (isFinite(joined) && isFinite(changed)) tempFlag = (changed - joined) < 120000;
-              }
-            }
+            const tkey = String(sess.username || user.username || '').toLowerCase();
+            if (tkey) tempFlag = (await env.SESSIONS.get('pwtemp:' + tkey)) === '1';
           } catch { /* keep false */ }
           user.temp_password = tempFlag;
           try {
@@ -1693,6 +1859,8 @@ button:disabled{opacity:.5;cursor:default}
         }
       }
       if (path === '/api/avatar' && request.method === 'POST') {
+        const cl = Number(request.headers.get('content-length') || 0);
+        if (cl > 950000) return json({ error: 'Image too large (max 512KB)' }, 413);
         let body: { data?: string } = {};
         try { body = await request.json() as { data?: string }; } catch (e) { swallow('avatar.post.json', e); }
         if (!body.data || typeof body.data !== 'string') return json({ error: 'Missing image data' }, 400);
@@ -1715,6 +1883,7 @@ button:disabled{opacity:.5;cursor:default}
         if (bytes.length > 512 * 1024) return json({ error: 'Image too large (max 512KB)' }, 413);
         const mime = sniffImageMime(bytes);
         if (!mime) return json({ error: 'Unsupported image type (use PNG, JPEG or WebP)' }, 400);
+        if (!looksCompleteImage(bytes, mime)) return json({ error: 'That image file looks incomplete or corrupt — choose a PNG, JPEG or WebP image.' }, 400);
         await env.SESSIONS.put(`av:${sess.sub}`, bytes.buffer as ArrayBuffer);
         const updated = Date.now();
         // Mirror the picture onto the member's Moonfin persona so the TV (which
@@ -1723,6 +1892,7 @@ button:disabled{opacity:.5;cursor:default}
         if (await pushAvatarToMoonfin(env, sess, bytes, mime)) pushed = updated;
         await env.SESSIONS.put(`avm:${sess.sub}`, JSON.stringify({ mime, bytes: bytes.length, updated, pushed }));
         await env.SESSIONS.put(`audit:${sess.sub}:${updated}`, JSON.stringify({ t: updated, event: 'avatar_set' }), { expirationTtl: 90 * 86400 });
+        await cacheDeleteJson('cache:me:' + sess.sub);
         return json({ ok: true });
       }
       if (path === '/api/avatar' && request.method === 'DELETE') {
@@ -1730,6 +1900,7 @@ button:disabled{opacity:.5;cursor:default}
         await env.SESSIONS.delete(`avm:${sess.sub}`);
         const now = Date.now();
         await env.SESSIONS.put(`audit:${sess.sub}:${now}`, JSON.stringify({ t: now, event: 'avatar_removed' }), { expirationTtl: 90 * 86400 });
+        await cacheDeleteJson('cache:me:' + sess.sub);
         return json({ ok: true });
       }
       if (path === '/api/avatar') {
@@ -1754,7 +1925,7 @@ button:disabled{opacity:.5;cursor:default}
         const updates: { name?: string; email?: string } = {};
         if (body.name !== undefined) {
           if (typeof body.name !== 'string') return json({ error: 'Name must be 1-80 characters.' }, 400);
-          const name = body.name.trim();
+          const name = body.name.replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
           if (name.length < 1 || name.length > 80) return json({ error: 'Name must be 1-80 characters.' }, 400);
           updates.name = name;
         }
@@ -1772,28 +1943,8 @@ button:disabled{opacity:.5;cursor:default}
         await env.SESSIONS.put(rlKey, String(count), { expirationTtl: 3600 });
         if (count > 5) return json({ error: 'Too many attempts, try again later' }, 429);
 
-        if (!(await verifyPassword(env, sess.username, password))) {
-          /* A bot-approved rename rewrites the authentik username but never the
-             sess:* doc, so this snapshot goes stale and every step-up answers
-             "Incorrect password" until the member signs in again. Retry once
-             against the live name, then repair the session so it happens only
-             once. */
-          const liveUpk = await resolveUpk(env, sess);
-          const live = liveUpk
-            ? await authentikFetch(env, env.AUTHENTIK_ADMIN_TOKEN, `/api/v3/core/users/${liveUpk}/`)
-              .then((r) => (r.ok ? (r.json() as Promise<any>) : null)).catch(() => null)
-            : null;
-          const liveUser = typeof live?.username === 'string' ? live.username : '';
-          if (!liveUser || liveUser === sess.username || !(await verifyPassword(env, liveUser, password))) {
-            return json({ error: 'Incorrect password' }, 401);
-          }
-          sess.username = liveUser;
-          const stale = await env.SESSIONS.get(`sess:${sid}`);
-          if (stale) {
-            const doc = JSON.parse(stale) as SessionData;
-            doc.username = liveUser;
-            await env.SESSIONS.put(`sess:${sid}`, JSON.stringify(doc), { expirationTtl: 270 * 86400 });
-          }
+        if (!(await verifyPasswordFresh(env, sess, sid, password))) {
+          return json({ error: 'Incorrect password' }, 401);
         }
 
         // authentik FOSS denies self-writes; the worker patches via an admin
@@ -1804,7 +1955,14 @@ button:disabled{opacity:.5;cursor:default}
           method: 'PATCH',
           body: JSON.stringify(updates),
         });
-        if (!pr.ok) return json({ error: 'Profile update failed.' }, 502);
+        if (!pr.ok) {
+          if (pr.status >= 400 && pr.status < 500) {
+            const d = await pr.json().catch(() => null) as any;
+            const msg = (d && ((d.email && d.email[0] && d.email[0].string) || (d.name && d.name[0] && d.name[0].string) || (d.non_field_errors && d.non_field_errors[0] && d.non_field_errors[0].string) || d.detail)) || 'That profile change was rejected — check the fields and try again.';
+            return json({ error: String(msg).slice(0, 200) }, 400);
+          }
+          return json({ error: 'Profile update failed.' }, 502);
+        }
 
         // keep the KV session doc in sync so the dashboard reflects immediately
         const raw = await env.SESSIONS.get(`sess:${sid}`);
@@ -1832,6 +1990,7 @@ button:disabled{opacity:.5;cursor:default}
         const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
         if (!currentPassword || !newPassword) return json({ error: 'Both fields are required.' }, 400);
         if (newPassword.length < PASSWORD_MIN_LEN) return json({ error: `New password must be at least ${PASSWORD_MIN_LEN} characters.` }, 400);
+        if (newPassword.length > 200) return json({ error: 'New password must be 200 characters or fewer.' }, 400);
 
         // rate limit: 5 attempts per hour (counter increments even on failure)
         const rlKey = `rl:pw:${sess.sub}`;
@@ -1839,10 +1998,14 @@ button:disabled{opacity:.5;cursor:default}
         await env.SESSIONS.put(rlKey, String(count), { expirationTtl: 3600 });
         if (count > 5) return json({ error: 'Too many attempts, try again later' }, 429);
 
-        if (!(await verifyPassword(env, sess.username, currentPassword))) {
+        if (!(await verifyPasswordFresh(env, sess, sid, currentPassword))) {
           return json({ error: 'Incorrect current password' }, 401);
         }
         await env.SESSIONS.delete(rlKey);
+
+        if (await passwordPwned(newPassword)) {
+          return json({ error: 'That password appears in known data breaches — please choose a different one.' }, 400);
+        }
 
         const upk = await resolveUpk(env, sess);
         if (!upk) return json({ error: 'Password change failed.' }, 502);
@@ -1850,8 +2013,17 @@ button:disabled{opacity:.5;cursor:default}
           method: 'POST',
           body: JSON.stringify({ password: newPassword }),
         });
-        if (!pr.ok) return json({ error: 'Password change failed.' }, 502);
+        if (!pr.ok) {
+          if (pr.status >= 400 && pr.status < 500) {
+            const d = await pr.json().catch(() => null) as any;
+            const pm = (d && ((d.password && d.password[0] && d.password[0].string) || (d.non_field_errors && d.non_field_errors[0] && d.non_field_errors[0].string) || d.detail)) || 'Password rejected — please choose a different password.';
+            return json({ error: String(pm).slice(0, 200) }, 400);
+          }
+          return json({ error: 'Password change failed — try again in a moment.' }, 502);
+        }
 
+        await env.SESSIONS.delete('pwtemp:' + String(sess.username || '').toLowerCase());
+        await cacheDeleteJson('cache:me:' + sess.sub);
         const now = Date.now();
         await env.SESSIONS.put(`audit:${sess.sub}:${now}`, JSON.stringify({ t: now, event: 'password_changed' }), { expirationTtl: 90 * 86400 });
         return json({ ok: true });
@@ -1869,7 +2041,7 @@ button:disabled{opacity:.5;cursor:default}
         try { body = await request.json() as typeof body; } catch (e) { swallow('username.request.json', e); }
         const desired = typeof body.desired === 'string' ? body.desired.trim().toLowerCase() : '';
         if (!UN_RE.test(desired)) {
-          return json({ error: 'Use 3-30 characters: lowercase letters, digits, dot, dash or underscore.' }, 400);
+          return json({ error: 'Use 3-30 characters: lowercase letters, digits, dash or underscore (start with a letter or digit).' }, 400);
         }
         if (desired === String(sess.username || '').toLowerCase()) {
           return json({ error: 'That is already your username.' }, 400);
@@ -1944,7 +2116,46 @@ button:disabled{opacity:.5;cursor:default}
           const r = await authentikFetch(env, sess.at, '/api/v3/core/authenticated_sessions/');
           return JSON.stringify(await authentikResults(r));
         });
-        return new Response(out, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+        // Annotate current per request from this token's auth_time (outside cached body).
+        let bodyText = out;
+        try { bodyText = JSON.stringify(markCurrentSessions(JSON.parse(out), sess.at)); } catch { /* keep raw */ }
+        return new Response(bodyText, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+      }
+      // Suggest a service: authenticated, origin-checked (above), rate-limited
+      // same-origin lane so the dashboard never calls the public n8n webhook directly.
+      if (path === '/api/suggest' && request.method === 'POST') {
+        if (!env.MSP_SUGGEST_TOKEN) return json({ ok: false, msg: 'Suggestions are temporarily unavailable.' }, 503);
+        const b = (await request.json().catch(() => ({}))) as any;
+        const s = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+        const clean = {
+          service_name: s(b.service_name, 120),
+          project_url: s(b.project_url, 300),
+          category: s(b.category, 60),
+          reason: s(b.reason, 2000),
+          your_name: String(sess.name || sess.username || '').slice(0, 120),
+          your_email: (s(b.your_email, 200) || String(sess.email || '')).slice(0, 200),
+        };
+        if (clean.service_name.length < 2) return json({ ok: false, msg: 'What is the service called? (2+ characters)' }, 400);
+        if (!clean.category) return json({ ok: false, msg: 'Pick a category.' }, 400);
+        if (clean.reason.length < 10) return json({ ok: false, msg: 'Tell us a little more about why (10+ characters).' }, 400);
+        if (clean.project_url && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(clean.project_url)) return json({ ok: false, msg: 'Project link must start with http:// or https://' }, 400);
+        const rl = 'rl:sug:' + sess.sub;
+        const n = (parseInt((await env.SESSIONS.get(rl)) || '0', 10) || 0) + 1;
+        if (n > 6) return json({ ok: false, msg: 'Too many suggestions today — try again tomorrow.' }, 429);
+        await kvPutBestEffort(env, rl, String(n), 86400);
+        try {
+          const r = await fetch('https://subscribe.mysweetpea.cc/webhook/suggest', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-msp-suggest-token': env.MSP_SUGGEST_TOKEN, 'user-agent': 'msp-dashboard-suggest/1.0' },
+            body: JSON.stringify(clean),
+            signal: AbortSignal.timeout(10000),
+          });
+          const d = await r.json().catch(() => ({})) as any;
+          if (r.ok && d && d.ok !== false) return json({ ok: true, msg: d.msg || 'Thanks — suggestion sent!' });
+          return json({ ok: false, msg: (d && (d.msg || d.error)) || 'Could not send suggestion — try again in a minute.' }, r.status === 429 ? 429 : 502);
+        } catch {
+          return json({ ok: false, msg: 'Could not reach the suggestion service — try again in a minute.' }, 502);
+        }
       }
       if (path === '/api/consents') {
         const out = await swrJson(ctx, env, 'cache:consent:' + sess.sub, 60000, async () => {
@@ -1964,6 +2175,7 @@ button:disabled{opacity:.5;cursor:default}
         const upk = await resolveUpk(env, sess);
         if (!upk) return json({ error: 'Account not found.' }, 502);
         if (!sess.at) return json({ error: 'Session expired — sign in again.' }, 401);
+        await refreshSessionUsername(env, sess, sid);
         const flowUrl = `${env.AUTH_BASE}/api/v3/flows/executor/default-authenticator-static-setup/`;
         const flowHeaders = (extra: Record<string, string> = {}) => ({
           authorization: `Bearer ${sess.at}`,
@@ -1979,7 +2191,7 @@ button:disabled{opacity:.5;cursor:default}
         };
         const before = await listStatic();
         if (before === null) return json({ error: 'Could not check existing recovery codes.' }, 502);
-        const g = await fetch(flowUrl, { headers: flowHeaders() });
+        const g = await fetch(flowUrl, { headers: flowHeaders(), signal: AbortSignal.timeout(12000) });
         if (!g.ok) return json({ error: 'Could not start recovery code setup.' }, 502);
         const rawCookies = typeof (g.headers as any).getSetCookie === 'function'
           ? (g.headers as any).getSetCookie() as string[]
@@ -2001,6 +2213,7 @@ button:disabled{opacity:.5;cursor:default}
           method: 'POST',
           headers: flowHeaders({ 'content-type': 'application/json', cookie }),
           body: JSON.stringify({ component: 'ak-stage-authenticator-static' }),
+          signal: AbortSignal.timeout(12000),
         });
         if (!pRes.ok) return json({ error: 'Could not save recovery codes.' }, 502);
         const done = await pRes.json().catch(() => null) as any;
@@ -2029,8 +2242,9 @@ button:disabled{opacity:.5;cursor:default}
         await env.SESSIONS.put(rlKey, String(count), { expirationTtl: 3600 });
         if (count > 10) return json({ error: 'Too many requests, try again later.' }, 429);
         if (!sess.at) return json({ error: 'Session expired — sign in again.' }, 401);
+        await refreshSessionUsername(env, sess, sid);
         const flowUrl = `${env.AUTH_BASE}/api/v3/flows/executor/default-authenticator-totp-setup/`;
-        const g = await fetch(flowUrl, { headers: { authorization: `Bearer ${sess.at}`, 'x-msp-internal': env.MSP_INTERNAL_HEADER } });
+        const g = await fetch(flowUrl, { headers: { authorization: `Bearer ${sess.at}`, 'x-msp-internal': env.MSP_INTERNAL_HEADER }, signal: AbortSignal.timeout(12000) });
         if (!g.ok) return json({ error: 'Could not start two-factor setup.' }, 502);
         const rawCookies = typeof (g.headers as any).getSetCookie === 'function'
           ? (g.headers as any).getSetCookie() as string[]
@@ -2067,6 +2281,7 @@ button:disabled{opacity:.5;cursor:default}
             cookie,
           },
           body: JSON.stringify({ component: 'ak-stage-authenticator-totp', code }),
+          signal: AbortSignal.timeout(12000),
         });
         const done = await pRes.json().catch(() => null) as any;
         if (!pRes.ok || done?.component === 'ak-stage-flow-error' || done?.response_errors) {
@@ -2537,17 +2752,22 @@ button:disabled{opacity:.5;cursor:default}
           errs: Array.isArray(b.errs) ? b.errs.slice(0, 20).map((e: unknown) => String(e).slice(0, 300)) : [],
           at: Date.now(), status: 'open',
         };
-        // Auto-filed errors: one issue per signature per 24h, max 3/day/member.
-        // ponytail: per-member counters, no global limiter — a broken deploy is
-        // caught by the signature dedupe, which is the only realistic spam source.
-        const day = 'bugday:' + sess.sub + ':' + new Date().toISOString().slice(0, 10);
-        const n = parseInt((await env.SESSIONS.get(day)) || '0', 10);
-        if (n >= 3) return json({ ok: true, dup: true });
-        await kvPutBestEffort(env, day, String(n + 1), 86400);
+        // Auto-filed errors: max 3/day/member + 24h signature dedupe.
+        // Manual reports get their own budget (auto noise never eats them)
+        // and honest 429 on excess instead of fake ok:true.
         if (auto) {
+          const day = 'bugday:' + sess.sub + ':' + new Date().toISOString().slice(0, 10);
+          const n = parseInt((await env.SESSIONS.get(day)) || '0', 10);
+          if (n >= 3) return json({ ok: true, dup: true });
+          await kvPutBestEffort(env, day, String(n + 1), 86400);
           const sig = 'bugsig:' + (await bugSig(what.split('\n')[0] + '|' + (rec.errs?.[0] || '')));
           if (await env.SESSIONS.get(sig)) return json({ ok: true, dup: true });
           await kvPutBestEffort(env, sig, '1', 86400);
+        } else {
+          const mday = 'bugman:' + sess.sub + ':' + new Date().toISOString().slice(0, 10);
+          const mn = parseInt((await env.SESSIONS.get(mday)) || '0', 10);
+          if (mn >= 10) return json({ ok: false, error: 'Daily report limit reached — please try again tomorrow.' }, 429);
+          await kvPutBestEffort(env, mday, String(mn + 1), 86400);
         }
         await env.SESSIONS.put('bug:' + rec.id, JSON.stringify(rec), { expirationTtl: 90 * 86400 });
         const queued = await fileBugIssue(env, rec);
@@ -2583,7 +2803,8 @@ button:disabled{opacity:.5;cursor:default}
       // guide chips pick their file by regex.
       if (path === '/api/dl/latest') {
         const repo = (new URL(request.url).searchParams.get('repo') || '').trim();
-        if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(repo)) return json({ ok: false, error: 'bad repo' }, 400);
+        const DL_REPOS = new Set(['jellyfin/jellyfin-desktop', 'toeverything/AFFiNE']);
+        if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(repo) || !DL_REPOS.has(repo)) return json({ ok: false, error: 'bad repo' }, 400);
         const key = 'dl:' + repo.toLowerCase();
         const headers = { 'content-type': 'application/json', 'cache-control': 'public, max-age=21600' };
         const cachedJson = await cacheGetJson(key);
@@ -2640,8 +2861,8 @@ button:disabled{opacity:.5;cursor:default}
          the code is only a handle, the identity comes from this session. */
       if (path === '/api/media/quickconnect' && request.method === 'POST') {
         const b = (await request.json().catch(() => ({}))) as any;
-        const code = String(b.code || '').replace(/\D/g, '').slice(0, 6);
-        if (code.length !== 6) return json({ ok: false, error: 'Six digits needed' }, 400);
+        const code = String(b.code || '').replace(/\s+/g, '');
+        if (!/^\d{6}$/.test(code)) return json({ ok: false, error: 'Six digits needed' }, 400);
         const u = await aiosUserSrc(env, sess);
         if (!u) return json({ ok: false, error: 'Media is offline' }, 503);
         try {
@@ -2651,36 +2872,60 @@ button:disabled{opacity:.5;cursor:default}
             // rest of this worker uses. Send both rather than depend on a
             // header remap somewhere in nginx.
             headers: { 'content-type': 'application/json', authorization: u.auth, 'x-emby-authorization': u.auth },
+            signal: AbortSignal.timeout(12000),
           });
           if (r.status === 404) return json({ ok: false, error: 'Wrong or expired' }, 404);
-          if (!r.ok) return json({ ok: false, error: 'Approve failed' }, 502);
+          if (r.status === 429) return json({ ok: false, error: 'Too many tries — wait a minute and try again.' }, 429);
+          if (r.status === 403) return json({ ok: false, error: 'Media profile not ready yet — generate your Moonfin PIN on Media first.' }, 403);
+          if (!r.ok) return json({ ok: false, error: 'Approve failed — try again.' }, 502);
           return json({ ok: true });
         } catch {
           return json({ ok: false, error: 'Approve failed' }, 502);
         }
       }
 
-      // DELETE endpoints
+      // DELETE endpoints. Authentik answers 204 with no body; returning that
+      // status via json() used to throw -> member got 500 after a successful
+      // revoke AND cached lists stayed stale for 60s. Invalidate caches on
+      // success and log audit events only for confirmed upstream revocations.
       if (request.method === 'DELETE') {
+        const writeAudit = async (event: string, target: string) => {
+          const now = Date.now();
+          await env.SESSIONS.put(`audit:${sess.sub}:${now}`, JSON.stringify({ t: now, event, target }), { expirationTtl: 90 * 86400 });
+        };
         if (path.startsWith('/api/sessions/')) {
-          const uuid = path.split('/')[3];
+          const uuid = path.slice('/api/sessions/'.length);
+          if (!/^[0-9a-fA-F-]{32,36}$/.test(uuid)) return json({ ok: false, error: 'Invalid session id' }, 400);
           const r = await authentikFetch(env, sess.at, `/api/v3/core/authenticated_sessions/${uuid}/`, { method: 'DELETE' });
-          await env.SESSIONS.put(`audit:${sess.sub}:${Date.now()}`, JSON.stringify({ t: Date.now(), event: 'session_revoked', target: uuid }), { expirationTtl: 90 * 86400 });
-          return json({ ok: r.ok }, r.status);
+          if (r.ok || r.status === 404) {
+            await cacheDeleteJson('cache:sess:' + sess.sub);
+            if (r.ok) await writeAudit('session_revoked', uuid);
+            return json({ ok: true });
+          }
+          return json({ ok: false, error: 'Could not sign out that session — try again.' }, 502);
         }
         if (path.startsWith('/api/devices/')) {
           const [kind, pk] = path.split('/').slice(3);
           const map: Record<string, string> = { totp: 'totp', webauthn: 'webauthn', static: 'static' };
-          if (!map[kind]) return json({ error: 'bad device type' }, 400);
+          if (!map[kind] || !pk || !/^[A-Za-z0-9_-]{1,64}$/.test(pk)) return json({ error: 'bad device type or id' }, 400);
           const r = await authentikFetch(env, sess.at, `/api/v3/authenticators/${map[kind]}/${pk}/`, { method: 'DELETE' });
-          await env.SESSIONS.put(`audit:${sess.sub}:${Date.now()}`, JSON.stringify({ t: Date.now(), event: 'device_removed', target: kind + ':' + pk }), { expirationTtl: 90 * 86400 });
-          return json({ ok: r.ok }, r.status);
+          if (r.ok || r.status === 404) {
+            await cacheDeleteJson('cache:dev:' + sess.sub);
+            if (r.ok) await writeAudit('device_removed', kind + ':' + pk);
+            return json({ ok: true });
+          }
+          return json({ ok: false, error: 'Could not remove that device — try again.' }, 502);
         }
         if (path.startsWith('/api/consents/')) {
-          const id = path.split('/')[3];
+          const id = path.slice('/api/consents/'.length);
+          if (!/^\d+$/.test(id)) return json({ error: 'bad consent id' }, 400);
           const r = await authentikFetch(env, sess.at, `/api/v3/core/user_consent/${id}/`, { method: 'DELETE' });
-          await env.SESSIONS.put(`audit:${sess.sub}:${Date.now()}`, JSON.stringify({ t: Date.now(), event: 'consent_revoked', target: id }), { expirationTtl: 90 * 86400 });
-          return json({ ok: r.ok }, r.status);
+          if (r.ok || r.status === 404) {
+            await cacheDeleteJson('cache:consent:' + sess.sub);
+            if (r.ok) await writeAudit('consent_revoked', id);
+            return json({ ok: true });
+          }
+          return json({ ok: false, error: 'Could not revoke consent — try again.' }, 502);
         }
       }
 

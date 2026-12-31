@@ -50,15 +50,20 @@ function beats(statuses) {
   const oneDown = await pillWith(Promise.resolve(beats([1, 0, 1])));
   if (oneDown.textContent !== '2/3 services live') throw new Error('one-down: ' + oneDown.textContent);
 
+  /* Maintenance (status 3) and pending (2) are non-outages — consistent with
+     status-page.js and the footer: only confirmed status 0 is down. */
   const maintenance = await pillWith(Promise.resolve(beats([1, 3, 1])));
-  if (maintenance.textContent !== '2/3 services live') throw new Error('maintenance: ' + maintenance.textContent);
+  if (maintenance.textContent !== '3/3 services live') throw new Error('maintenance: ' + maintenance.textContent);
 
   const feedDown = await pillWith(Promise.reject(new Error('status API down')));
-  if (feedDown.textContent !== '9/9 services live' || feedDown.title !== 'Live status temporarily unavailable')
+  if (feedDown.textContent !== 'Live status unavailable' || feedDown.title !== 'Live status temporarily unavailable')
     throw new Error('feed-failure: ' + JSON.stringify(feedDown));
 
   const noBeats = await pillWith(Promise.resolve({ heartbeatList: {} }));
-  if (noBeats.textContent !== '9/9 services live') throw new Error('empty-heartbeat: ' + noBeats.textContent);
+  if (noBeats.textContent !== 'Live status unavailable') throw new Error('empty-heartbeat: ' + noBeats.textContent);
 
-  console.log('PASS home-pill: 5 cases (all-up, down, maintenance, feed-failure, empty-heartbeat)');
+  const partial = await pillWith(Promise.resolve({ heartbeatList: { 1: [{ status: 1 }], 2: [{ status: 1 }] } }));
+  if (partial.textContent !== '2/2 live · 1 not reporting') throw new Error('partial-heartbeat: ' + partial.textContent);
+
+  console.log('PASS home-pill: 6 cases (all-up, down, maintenance non-outage, feed-failure honest, empty-heartbeat honest, partial reporting)');
 })().catch(e => { console.error('FAIL home-pill:', e.message); process.exit(1); });

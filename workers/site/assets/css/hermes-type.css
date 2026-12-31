@@ -173,3 +173,16 @@ body[data-page='form'] .uc-item { font-size: 11px !important; }
   }
   body[data-page='changelog'] .cl2-col { flex: 0 0 26px; min-width: 26px; }
 }
+
+/* Member-readiness graph floor (beats hermes-type 26px column override) */
+.cl2-graph-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; max-width: 100%; }
+body[data-page='changelog'] .cl2-graph,
+body[data-page='changelog'] .cl2-axis { min-width: 815px; box-sizing: border-box; }
+body[data-page='changelog'] .cl2-axis { padding-left: 4px; padding-right: 4px; }
+body[data-page='changelog'] .cl2-graph { overflow: visible !important; }
+body[data-page='changelog'] .cl2-col { flex: 1 0 24px; min-width: 24px; transition: none; }
+@media (max-width: 767.98px) {
+    body[data-page='changelog'] .cl2-graph,
+    body[data-page='changelog'] .cl2-axis { min-width: 1324px; }
+    body[data-page='changelog'] .cl2-col { flex: 1 0 40px; min-width: 40px; transition: none; }
+}

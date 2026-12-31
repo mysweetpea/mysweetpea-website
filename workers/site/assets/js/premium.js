@@ -240,8 +240,9 @@
                     if (lab2) lab2.textContent = 'UNKNOWN';
                     return;
                 }
-                var up = list[list.length - 1].status === 1;
-                /* binary states only (user call): LIVE or DOWN, no recovering */
+                /* Only confirmed status 0 is an outage: 1 up, 2 pending and
+                   3 maintenance are non-outages (matches status-page.js + footer). */
+                var up = list[list.length - 1].status !== 0;
                 var meta = dot.parentElement; /* .sp-meta wraps dot + label */
                 var lab = meta ? meta.querySelector('.sp-txt') : null;
                 if (meta) meta.classList.remove('state-down', 'state-degraded');
@@ -301,30 +302,30 @@
         var footerStatus = document.getElementById('footerStatus');
         var footerStatusText = document.getElementById('footerStatusText');
         if (footerStatus && footerStatusText) {
-            var down = 0, total = 0;
-            // Count only our public service monitors (resolved via MSP) —
-            // the public Kuma page also includes the mysweetpea.cc site itself.
+            var down = 0, notReporting = 0;
+            // Denominator is ALL known public service monitors — a monitor
+            // missing from heartbeatList is "not reporting", never silently
+            // dropped from `total` while the pill claims green operational.
             var monKeys = monitors ? Object.keys(monitors) : [];
+            var total = monKeys.length;
             monKeys.forEach(function (key) {
                 var list = hb ? hb[monitors[key]] : null;
-                if (!list || !list.length) return;
-                total++;
-                /* only a confirmed 0 counts as down (2=pending/3=maintenance
-                   are not outages — binary display per user call) */
+                if (!list || !list.length) { notReporting++; return; }
                 if (list[list.length - 1].status === 0) down++;
             });
-            if (total === 0) {
-                /* Payload without data for ANY known monitor ID (malformed
-                   response or Kuma renumbering): "All systems operational"
-                   here would be a lie — report unavailable. */
+            footerStatus.classList.remove('online', 'offline', 'degraded');
+            if (total === 0 || notReporting === total) {
                 footerStatusText.textContent = 'Status unavailable';
                 footerStatus.classList.add('degraded');
-            } else if (down === 0) {
-                footerStatusText.textContent = 'All systems operational';
-                footerStatus.classList.add('online');
-            } else {
+            } else if (down > 0) {
                 footerStatusText.textContent = down + ' of ' + total + ' services down';
                 footerStatus.classList.add('offline');
+            } else if (notReporting > 0) {
+                footerStatusText.textContent = notReporting + ' of ' + total + ' not reporting';
+                footerStatus.classList.add('degraded');
+            } else {
+                footerStatusText.textContent = 'All systems operational';
+                footerStatus.classList.add('online');
             }
         }
     }

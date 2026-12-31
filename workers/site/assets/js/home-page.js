@@ -88,15 +88,29 @@
         Promise.all([window.MSP.monitors(), window.MSP.heartbeat()]).then(function (r) {
           var byKey = (r[0] && r[0].byKey) || {};
           var hb = (r[1] && r[1].heartbeatList) || {};
-          if (!Object.keys(byKey).length || !Object.keys(hb).length) return;
-          var up = 0;
+          var totalSvcs = (d.services && d.services.length) || n;
+          if (!Object.keys(byKey).length || !Object.keys(hb).length) {
+            pill.textContent = 'Live status unavailable';
+            pill.setAttribute('title', 'Live status temporarily unavailable');
+            return;
+          }
+          var up = 0, reporting = 0;
           d.services.forEach(function (svc) {
             var id = byKey[svc.key];
             var beats = (id === null || id === undefined) ? null : hb[String(id)];
-            if (beats && beats.length && beats[beats.length - 1].status === 1) up++;
+            if (beats && beats.length) { reporting++; if (beats[beats.length - 1].status !== 0) up++; }
           });
-          pill.textContent = up + '/' + n + ' services live';
+          if (reporting === 0) {
+            pill.textContent = 'Live status unavailable';
+            pill.setAttribute('title', 'Live status temporarily unavailable');
+          } else if (reporting < totalSvcs) {
+            pill.textContent = up + '/' + reporting + ' live · ' + (totalSvcs - reporting) + ' not reporting';
+            pill.setAttribute('title', 'Some service monitors are not reporting');
+          } else {
+            pill.textContent = up + '/' + totalSvcs + ' services live';
+          }
         }).catch(function () {
+          pill.textContent = 'Live status unavailable';
           pill.setAttribute('title', 'Live status temporarily unavailable');
         });
       }

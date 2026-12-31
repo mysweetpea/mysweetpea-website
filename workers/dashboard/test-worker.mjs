@@ -82,16 +82,21 @@ try {
   assert.equal(authCalls, 1, 'cold/stale SWR requests must share one producer');
   assert.deepEqual(await r1.json(), { results: [] }); assert.deepEqual(await r2.json(), { results: [] });
 
-  // Upstream failures must not overwrite the cache as a successful session list.
+  // Upstream failures must not overwrite the cache as a successful session list,
+  // and cold failures must surface as 503 (never fake HTTP 200 items:[]).
   kv.map.clear(); cacheStore.clear(); kv.map.set('sess:valid', JSON.stringify(validSession()));
   let failedCalls = 0;
   fetchImpl = async url => {
     if (String(url).endsWith('/core/users/me/')) return memberMe();
     failedCalls++; return Response.json({ results: [] }, { status: 500 });
   };
-  await worker.handle(request('/api/sessions', { headers: cookie('valid') }), env, ctx);
-  await worker.handle(request('/api/sessions', { headers: cookie('valid') }), env, ctx);
+  const e1 = await worker.handle(request('/api/sessions', { headers: cookie('valid') }), env, ctx).catch(e => e);
+  const e2 = await worker.handle(request('/api/sessions', { headers: cookie('valid') }), env, ctx).catch(e => e);
+  assert.equal(e1 && e1.constructor && e1.constructor.name, 'UpstreamUnavailableError', 'cold failure rejects swrJson');
+  assert.equal(e2 && e2.constructor && e2.constructor.name, 'UpstreamUnavailableError');
   assert.equal(failedCalls, 2, 'failed upstream responses must be retried, not cached');
+  const w503 = await (await import('./src/index.ts')).default.fetch(request('/api/sessions', { headers: cookie('valid') }), env, ctx);
+  assert.equal(w503.status, 503, 'default.fetch must surface cold SWR failure as HTTP 503');
 
   // A callback without the browser's pre-auth binding cookie is login CSRF.
   kv.map.clear(); cacheStore.clear();
@@ -389,14 +394,13 @@ try {
     assert.equal(kv.map.has('vault-inbox'), true, 'marker stays armed while anything is un-notified');
   }
 
-  // Temporary-password gate signal: authentik stamps password_change_date on
-  // creation too, so "changed within 120s of joining" == still on the emailed
-  // temp password. The gate must be quiet for everyone else, and quiet on error.
+  // Temporary-password flag: explicit KV flag (set by admin bot /resend via
+  // /api/bot/temp-password), cleared on password change. Never inferred from
+  // timestamps, which mislabels redeem members choosing their own password.
   kv.map.clear(); cacheStore.clear();
   env.AUTHENTIK_ADMIN_TOKEN = 'admin-token';
   kv.map.set('sess:pw', JSON.stringify({ ...validSession(), sub: 'pw-user' }));
   const pwMe = () => Response.json({ user: { pk: 42, username: 'member', name: 'Member', email: 'm@example.com', is_active: true, groups: [{ name: 'sweetpea' }] } });
-  const adminUser = (joined, changed) => Response.json({ pk: 42, date_joined: joined, password_change_date: changed });
   const askMe = async () => {
     cacheStore.clear();
     const r = await worker.handle(request('/api/me', { headers: cookie('pw') }), env, ctx);
@@ -405,31 +409,28 @@ try {
   fetchImpl = async (url) => {
     const u = String(url);
     if (u.endsWith('/core/users/me/')) return pwMe();
-    if (u.endsWith('/core/users/42/')) return adminUser('2026-11-19T10:00:00Z', '2026-11-19T10:00:04Z');
+    if (u.endsWith('/core/users/42/')) throw new Error('heuristic admin user lookup must no longer run');
     throw new Error('unexpected pw fetch ' + u);
   };
-  assert.equal(await askMe(), true, 'password set at creation = still temporary');
-  fetchImpl = async (url) => {
-    const u = String(url);
-    if (u.endsWith('/core/users/me/')) return pwMe();
-    if (u.endsWith('/core/users/42/')) return adminUser('2026-11-19T10:00:00Z', '2026-11-19T10:09:00Z');
-    throw new Error('unexpected pw fetch ' + u);
-  };
-  assert.equal(await askMe(), false, 'a real password change must silence the gate');
-  fetchImpl = async (url) => {
-    const u = String(url);
-    if (u.endsWith('/core/users/me/')) return pwMe();
-    return Response.json({ detail: 'nope' }, { status: 500 });
-  };
-  assert.equal(await askMe(), false, 'an admin-read failure must fail safe (no false accusation)');
+  assert.equal(await askMe(), false, 'account without explicit flag is not temporary even if created seconds ago');
+  await worker.handle(request('/api/bot/temp-password', {
+    method: 'POST', headers: { 'x-msp-internal': 'bot', 'content-type': 'application/json' },
+    body: JSON.stringify({ username: 'Member', temp: true }),
+  }), env, ctx);
+  assert.equal(await askMe(), true, 'explicit admin-reset flag marks account temporary');
+  await worker.handle(request('/api/bot/temp-password', {
+    method: 'POST', headers: { 'x-msp-internal': 'bot', 'content-type': 'application/json' },
+    body: JSON.stringify({ username: 'member', temp: false }),
+  }), env, ctx);
+  assert.equal(await askMe(), false, 'clearing flag silences temporary marker');
 
-  // Username availability: authentikResults returns the {results:[...]} envelope.
-  // Calling .some() on the envelope used to throw -> every request 502'd.
+  // Username availability: search= (case-insensitive) + exact case-insensitive
+  // compare on the {results:[...]} envelope.
   kv.map.clear(); cacheStore.clear();
   kv.map.set('sess:un', JSON.stringify(validSession()));
   fetchImpl = async (url) => {
     const u = String(url);
-    if (u.includes('/core/users/?username=')) return Response.json({ results: [{ username: 'taken' }, { username: 'other' }] });
+    if (u.includes('/core/users/?search=')) return Response.json({ results: [{ username: 'taken' }, { username: 'other' }] });
     if (u.endsWith('/core/users/me/')) return memberMe();
     throw new Error('unexpected un fetch ' + u);
   };

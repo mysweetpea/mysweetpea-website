@@ -7,7 +7,8 @@ const store = new Map();
 const cache = { put: async (req, res) => { store.set(req.url, res); }, match: async (req) => store.get(typeof req === 'string' ? new URL(req, self.location).href : req.url) };
 const caches = { open: async () => cache, match: cache.match, keys: async () => [], delete: async () => true };
 let upstreamCalls = 0;
-const fetchMock = async (req) => { upstreamCalls++; return new Response('fresh-' + upstreamCalls, { status: 200, headers: { 'content-type': 'text/plain' } }); };
+let fetchBehavior = async (req) => { upstreamCalls++; return new Response('fresh-' + upstreamCalls, { status: 200, headers: { 'content-type': 'text/plain' } }); };
+const fetchMock = (...a) => fetchBehavior(...a);
 new Function('self', 'caches', 'fetch', src)(self, caches, fetchMock);
 
 (async () => {
@@ -25,5 +26,22 @@ new Function('self', 'caches', 'fetch', src)(self, caches, fetchMock);
   await Promise.all(waits);
   assert.equal(upstreamCalls, 1);
   assert.equal(await (await cache.match('https://mysweetpea.cc/assets/js/site.js')).text(), 'fresh-1', 'background revalidation must be kept alive');
-  console.log('PASS private APIs bypass SW caching; static SWR revalidation is awaited');
+  // Offline navigation: an uncached route must get a real offline page (503), never
+  // the homepage HTML under a 200; cached home IS served for '/' offline.
+  fetchBehavior = async () => { throw new TypeError('network down'); };
+  store.set('https://mysweetpea.cc/index.html', new Response('<html>cached home mysweetpea</html>', { status: 200, headers: { 'content-type': 'text/html' } }));
+  const navFetch = async (url) => {
+    let p = null;
+    const req = { url, method: 'GET', mode: 'navigate', headers: { get: (k) => (String(k).toLowerCase() === 'accept' ? 'text/html' : null) } };
+    handlers.fetch({ request: req, respondWith: (x) => { p = x; }, waitUntil: () => {} });
+    return p;
+  };
+  const offRedeem = await navFetch('https://mysweetpea.cc/redeem');
+  assert.equal(offRedeem.status, 503, 'uncached /redeem offline must not fake 200 home page');
+  assert.ok((await offRedeem.text()).includes('offline'), 'offline body explains offline state');
+  const offHome = await navFetch('https://mysweetpea.cc/');
+  assert.equal(offHome.status, 200);
+  assert.ok((await offHome.text()).includes('cached home'), 'cached home serves for / offline');
+
+  console.log('PASS private APIs bypass SW caching; static SWR revalidation is awaited; offline fallback is honest');
 })().catch(e => { console.error(e); process.exit(1); });
