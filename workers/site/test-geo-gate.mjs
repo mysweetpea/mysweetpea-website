@@ -23,6 +23,11 @@ assert.equal(await statusFor({ ...ontario, regionCode: 'BC' }), 403, 'CA-BC bloc
 assert.equal(await statusFor({ country: 'ES', regionCode: 'CA', asn: 12430, asOrganization: 'Vodafone Spain' }), 403, 'ES region CA blocked (country-scoped)');
 assert.equal(await statusFor({ ...ontario, regionCode: 'QC' }), 403, 'CA-QC blocked');
 assert.equal(await statusFor({ country: 'PL', regionCode: '', asn: 5617, asOrganization: 'Orange Polska' }), 403, 'PL blocked');
+{
+  const r = await worker.fetch(req({ ...md, regionCode: 'CA', asn: 16509, asOrganization: 'Amazon.com' }), env);
+  const body = await r.text();
+  assert.ok(!/only available to visitors|New Jersey|Ontario|location/i.test(body), '403 page must not reveal geo rule or allowlist');
+}
 assert.equal(await statusFor({ country: 'US', regionCode: 'VA', asn: 31898, asOrganization: 'Oracle Public Cloud' }), 403, 'Oracle VA (VPS) blocked');
 assert.equal(await statusFor({ ...md, asn: 16509, asOrganization: 'Amazon.com' }), 403, 'AWS ASN blocked');
 assert.equal(await statusFor({ ...md, asn: 99999, asOrganization: 'DigitalOcean, LLC' }), 403, 'hosting org blocked');
