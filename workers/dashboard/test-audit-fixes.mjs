@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import worker from './src/index.ts';
+import { pushAvatarToMoonfin, syncAvatarToMoonfin, deleteAvatarFromMoonfin } from './src/index.ts';
 
 // Regression tests for 2026-12-31 member-readiness audit fixes.
 
@@ -615,6 +616,84 @@ try {
     console.log('PASS two-tab login cookie isolation + HTML baseline CSP');
   } finally {
     fetchImpl = prevFetch;
+  }
+}
+
+
+{
+  // Dashboard -> Moonfin avatar push regression suite (2027-01-01)
+  const png = Buffer.concat([Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]), Buffer.alloc(64, 7), Buffer.from('IEND'), Buffer.alloc(8)]);
+  const avKv = new Map();
+  const envAv = {
+    SESSIONS: {
+      async get(k, opts) {
+        const v = avKv.get(k);
+        if (v === undefined || v === null) return null;
+        if (opts && opts.type === 'arrayBuffer') return (v instanceof Uint8Array ? v : Buffer.from(v)).buffer.slice((v.byteOffset || 0), (v.byteOffset || 0) + (v.byteLength || v.length));
+        return String(v);
+      },
+      async put(k, v) { avKv.set(k, v); },
+      async delete(k) { avKv.delete(k); },
+    },
+    MOONBASE_ADMIN_TOKEN: 'shim-admin-test',
+  };
+  const sessAv = { sub: 'sub-av-1', username: 'Komal', name: 'Komal', at: 'tok' };
+  const calls = [];
+  let mode = 'ok';
+  const prevF = globalThis.fetch;
+  globalThis.fetch = async (url, init = {}) => {
+    calls.push({ url: String(url), method: init.method || 'GET', headers: init.headers || {}, body: init.body });
+    if (mode === 'html200') return new Response('<html>ok</html>', { status: 200 });
+    if (mode === 'err') return new Response('nope', { status: 500 });
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  try {
+    // 1) push verifies JSON {ok:true} and sends username + admin token
+    assert.equal(await pushAvatarToMoonfin(envAv, sessAv, png, 'image/png'), true);
+    assert.equal(calls.length, 1);
+    assert.ok(calls[0].url.endsWith('/Moonfin/Admin/Avatar'));
+    assert.equal(calls[0].method, 'POST');
+    const parsedBody = JSON.parse(calls[0].body);
+    assert.equal(parsedBody.username, 'Komal');
+    assert.equal(parsedBody.mime, 'image/png');
+    assert.equal(parsedBody.data, Buffer.from(png).toString('base64'));
+    assert.equal(calls[0].headers['X-Admin-Token'], 'shim-admin-test');
+
+    // 2) HTML 200 does NOT count as pushed
+    mode = 'html200';
+    assert.equal(await pushAvatarToMoonfin(envAv, sessAv, png, 'image/png'), false);
+
+    // 3) syncAvatarToMoonfin pushes legacy av: without avm: metadata and is idempotent after success
+    mode = 'ok';
+    avKv.clear(); calls.length = 0;
+    avKv.set('av:sub-av-1', png);
+    await syncAvatarToMoonfin(envAv, sessAv);
+    assert.equal(calls.length, 1, 'legacy av: without avm: got pushed');
+    const savedMeta = JSON.parse(avKv.get('avm:sub-av-1'));
+    assert.equal(savedMeta.mime, 'image/png');
+    assert.equal(savedMeta.pushed, savedMeta.updated);
+    await syncAvatarToMoonfin(envAv, sessAv);
+    assert.equal(calls.length, 1, 'already-pushed avatar not pushed twice');
+
+    // 4) failed push leaves pushed!=updated so next session retries
+    mode = 'err';
+    avKv.set('avm:sub-av-1', JSON.stringify({ mime: 'image/png', updated: savedMeta.updated + 10, pushed: savedMeta.updated }));
+    await syncAvatarToMoonfin(envAv, sessAv);
+    assert.equal(calls.length, 2);
+    assert.equal(JSON.parse(avKv.get('avm:sub-av-1')).pushed, savedMeta.updated, 'failed push did not mark pushed');
+    mode = 'ok';
+    await syncAvatarToMoonfin(envAv, sessAv);
+    assert.equal(calls.length, 3, 'next session retried pending avatar');
+
+    // 5) deleteAvatarFromMoonfin issues DELETE with username query + admin token
+    calls.length = 0;
+    assert.equal(await deleteAvatarFromMoonfin(envAv, sessAv), true);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].method, 'DELETE');
+    assert.ok(calls[0].url.includes('username=Komal'));
+    console.log('PASS dashboard -> Moonfin avatar push/sync/delete unit tests');
+  } finally {
+    globalThis.fetch = prevF;
   }
 }
 

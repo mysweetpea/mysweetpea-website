@@ -823,7 +823,9 @@ async function pushAvatarToMoonfin(env: Env, sess: SessionData, bytes: Uint8Arra
       body: JSON.stringify({ username: name, mime, data: btoa(bin) }),
       signal: AbortSignal.timeout(8000),
     });
-    return r.ok;
+    if (!r.ok) return false;
+    const d = await r.json().catch(() => null) as { ok?: boolean } | null;
+    return Boolean(d && d.ok === true);
   } catch (e) {
     swallow('avatar.push', e);
     return false;
@@ -837,16 +839,36 @@ async function pushAvatarToMoonfin(env: Env, sess: SessionData, bytes: Uint8Arra
 async function syncAvatarToMoonfin(env: Env, sess: SessionData): Promise<void> {
   try {
     const raw = await env.SESSIONS.get(`avm:${sess.sub}`);
-    if (!raw) return;
-    const meta = JSON.parse(raw) as { mime?: string; updated?: number; pushed?: number };
-    if (!meta.updated || meta.pushed === meta.updated) return;
+    const meta = raw ? JSON.parse(raw) as { mime?: string; updated?: number; pushed?: number } : {};
     const bytes = await env.SESSIONS.get(`av:${sess.sub}`, { type: 'arrayBuffer' });
     if (!bytes) return;
-    if (await pushAvatarToMoonfin(env, sess, new Uint8Array(bytes), String(meta.mime || 'image/png'))) {
-      meta.pushed = meta.updated;
-      await env.SESSIONS.put(`avm:${sess.sub}`, JSON.stringify(meta));
+    const updated = Number(meta.updated || 0);
+    if (updated > 0 && meta.pushed === updated) return;
+    let mime = String(meta.mime || '');
+    if (!mime) {
+      const detected = sniffImageMime(new Uint8Array(bytes));
+      if (!detected) return;
+      mime = detected;
+    }
+    if (await pushAvatarToMoonfin(env, sess, new Uint8Array(bytes), mime)) {
+      const stamp = updated || Date.now();
+      await env.SESSIONS.put(`avm:${sess.sub}`, JSON.stringify({ mime, bytes: bytes.byteLength, updated: stamp, pushed: stamp }));
     }
   } catch (e) { swallow('avatar.sync', e); }
+}
+
+async function deleteAvatarFromMoonfin(env: Env, sess: SessionData): Promise<boolean> {
+  const token = String(env.MOONBASE_ADMIN_TOKEN || '');
+  const name = String(sess.username || '').trim();
+  if (!token || !name) return false;
+  try {
+    const r = await fetch(AIOS_HOST + '/Moonfin/Admin/Avatar?username=' + encodeURIComponent(name), {
+      method: 'DELETE',
+      headers: { 'X-Admin-Token': token, 'user-agent': 'msp-dashboard/1.0' },
+      signal: AbortSignal.timeout(8000),
+    });
+    return r.ok;
+  } catch (e) { swallow('avatar.delete', e); return false; }
 }
 
 async function provisionMember(env: Env, sess: SessionData, provisionTimeoutMs = PROVISION_TIMEOUT_MS): Promise<MemberIdentity> {
@@ -1299,6 +1321,7 @@ async function fileBugIssue(env: Env, rec: BugRecord): Promise<boolean> {
   }
 }
 
+export { pushAvatarToMoonfin, syncAvatarToMoonfin, deleteAvatarFromMoonfin };
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     let res: Response;
@@ -1905,6 +1928,7 @@ button:disabled{opacity:.5;cursor:default}
         return json({ ok: true });
       }
       if (path === '/api/avatar' && request.method === 'DELETE') {
+        await deleteAvatarFromMoonfin(env, sess);
         await env.SESSIONS.delete(`av:${sess.sub}`);
         await env.SESSIONS.delete(`avm:${sess.sub}`);
         const now = Date.now();

@@ -90,7 +90,7 @@ function siteGateBlocked(cf) {
   return false;
 }
 
-const GATE_403_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not available — MySweetPea</title><style>html,body{margin:0;height:100%;background:#08090f;color:#e8eaee;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}main{max-width:460px;margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 28px;box-sizing:border-box}h1{font-size:22px;font-weight:650;margin:0}</style></head><body><main><h1>This site isn’t available to you</h1></main></body></html>';
+const GATE_403_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not available — MySweetPea</title><style>html,body{margin:0;height:100%;background:#08090f;color:#e8eaee;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}main{max-width:460px;margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 28px;box-sizing:border-box}h1{font-size:22px;font-weight:650;margin:0}</style></head><body><main><h1>This site isn’t available to you</h1><p style="margin:14px 0 0;color:#9aa3b2;font-size:14px">Using a VPN or private relay? Turn it off and try again. If you still need help, email <a href="mailto:support@mysweetpea.cc" style="color:#8FAFB5">support@mysweetpea.cc</a>.</p></main></body></html>';
 
 const worker = {
   async fetch(request, env) {
@@ -101,8 +101,9 @@ const worker = {
     // subdivision fields need Business+), so the NJ/MD/NY/CA/ON allow-list lives
     // here, driven by request.cf at the edge. Known hosting/cloud ASNs (VPS,
     // scrapers, search bots) are refused too. /.well-known/* stays open so
-    // Matrix federation discovery keeps working from anywhere.
-    if (url.pathname.indexOf('/.well-known/') !== 0 && siteGateBlocked(request.cf)) {
+    // Matrix federation discovery keeps working from anywhere. `/redeem` (+ `.html`) is also open
+    // from anywhere so invitees traveling or on a VPN can still redeem (Turnstile + code protect it).
+    if (url.pathname !== '/redeem' && url.pathname !== '/redeem.html' && url.pathname.indexOf('/.well-known/') !== 0 && siteGateBlocked(request.cf)) {
       return new Response(GATE_403_HTML, {
         status: 403,
         headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' }

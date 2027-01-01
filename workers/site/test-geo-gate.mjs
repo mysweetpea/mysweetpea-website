@@ -36,4 +36,26 @@ assert.equal(await statusFor({ ...md, asn: 99999, asOrganization: 'DigitalOcean,
 assert.equal(await statusFor(md, '/.well-known/matrix/server'), 200, 'well-known open to all');
 assert.equal(await statusFor(undefined), 200, 'no request.cf (tests/dev) passes through');
 
+// /redeem (and /redeem.html + ?code= query) is open worldwide so invitees can always redeem.
+for (const badCf of [
+  { country: 'US', regionCode: 'VA', asn: 31898, asOrganization: 'Oracle Public Cloud' },
+  { country: 'ES', regionCode: '', asn: 12430, asOrganization: 'Vodafone Spain' },
+  { ...md, asn: 212238, asOrganization: 'Datacamp NordVPN' },
+  { ...md, regionCode: 'NV' },
+]) {
+  assert.equal(await statusFor(badCf, '/redeem'), 200, '/redeem open for foreign/hosting/VPN');
+  assert.equal(await statusFor(badCf, '/redeem?code=PEA-TEST12'), 200, '/redeem?code= open for foreign/hosting/VPN');
+  assert.equal(await statusFor(badCf, '/redeem.html'), 200, '/redeem.html open for foreign/hosting/VPN');
+  assert.equal(await statusFor(badCf, '/'), 403, 'other pages stay gated (/)');
+  assert.equal(await statusFor(badCf, '/form'), 403, 'other pages stay gated (/form)');
+  assert.equal(await statusFor(badCf, '/status'), 403, 'other pages stay gated (/status)');
+}
+{
+  const r = await worker.fetch(req({ country: 'PL', regionCode: '', asn: 5617, asOrganization: 'Orange Polska' }), env);
+  const body = await r.text();
+  assert.ok(body.includes('mailto:support@mysweetpea.cc'), '403 page carries support mailto link');
+  assert.ok(/vpn/i.test(body), '403 page carries VPN hint');
+  assert.ok(!/New Jersey|Ontario|Maryland|California|location/i.test(body), '403 help text stays generic (no geo allowlist leak)');
+}
+
 console.log('geo gate ok');
