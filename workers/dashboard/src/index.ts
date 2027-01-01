@@ -1337,7 +1337,7 @@ export default {
     h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
     h.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
     if ((h.get('content-type') || '').toLowerCase().includes('text/html') && !h.has('Content-Security-Policy')) {
-      h.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+      h.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self' wss://sync.mysweetpea.cc; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
     }
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
   },

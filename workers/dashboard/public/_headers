@@ -7,7 +7,9 @@
 #
 # Mirrors the exact header set the Worker used to attach to every response.
 
+# Keep Content-Security-Policy in sync with the HTML CSP in src/index.ts.
 /*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self' wss://sync.mysweetpea.cc; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
