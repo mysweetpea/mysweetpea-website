@@ -364,8 +364,6 @@ const worker = {
           headers: { 'Content-Type': 'application/json', 'x-msp-suggest-token': env.MSP_SUGGEST_TOKEN || '' },
           body: JSON.stringify(clean),
           signal: AbortSignal.timeout(15000),
-          signal: AbortSignal.timeout(15000),
-          signal: AbortSignal.timeout(15000)
         });
       } catch (e) {
         return new Response(JSON.stringify({ error: 'upstream_unreachable' }), { status: 502, headers: JSON_HEADERS });
