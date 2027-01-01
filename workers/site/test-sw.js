@@ -42,6 +42,15 @@ new Function('self', 'caches', 'fetch', src)(self, caches, fetchMock);
   const offHome = await navFetch('https://mysweetpea.cc/');
   assert.equal(offHome.status, 200);
   assert.ok((await offHome.text()).includes('cached home'), 'cached home serves for / offline');
+  // Precache via cache.addAll('/index.html') (307 -> /) stores redirected:true responses;
+  // returning those directly to a navigation respondWith fails with net::ERR_FAILED.
+  const red = new Response('<html>redirected cached home</html>', { status: 200, headers: { 'content-type': 'text/html', 'location': 'https://mysweetpea.cc/' } });
+  Object.defineProperty(red, 'redirected', { value: true });
+  store.set('https://mysweetpea.cc/index.html', red);
+  const offRed = await navFetch('https://mysweetpea.cc/');
+  assert.equal(offRed.redirected, false, 'offline home must not return redirected:true cached response');
+  assert.equal(offRed.headers.get('location'), null, 'offline home must not carry Location header');
+  assert.ok((await offRed.text()).includes('redirected cached home'));
 
   console.log('PASS private APIs bypass SW caching; static SWR revalidation is awaited; offline fallback is honest');
 })().catch(e => { console.error(e); process.exit(1); });

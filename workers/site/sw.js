@@ -165,7 +165,13 @@ self.addEventListener('fetch', (event) => {
         const p = new URL(req.url).pathname;
         if (p === '/' || p === '/index.html') {
           const home = await caches.match('/index.html');
-          if (home) return home;
+          if (home) {
+            const h = new Headers(home.headers);
+            for (const k of BODY_HEADERS) h.delete(k);
+            h.delete('location');
+            h.set('content-type', 'text/html; charset=utf-8');
+            return new Response(await home.text(), { status: 200, headers: h });
+          }
         }
         /* Never answer an uncached route offline with the homepage HTML under
            a 200 status — show an honest, self-contained offline page. */
