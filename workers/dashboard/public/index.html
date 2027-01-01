@@ -5120,7 +5120,7 @@ function mspSessionBanner() {
       if (!el) return;
       const keys = HM_DOT_MATCH[svc];
       const m = (monitors || []).find((mo) => { const n = String((mo && mo.name) || '').toLowerCase(); return keys.some((k) => n.indexOf(k) >= 0); });
-      el.className = 'hm-orb-dot ' + (m ? ((m.current || (m.uptime24h != null && m.uptime24h > 50)) ? 'ok' : 'down') : 'unknown');
+      el.className = 'hm-orb-dot ' + (m ? ((m.current === true || (m.current == null && m.uptime24h != null && m.uptime24h > 50)) ? 'ok' : 'down') : 'unknown');
     });
   }
 
